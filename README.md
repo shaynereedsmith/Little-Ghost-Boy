@@ -3,7 +3,8 @@
 A retro turn-based maze game. Little Ghost Boy collects every spark in a zone while monsters chase him, and the monsters only move when he does. Zones are endless, come in sets of 10 that ramp up gently, and each one is drawn in a randomly chosen area.
 
 - **Playable build (Shayne, Claude):** https://claude.ai/artifact/G7jEPYwBQ9aukJPAfNiBya
-- **Playtest site (friends and family, no sign-in):** not connected yet. See [Playtest site](#playtest-site-cloudflare) below.
+- **Playtest site (friends and family, no sign-in):** https://little-ghost-boy.shaynereedsmith-9f5.workers.dev
+  (Cloudflare, connected to this repo: every push to `main` rebuilds it with `node tools/build.mjs` → `dist/`)
 
 ## Build
 
@@ -87,3 +88,6 @@ Set up the same way as ArithmaFish: a Cloudflare Worker connected to this repo. 
 - **Deploy command:** `npx wrangler deploy` (the default; it reads `wrangler.jsonc`, which serves `dist/`)
 
 After that, every push to `main` rebuilds the site, so keep `main` playable. A deploy can take a few minutes to show up.
+
+If pushes stop deploying, check the project's Settings → Builds for a "disconnected from your Git account" banner: it means
+Cloudflare's GitHub app lost access to this repo. Fix it under Manage (GitHub → Cloudflare Workers and Pages → Repository access).
