@@ -13,7 +13,7 @@ const INFO={
   dasher:['Skelerbell','stays frozen until you’re in a straight, open line with it. When it spots you it turns red and shakes for a turn, then charges down the whole path. Two Skelerbells that crash into each other both shatter.'],
   hopper:['Hopper','charges up for three turns, then leaps up to three tiles toward you, right over other monsters, gaps and walls. Watch its pips.'],
   thumper:['Thumper','is blind, but hears anything that moves within two steps of it, monsters included. When it hears something it winds up for a turn, then slams the ground, knocking out everything within two steps. Hold still with Wait and it can’t hear you.'],
-  shifter:['Shifter','doesn’t chase you. It walks to a spot of its choosing and rebuilds the maze there: in one move it opens a wall or gap and closes off a path, then heads for its next spot. It never covers a spark, and it still catches you if you get in its way. The tiles it’s about to change are marked.'],
+  shifter:['Shifter','doesn’t chase you. It walks to a spot of its choosing and rebuilds the maze there: in one move it opens a wall or gap and closes off a path, then heads for its next spot. If it closes a spark’s tile, the spark moves to the new opening. It changes course if its way gets blocked, and it still catches you if you get in its way. The tiles it’s about to change are marked.'],
   wanderer:['Wanderer','drifts around until you get close, then gives chase.'],
   ambusher:['Ambusher','tries to get ahead of you and cut you off.'],
   lurker:['Lurker','slow, moving only every other turn, but it never gives up.']

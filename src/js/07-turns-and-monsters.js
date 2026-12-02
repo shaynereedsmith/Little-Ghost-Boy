@@ -205,7 +205,8 @@ function hopLeap(e,dP,taken){
   if(best){e.dir=[Math.sign(best[0]-e.x),Math.sign(best[1]-e.y)];e.x=best[0];e.y=best[1];}
 }
 // the Shifter doesn't hunt Little Ghost Boy: it walks to a spot and rebuilds the maze there, opening a wall
-// (or gap) beside it and sealing an open tile beside it in the same move. It never seals a spark, an item,
+// (or gap) beside it and sealing an open tile beside it in the same move. A spark on the sealed tile moves
+// onto the new opening (it prefers spots without one). It never seals an item,
 // a monster, a monster's home or him, the opening always joins up with the maze on its far side, and
 // afterwards every open tile can still be reached
 function floorJoined(){
@@ -217,7 +218,7 @@ function floorJoined(){
 }
 function siteOK(e,s){
   const g=S.g,[ax,ay]=s.dig,[bx,by]=s.fill,p=S.player,at=(o,x,y)=>o&&o[0]===x&&o[1]===y;
-  if(g[ay][ax]!==1||g[by][bx]!==0||g[s.y][s.x]!==0||S.sparks[by][bx])return false;
+  if(g[ay][ax]!==1||g[by][bx]!==0||g[s.y][s.x]!==0)return false;
   if((p.x===bx&&p.y===by)||at(S.orb,bx,by)||at(S.crate,bx,by)||at(S.start,bx,by))return false;
   for(const o of S.enemies){
     if((o.x===bx&&o.y===by)||(o.hx===bx&&o.hy===by))return false;
@@ -228,33 +229,43 @@ function siteOK(e,s){
   return ok;
 }
 function findSite(e){
-  const d=bfs(e.x,e.y),W=S.W,far=[],near=[];
+  const d=bfs(e.x,e.y),W=S.W,far=[],near=[],farS=[],nearS=[];
   for(let y=1;y<S.H-1;y++)for(let x=1;x<W-1;x++){
     const v=d[x+y*W];if(v<2)continue;
     for(const [ax,ay] of DIRS.map(([dx,dy])=>[x+dx,y+dy])){
       if(ax<1||ay<1||ax>W-2||ay>S.H-2||S.g[ay][ax]!==1)continue;
       for(const [bx,by] of DIRS.map(([dx,dy])=>[x+dx,y+dy]))
-        if(S.g[by][bx]===0)(v>=5&&v<=12?far:near).push({x,y,dig:[ax,ay],fill:[bx,by]});
+        if(S.g[by][bx]===0)(S.sparks[by][bx]?(v>=5&&v<=12?farS:nearS):(v>=5&&v<=12?far:near)).push({x,y,dig:[ax,ay],fill:[bx,by]});
     }
   }
-  for(const list of [shuffle(far),shuffle(near)])for(const s of list)if(siteOK(e,s))return s;
+  for(const list of [shuffle(far),shuffle(near),shuffle(farS),shuffle(nearS)])for(const s of list)if(siteOK(e,s))return s;
   return null;
 }
 function shifterStep(e,taken,shifts){
   if(e.site&&!siteOK(e,e.site))e.site=null;
   if(!e.site)e.site=findSite(e);
   if(!e.site){const c=wander(e,taken);if(c)stepTo(e,c);return;}
-  if(e.x===e.site.x&&e.y===e.site.y){shifts.push(e);return;}
-  // straight down the shortest path; if a monster is in the way it waits (it'll trample Little Ghost Boy, though)
-  const dm=bfs(e.site.x,e.site.y),W=S.W,pk=S.player.x+S.player.y*W,here=dm[e.x+e.y*W];
+  if(e.x===e.site.x&&e.y===e.site.y){e.stuck=0;shifts.push(e);return;}
+  // straight down the shortest path, worked out fresh every turn, so it reroutes when the maze changes.
+  // If its spot gets cut off or the way round grows too long, it picks a new spot;
+  // if monsters block the way for two turns running, it gives up on that spot too (it tramples Little Ghost Boy, though)
+  const W=S.W,pk=S.player.x+S.player.y*W;
+  let dm=bfs(e.site.x,e.site.y);
+  if(dm[e.x+e.y*W]<0||dm[e.x+e.y*W]>16||(e.stuck||0)>=2){
+    e.stuck=0;e.site=null;e.site=findSite(e);
+    if(!e.site){const c=wander(e,taken);if(c)stepTo(e,c);return;}
+    if(e.x===e.site.x&&e.y===e.site.y){shifts.push(e);return;}
+    dm=bfs(e.site.x,e.site.y);
+  }
+  const here=dm[e.x+e.y*W];
   const c=shuffle(options(e)).filter(o=>{const k=o[0]+o[1]*W;return dm[k]>=0&&dm[k]<here&&(!taken.has(k)||k===pk);})[0];
-  if(c)stepTo(e,c);
+  if(c){stepTo(e,c);e.stuck=0;}else e.stuck=(e.stuck||0)+1;
 }
 function shiftMaze(e){
   const s=e.site;e.site=null;
   if(!s||!siteOK(e,s))return;
   const [ax,ay]=s.dig,[bx,by]=s.fill;
-  S.g[ay][ax]=0;S.g[by][bx]=1;S.sparks[ay][ax]=0;buildBg();
+  S.g[ay][ax]=0;S.g[by][bx]=1;S.sparks[ay][ax]=S.sparks[by][bx];S.sparks[by][bx]=0;buildBg();
   e.dir=[Math.sign(ax-e.x),Math.sign(ay-e.y)];
   Snd.play('shift');shake=Math.max(shake,0.5);tipQueue.push('shifter_shift');
   const now=performance.now();
