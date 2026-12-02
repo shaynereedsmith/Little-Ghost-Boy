@@ -14,3 +14,5 @@
   playtesters' saves depend on them.
 - Keep the page phone-shaped and self-contained (no network requests apart from Google Fonts).
 - Difficulty is tuned so a young player can comfortably clear the first several stages; keep set 1 gentle.
+- The game also ships as iPhone/Android apps via Capacitor (android/, ios/, see README). Keep the game working with no
+  native plugins (the web build), and run `npx cap sync` (Node 24+) after adding plugins.

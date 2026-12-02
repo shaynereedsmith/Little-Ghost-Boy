@@ -78,6 +78,31 @@ npm run build
 
 Progress lives in the player's browser under the localStorage keys `lgb-save-v1` (the current zone) and `lgb-meta-v1` (acorns, skills, hearts, heart ads watched today, daily streak, settings). Don't rename them or change their shape without a migration, or playtesters lose their progress.
 
+## Phone apps (iPhone and Android)
+
+The store apps wrap the same `dist/index.html` with [Capacitor](https://capacitorjs.com): `android/` and `ios/` are the native
+projects, and `capacitor.config.json` names the app (`com.shaynereedsmith.littleghostboy`). The Capacitor command line needs Node 24+.
+
+On the Mac, after changing the game:
+
+```sh
+npm install          # once
+npm run build
+npx cap sync         # copies dist/ into both apps and updates plugins
+npx cap open ios     # opens Xcode: pick your iPhone or a simulator and press Run
+npx cap open android # opens Android Studio (if installed)
+```
+
+Reminders: `src/js/19-notifications.js` schedules notifications on the phone itself (hearts full again; heart ads refreshed
+the next morning at 9). On the web there is no notification plugin, so it does nothing there. The game asks for permission
+the first time the hearts run out or the day's heart ads are used up.
+
+Cloud test builds: `.github/workflows/apps.yml` builds an installable Android test app on every push that touches the game
+(GitHub → Actions → App builds → the run → Artifacts) and checks that the iPhone project compiles (start it by hand from the
+Actions tab with "Run workflow").
+
+Still simulated in the game: ads (`watchAd`) and acorn purchases. These become AdMob and in-app purchases before release.
+
 ## Playtest site (Cloudflare)
 
 Set up the same way as ArithmaFish: a Cloudflare Worker connected to this repo. In the Cloudflare dashboard,
