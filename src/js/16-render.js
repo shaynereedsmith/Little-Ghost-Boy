@@ -1,0 +1,191 @@
+function px(c,x,y,ts,k,r,col,n){
+  n=n||8;
+  const x0=Math.floor(x+k*ts/n),x1=Math.floor(x+(k+1)*ts/n),y0=Math.floor(y+r*ts/n),y1=Math.floor(y+(r+1)*ts/n);
+  c.fillStyle=col;c.fillRect(x0,y0,x1-x0,y1-y0);
+}
+function spr(c,rows,x,y,ts,map){
+  const n=rows.length;
+  for(let r=0;r<n;r++){const row=rows[r];for(let k=0;k<row.length;k++){const col=map[row[k]];if(col)px(c,x,y,ts,k,r,col,n);}}
+}
+function drawPlaceholder(c,type,x,y,state,look,now,flashOn){
+  const d=MSPR[type]||MSPR.base,rows=d.rows.concat([d.feet[Math.floor(now/200)%2]]);
+  let map;
+  if(state==='scared')map=flashOn?{'1':'#f2f7f3',w:PAL.scared,m:'#f2f7f3',t:'#ff5d6c'}:{'1':PAL.scared,w:'#ffffff',m:PAL.scared,t:'#ffffff'};
+  else map={'1':COL[type],w:'#ffffff',m:'#1b1428',t:'#ffffff'};
+  spr(c,rows,x,y,16,map);
+  if(state==='scared')return;
+  const [lx,ly]=look;
+  [1,5].forEach((k,i)=>{const ox=lx>0?1:lx<0?0:(i===0?1:0),oy=ly<0?0:1;px(c,x,y,16,k+ox,d.eyeRow+oy,'#1b1428');});
+}
+function sheetFrame(c,img,i,fw,fh,dx,dy,flip){
+  if(flip){c.save();c.translate(dx+fw,dy);c.scale(-1,1);c.drawImage(img,i*fw,0,fw,fh,0,0,fw,fh);c.restore();}
+  else c.drawImage(img,i*fw,0,fw,fh,dx,dy,fw,fh);
+}
+function dirKey(d){return d[1]<0?'up':d[1]>0?'down':(d[0]?'side':'down');}
+function heroFrame(now){
+  const face=S.player.face,key=dirKey(face),flip=face[0]<0&&key==='side';
+  if(heroAnim){
+    const hk=dirKey(heroAnim.dir),fl=heroAnim.dir[0]<0&&hk==='side';
+    let t=now-heroAnim.t0,i=0;
+    while(i<SWING_MS.length-1&&t>=SWING_MS[i]){t-=SWING_MS[i];i++;}
+    return {i:HERO_SWING[hk][i],flip:fl};
+  }
+  return {i:key==='down'?0:key==='side'?1:2,flip};
+}
+function render(now){
+  requestAnimationFrame(render);
+  stepConfetti();
+  if(!S||!bg)return;
+  const W=S.W,H=S.H,u=2;
+  let k=1;
+  if(anim){
+    k=Math.min(1,(now-anim.t0)/anim.dur);
+    if(k>=1){
+      const done=anim.done;anim=null;if(done)done();
+      if(pending){const q=pending;pending=null;tryMove(q[0],q[1]);if(anim)anim.chain=true;}
+      if(!anim)settledAt=now;
+    }
+  }
+  // re-read the step after a finished move hands straight off to a queued one, so this frame
+  // draws the start of the new step instead of jumping ahead to where it ends
+  k=anim?Math.min(1,(now-anim.t0)/anim.dur):1;
+  // steps that chain into each other glide at an even pace; a step from standing still eases in
+  const ease=anim&&anim.chain?k:k*(2-k),L=(a,b)=>a+(b-a)*ease;
+  calm=anim?0:Math.min(1,(now-settledAt)/160);
+  ctx.setTransform(scale,0,0,scale,0,0);ctx.imageSmoothingEnabled=false;
+  ctx.clearRect(0,0,W*T,H*T);
+  ctx.save();
+  if(shake>0){ctx.translate(Math.round((Math.random()-.5)*4*shake),Math.round((Math.random()-.5)*4*shake));shake=Math.max(0,shake-0.05);}
+  if(SKIN.clouds&&clouds)drawClouds(now);
+  ctx.drawImage(bg,0,0);
+  if(SKIN.waves&&waveCells.length)drawWaves(now);
+  if(SKIN.winter)drawGround(now);
+  const p=S.player;
+  if(calm>0){ctx.globalAlpha=calm;for(const [x,y,hi] of danger){ctx.fillStyle=hi?PAL.dangerHi:PAL.danger;ctx.fillRect(x*T,y*T,T,T);}ctx.globalAlpha=1;}
+  // sparks: each area picks colors that pop against its ground
+  const SP=SKIN.spark||{core:PAL.spark,arm:PAL.sparkHi};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(!S.sparks[y][x])continue;
+    const cx=x*T+8,cy=y*T+8,tw=Math.sin(now/420+x*1.7+y*2.3)>0.75;
+    ctx.fillStyle=SP.core;ctx.fillRect(cx-1,cy-1,2,2);
+    if(tw){ctx.fillStyle=SP.arm;ctx.fillRect(cx-1,cy-3,2,1);ctx.fillRect(cx-1,cy+2,2,1);ctx.fillRect(cx-3,cy-1,1,2);ctx.fillRect(cx+2,cy-1,1,2);}
+  }
+  // orb
+  if(S.orb){
+    const cx=S.orb[0]*T+8,cy=S.orb[1]*T+8,s=Math.sin(now/220)>0?6:5;
+    ctx.fillStyle='rgba(159,224,255,0.25)';ctx.fillRect(cx-5,cy-5,10,10);
+    ctx.fillStyle=PAL.orb;ctx.fillRect(cx-s/2|0,cy-s/2|0,s,s);
+    ctx.fillStyle='#e8f8ff';ctx.fillRect((cx-s/2|0)+1,(cy-s/2|0)+1,2,2);
+  }
+  // item pickup
+  if(S.crate){
+    const cx=S.crate[0]*T,cy=S.crate[1]*T,bob=Math.floor(now/400)%2;
+    ctx.fillStyle='rgba(255,255,255,0.16)';ctx.fillRect(cx+2,cy+2+bob,12,12);
+    spr(ctx,ICON_ROWS[S.crate[2]],cx+4,cy+4+bob,8,ICON_MAP);
+  }
+  // characters, sorted by depth
+  const draws=[];drawnAt.clear();
+  S.enemies.forEach((e,i)=>{
+    if(e.rest||hiddenEnemies.has(e))return;
+    const f=anim?anim.from.e[i]:[e.x,e.y];
+    const x=Math.round(L(f[0],e.x)*T);let y=Math.round(L(f[1],e.y)*T);
+    if(anim&&e.hopped)y-=Math.round(Math.sin(Math.PI*ease)*12);
+    drawnAt.set(e,[x,y,enemyFace(e),e.type==='chaser']);
+    draws.push([y,()=>drawEnemy(e,x,y,now)]);
+  });
+  if(!heroHidden){
+    const f=anim?anim.from.p:[p.x,p.y];
+    let gx=Math.round(L(f[0],p.x)*T),gy=Math.round(L(f[1],p.y)*T);
+    if(bump){const t=(now-bump.t0)/140;if(t>=1)bump=null;else{const o=Math.round(Math.sin(t*Math.PI)*3);gx+=bump.dx*o;gy+=bump.dy*o;}}
+    if(!heroAnim)gy-=Math.floor(now/450)%2;
+    drawnAt.set('hero',[gx,gy,p.face,false]);
+    draws.push([gy+0.5,()=>{
+      if(S.vanish>0)ctx.globalAlpha=0.35+0.1*Math.sin(now/120);
+      const hf=heroFrame(now);sheetFrame(ctx,IMG.lgb,hf.i,48,48,gx-16,gy-16,hf.flip);
+      ctx.globalAlpha=1;
+      if(S.armed){ctx.strokeStyle=PAL.spark;ctx.lineWidth=1;ctx.setLineDash([2,2]);ctx.strokeRect(gx+0.5,gy+0.5,T-1,T-1);ctx.setLineDash([]);}
+    }]);
+  }
+  draws.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
+  if(SKIN.winter)drawBreath(now);
+  if(SKIN.snow)drawSnow(now);
+  // effects
+  for(let i=effects.length-1;i>=0;i--){
+    const fx=effects[i],el_=now-fx.t0;
+    if(fx.kind==='ring'){
+      const t=el_/450;if(t>=1){effects.splice(i,1);continue;}
+      ctx.globalAlpha=1-t;ctx.strokeStyle=PAL.spark;ctx.lineWidth=2;
+      const r=Math.round(t*40);ctx.strokeRect(fx.x-r,fx.y-r,r*2,r*2);ctx.globalAlpha=1;continue;
+    }
+    const d=FX[fx.kind],f=Math.floor(el_/d.ms);
+    if(d.shakeAt!=null&&f>=d.shakeAt&&!fx.shook){fx.shook=true;shake=Math.max(shake,0.9);if(fx.kind==='rebirth')Snd.play('burst');}
+    for(const key in fx.hooks){if(f>=+key&&!fx.fired.has(key)){fx.fired.add(key);fx.hooks[key]();}}
+    if(f>=d.n){effects.splice(i,1);if(fx.done)fx.done();continue;}
+    ctx.drawImage(IMG[d.img],f*d.fw,0,d.fw,d.fh,fx.x-d.ax,fx.y-d.ay,d.fw,d.fh);
+  }
+  // popups
+  ctx.font='bold 8px "Pixelify Sans", monospace';ctx.textAlign='center';
+  for(let i=popups.length-1;i>=0;i--){
+    const q=popups[i],t=(now-q.t0)/900;if(t>=1){popups.splice(i,1);continue;}
+    ctx.globalAlpha=1-t;
+    const tx=Math.min(Math.max(q.x*T+8,24),W*T-24),ty=Math.round(q.y*T-t*12);
+    ctx.fillStyle='#1b1428';ctx.fillText(q.text,tx+1,ty+1);
+    ctx.fillStyle=PAL.spark;ctx.fillText(q.text,tx,ty);ctx.globalAlpha=1;
+  }
+  ctx.restore();
+}
+function enemyFace(e){
+  if(e.aim)return e.aim;
+  if(e.dir[0]||e.dir[1])return e.dir;
+  return [0,1];
+}
+/* the Skelerbell's dash: a burst of dust kicks up where it launches from, trailing back the way it came,
+   while the Skelerbell itself streaks down the lane */
+const DUST={side:[0,1,2,3,4],down:[5,6,7,8,9],up:[10,11,12,13,14]},DUST_MS=[50,50,50,100,100];
+function drawDust(e,elapsed){
+  const [dx,dy]=e.dashFx.dir,frames=dy>0?DUST.down:dy<0?DUST.up:DUST.side;
+  let t=elapsed,i=0;while(i<4&&t>=DUST_MS[i]){t-=DUST_MS[i];i++;}
+  const px=e.dashFx.x0*T-8,py=e.dashFx.y0*T-8;
+  if(dx<0){ctx.save();ctx.translate(px+32,py);ctx.scale(-1,1);ctx.drawImage(IMG.dashdust,frames[i]*32,0,32,32,0,0,32,32);ctx.restore();}
+  else ctx.drawImage(IMG.dashdust,frames[i]*32,0,32,32,px,py,32,32);
+}
+function drawEnemy(e,x,y,now){
+  if(e.type==='dasher'&&e.dashFx){
+    const el=now-e.dashFx.t0;
+    if(el>=0&&el<350&&e.dashFx.x0!=null)drawDust(e,el);else e.dashFx=null;
+  }
+  const state=e.scared?'scared':'normal',flashOn=S.scare<=3&&Math.floor(now/180)%2===0;
+  const sheet=SHEETS[e.type];
+  if(sheet){
+    const face=enemyFace(e),key=dirKey(face),base=key==='down'?0:key==='side'?3:6;
+    const windup=e.type==='dasher'&&e.wind===2&&e.aim;
+    const img=state==='scared'?TINT[sheet+(flashOn?'_flash':'_scared')]:windup?TINT[sheet+'_red']:IMG[sheet];
+    const shakeX=windup?(Math.floor(now/45)%2?1:-1):0;
+    sheetFrame(ctx,img,base+[0,1,2,1][Math.floor(now/200)%4],48,48,x-16+shakeX,y-16,key==='side'&&face[0]<0);
+  } else {
+    const p=S.player,dx=p.x-e.x,dy=p.y-e.y;
+    drawPlaceholder(ctx,e.type,x,y,state,[Math.abs(dx)>=Math.abs(dy)?Math.sign(dx):0,Math.abs(dy)>Math.abs(dx)?Math.sign(dy):0],now,flashOn);
+  }
+  if(state!=='normal')return;
+  if(e.type==='hopper'){
+    const ready=e.charge>=3,blink=ready&&Math.floor(now/200)%2===0;
+    for(let j=0;j<3;j++){ctx.fillStyle=j<e.charge?(blink?'#ff5d6c':PAL.spark):'rgba(255,255,255,0.35)';ctx.fillRect(x+3+j*4,y-4,3,2);}
+  }
+  if(e.type==='dasher'&&e.aim&&e.wind===1&&calm>0.5){
+    ctx.fillStyle='#1b1428';ctx.fillRect(x+6,y-10,4,8);
+    ctx.fillStyle='#ff5d6c';ctx.fillRect(x+7,y-9,2,4);ctx.fillRect(x+7,y-4,2,1);
+  }
+  if(e.type==='dasher'&&e.cool>0&&!S.vanish){
+    // dizzy stars while it catches its breath after a dash
+    const a=now/170;
+    for(let j=0;j<3;j++){const g=a+j*2.094;ctx.fillStyle=j===1?'#fff2c8':'#ffcf6e';ctx.fillRect(Math.round(x+7+Math.cos(g)*6),Math.round(y-2+Math.sin(g)*2),2,2);}
+  }
+  if(S.vanish>0){
+    // a little "?" over each monster while it can't see him
+    const qx=x+6,qy=y+(e.type==='chaser'?-22:-10)+(Math.floor(now/300)%2);
+    ctx.fillStyle='#1b1428';ctx.fillRect(qx-1,qy-1,6,9);
+    ctx.fillStyle='#bfe6ff';
+    ctx.fillRect(qx,qy,4,1);ctx.fillRect(qx+3,qy+1,1,2);ctx.fillRect(qx+1,qy+3,2,1);ctx.fillRect(qx+1,qy+4,1,1);ctx.fillRect(qx+1,qy+6,1,1);
+  }
+}
+let settledAt=0,calm=1;

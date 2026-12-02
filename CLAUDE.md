@@ -1,0 +1,15 @@
+# Notes for Claude
+
+- Read README.md first.
+- Workflow: Shayne describes changes or uploads art (usually .aseprite); Claude edits src/ or assets/, runs `npm run build`,
+  checks phone-size screenshots of dist/index.html, commits and pushes, and publishes dist/index.html to the prototype link
+  https://claude.ai/artifact/G7jEPYwBQ9aukJPAfNiBya. Speed and ease of development come first.
+- Once Cloudflare is connected, every push to `main` deploys the playtest site. Keep `main` playable.
+- All src/js files are joined into one classic script inside one wrapper function (opened in 01-setup.js, closed in
+  20-start.js), so they share one scope and file-name order matters.
+- New art: save the original under art/, export it with `python3 tools/ase2png.py <file> assets/img/<key>.png`, and reference
+  it as `asset:img/<key>.png` in ASSETS. Hidden layers (autotile guides) are skipped; row-sheet key columns are ignored by the game.
+- Never change the `lgb-save-v1` or `lgb-meta-v1` localStorage keys, or the shape of what they store, without a migration:
+  playtesters' saves depend on them.
+- Keep the page phone-shaped and self-contained (no network requests apart from Google Fonts).
+- Difficulty is tuned so a young player can comfortably clear the first several stages; keep set 1 gentle.

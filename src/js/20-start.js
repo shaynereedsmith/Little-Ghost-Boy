@@ -1,0 +1,16 @@
+/* ---------- start ---------- */
+Promise.all(Object.entries(ASSETS).map(([k,src])=>new Promise(res=>{const i=new Image();i.onload=()=>{IMG[k]=i;res();};i.onerror=res;i.src=src;}))).then(()=>{
+  for(const s of Object.values(SHEETS)){
+    TINT[s+'_scared']=tinted(IMG[s],'rgba(111,140,255,0.78)');
+    TINT[s+'_flash']=tinted(IMG[s],'rgba(255,255,255,0.85)');
+    TINT[s+'_red']=tinted(IMG[s],'rgba(255,60,70,0.55)');
+  }
+  const saved=load();
+  if(saved)S=saved;else{S=makeZone(1);S.preview=true;}
+  heroHidden=S.mode==='caught'||(!S.preview&&S.mode==='play');
+  if(heroHidden&&S.mode==='play')S.enemies.forEach(e=>hiddenEnemies.add(e));
+  paintTitleHero();fit();updHud();computeDanger();showTitle();
+  requestAnimationFrame(render);
+});
+})();
+

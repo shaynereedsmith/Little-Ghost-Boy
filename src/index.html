@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Little Ghost Boy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>/*@CSS*/</style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <div class="stat"><span class="lbl">Zone</span><span id="zone" class="val">1</span></div>
+    <button id="acorn-btn" class="stat plain-btn" aria-label="Acorns, open shop">
+      <span class="lbl">Acorns</span><span class="val acorn-val"><img id="acorn-ico" alt=""><span id="acorns">0</span></span>
+    </button>
+    <button id="hearts-btn" class="hearts plain-btn" aria-label="Hearts">
+      <span id="hearts-row" class="hearts-row"></span>
+      <span id="heart-timer" class="heart-timer"></span>
+    </button>
+    <button id="menu" class="pxbtn icon-btn" aria-label="Pause">II</button>
+  </header>
+  <div class="progress">
+    <div class="track"><div id="bar"></div></div>
+    <span id="status" aria-live="polite"></span>
+  </div>
+  <div id="stage"><canvas id="board" aria-label="Maze"></canvas></div>
+  <p class="hint">Arrow keys or WASD to move. Space waits a turn. Keys 1, 2 and 3 use skills.</p>
+  <div class="controls">
+    <div class="items">
+      <button class="pxbtn item-btn" data-item="punch" aria-label="Slash" title="Slash (1)"><img alt=""><span class="count"></span></button>
+      <button class="pxbtn item-btn" data-item="vanish" aria-label="Vanish" title="Vanish (2)"><img alt=""><span class="count"></span></button>
+      <button class="pxbtn item-btn" data-item="blast" aria-label="Boo blast" title="Boo blast (3)"><img alt=""><span class="count"></span></button>
+    </div>
+    <div class="pad" aria-label="Movement">
+      <button class="pxbtn" id="b-up" aria-label="Up"><span class="arrow"></span></button>
+      <button class="pxbtn" id="b-left" aria-label="Left"><span class="arrow"></span></button>
+      <button class="pxbtn" id="b-wait" aria-label="Wait a turn">Wait</button>
+      <button class="pxbtn" id="b-right" aria-label="Right"><span class="arrow"></span></button>
+      <button class="pxbtn" id="b-down" aria-label="Down"><span class="arrow"></span></button>
+    </div>
+    <button id="shop-btn" class="pxbtn shop-btn"><img id="shop-ico" alt="">Shop</button>
+  </div>
+</div>
+
+<canvas id="fx-layer"></canvas>
+<div id="blocker"></div>
+<div id="iris"></div>
+<div id="zone-card"><div class="zc-small">Entering</div><div class="zc-big" id="zc-num">Zone 2</div><div class="zc-small" id="zc-sub">Deep Woods</div></div>
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+  <div class="card">
+    <canvas id="hero" width="20" height="20"></canvas>
+    <h1 id="ov-title"></h1>
+    <p id="ov-text"></p>
+    <div id="ov-body"></div>
+    <div id="ov-actions" class="actions"></div>
+  </div>
+</div>
+
+<script>/*@JS*/</script>
+</body>
+</html>

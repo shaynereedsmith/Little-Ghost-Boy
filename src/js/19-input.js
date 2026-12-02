@@ -1,0 +1,65 @@
+/* ---------- input ---------- */
+const KEYS={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],' ':[0,0],'.':[0,0]};
+addEventListener('keydown',e=>{
+  if(overlayOpen)return;
+  const key=e.key.toLowerCase();
+  if(key==='escape'||key==='p'){openMenu();return;}
+  if(key==='1'||key==='2'||key==='3'){useItem(ITEM_IDS[+key-1]);return;}
+  const m=KEYS[key];if(m){e.preventDefault();tryMove(m[0],m[1]);}
+});
+// movement comes only from the d-pad and the keyboard; taps on the board do nothing
+let lastPad=0;
+const PADB=[['b-up',0,-1],['b-down',0,1],['b-left',-1,0],['b-right',1,0],['b-wait',0,0]];
+PADB.forEach(([id,dx,dy])=>{$(id).addEventListener('click',e=>{if(e.detail===0)tryMove(dx,dy);});});
+// the whole pad area, gaps and corners included, maps to the nearest direction
+document.querySelector('.pad').addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  if(!e.isPrimary)return;
+  lastPad=Date.now();
+  const inside=PADB.find(([id])=>{const r=$(id).getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;});
+  if(inside){const b=$(inside[0]);b.classList.add('down');setTimeout(()=>b.classList.remove('down'),120);padPress(inside[1],inside[2]);return;}
+  const w=$('b-wait').getBoundingClientRect();
+  const nx=(e.clientX-(w.left+w.width/2))/w.width,ny=(e.clientY-(w.top+w.height/2))/w.height;
+  let m;
+  if(Math.abs(nx)<=0.5&&Math.abs(ny)<=0.5)m=PADB[4];
+  else if(Math.abs(nx)>Math.abs(ny))m=nx>0?PADB[3]:PADB[2];
+  else m=ny>0?PADB[1]:PADB[0];
+  const b=$(m[0]);b.classList.add('down');setTimeout(()=>b.classList.remove('down'),120);
+  padPress(m[1],m[2]);
+});
+// holding a direction keeps stepping that way after a short pause; Wait never repeats
+let holdTimer=null;
+function stopHold(){clearTimeout(holdTimer);holdTimer=null;}
+function padPress(dx,dy){
+  stopHold();tryMove(dx,dy);
+  if(!dx&&!dy)return;
+  const again=()=>{
+    if(overlayOpen||cinematic||!S||S.mode!=='play'){stopHold();return;}
+    const p=S.player;
+    if(S.g[p.y+dy]?.[p.x+dx]!==0){stopHold();return;} // stop at a wall instead of bumping into it over and over
+    // queue the next step while this one is still moving, so held steps flow into each other
+    if(anim){if(!pending)pending=[dx,dy];}else tryMove(dx,dy);
+    holdTimer=setTimeout(again,40);
+  };
+  holdTimer=setTimeout(again,320);
+}
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.querySelector('.pad').addEventListener(ev,stopHold));
+addEventListener('blur',stopHold);
+document.querySelectorAll('.item-btn').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{e.preventDefault();useItem(b.dataset.item);});
+  b.addEventListener('click',e=>{if(e.detail===0)useItem(b.dataset.item);});
+});
+$('menu').addEventListener('click',openMenu);
+$('shop-btn').addEventListener('click',()=>{if(!overlayOpen&&S&&!S.preview&&Date.now()-lastPad>500)openShop();});
+$('acorn-btn').addEventListener('click',()=>{if(!overlayOpen&&S&&!S.preview&&Date.now()-lastPad>500)openShop();});
+$('hearts-btn').addEventListener('click',()=>{if(S&&!S.preview)openHearts();});
+document.addEventListener('visibilitychange',()=>{
+  Snd.hidden(document.hidden);
+  if(document.hidden){save();saveMeta();return;}
+  if(!S)return;updHud();
+  // came back to an open game on a new day: offer the reward right away
+  if(!S.preview&&!overlayOpen&&!cinematic&&S.mode==='play'){const st=dailyState();if(st)showDaily(st,null);}
+});
+new ResizeObserver(()=>fit()).observe(stage);
+setInterval(()=>{if(!S)return;updHearts();if(overlayTick)overlayTick();},1000);
+

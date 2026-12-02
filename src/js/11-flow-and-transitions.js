@@ -1,0 +1,86 @@
+/* ---------- flow ---------- */
+function newGame(){const prev=S&&!S.preview?S.skin:null;S=makeZone(1);S.skin=pickSkin(prev);startZone();}
+function celebrate(){
+  cinematic=true;Snd.play('fanfare');Snd.duck(2.2);burstConfetti();
+  S.enemies.forEach((e,i)=>setTimeout(()=>{
+    if(e.rest||hiddenEnemies.has(e))return;
+    playFx('hit',e.x,e.y);hiddenEnemies.add(e);
+  },250+i*110));
+  const z=S.zone;
+  setTimeout(()=>{if(S.zone!==z||S.mode!=='clear')return;cinematic=false;showClear();},1900);
+}
+/* confetti on a full-screen layer */
+const fxc=$('fx-layer'),fxx=fxc.getContext('2d');
+let confetti=[],fxDirty=false;
+function sizeFx(){const d=Math.min(2,window.devicePixelRatio||1);fxc.width=innerWidth*d;fxc.height=innerHeight*d;fxx.setTransform(d,0,0,d,0,0);}
+function burstConfetti(){
+  sizeFx();
+  const cols=['#ffcf6e','#ff6fb5','#39d0c8','#4caf6a','#c17bff','#ff5d6c','#9fe0ff','#ffffff'];
+  for(let i=0;i<150;i++){
+    const left=i%2===0,top=i%5===0;
+    confetti.push(top
+      ?{x:Math.random()*innerWidth,y:-10-Math.random()*120,vx:(Math.random()-.5)*2,vy:Math.random()*2,s:4+rnd(3)*2,c:cols[rnd(cols.length)],a:Math.random()*6,va:(Math.random()-.5)*0.4,life:0}
+      :{x:left?-8:innerWidth+8,y:innerHeight*(0.6+Math.random()*0.25),vx:(left?1:-1)*(3+Math.random()*7),vy:-(8+Math.random()*10),s:4+rnd(3)*2,c:cols[rnd(cols.length)],a:Math.random()*6,va:(Math.random()-.5)*0.4,life:0});
+  }
+}
+function stepConfetti(){
+  if(!confetti.length){if(fxDirty){fxx.clearRect(0,0,innerWidth,innerHeight);fxDirty=false;}return;}
+  fxDirty=true;fxx.clearRect(0,0,innerWidth,innerHeight);
+  for(const p of confetti){
+    p.vy+=0.32;p.vx*=0.985;
+    if(p.vy>2.6){p.vy=2.6;p.x+=Math.sin(p.a*2)*0.9;}
+    p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life++;
+    const h=Math.max(1,Math.round(Math.abs(Math.cos(p.a))*p.s));
+    fxx.fillStyle=p.c;fxx.fillRect(Math.round(p.x),Math.round(p.y+(p.s-h)/2),p.s,h);
+  }
+  confetti=confetti.filter(p=>p.y<innerHeight+20&&p.life<420);
+}
+/* iris transition into the next zone */
+function heroScreen(){const r=cvs.getBoundingClientRect();return [r.left+3+(S.player.x+.5)*tileCss,r.top+3+(S.player.y+.5)*tileCss];}
+function iris(x,y,from,to,ms){
+  const ir=$('iris');ir.style.display='block';ir.style.left=x+'px';ir.style.top=y+'px';
+  if(!ir.animate){ir.style.width=ir.style.height=to+'px';return Promise.resolve();}
+  return ir.animate([{width:from+'px',height:from+'px'},{width:to+'px',height:to+'px'}],{duration:ms,easing:'steps(12,end)',fill:'forwards'}).finished;
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let changingZone=false;
+async function nextZone(){
+  if(changingZone||!S||S.mode!=='clear')return;
+  changingZone=true;
+  const big=Math.hypot(innerWidth,innerHeight)*2.2,z=S.zone+1;
+  cinematic=true;$('blocker').style.display='block';
+  let [x,y]=heroScreen();
+  Snd.play('whoosh');
+  await iris(x,y,big,0,550);
+  confetti=[];
+  const sk=pickSkin(S.skin);$('zc-num').textContent='Zone '+zoneLabel(z);$('zc-sub').textContent=`${SKINS[sk].name}, stage ${stageOf(z)} of ${SET_LEN}`;
+  const card=$('zone-card');card.style.display='flex';card.classList.remove('show');void card.offsetWidth;card.classList.add('show');
+  Snd.play('zone');
+  S=makeZone(z);S.skin=sk;M.best=Math.max(M.best||1,z);saveMeta();
+  pending=null;hiddenEnemies.clear();S.enemies.forEach(e=>hiddenEnemies.add(e));heroHidden=true;save();fit();updHud();danger=[];
+  await wait(1150);
+  card.style.display='none';
+  [x,y]=heroScreen();
+  Snd.play('whoosh');
+  await iris(x,y,0,big,600);
+  $('iris').style.display='none';$('blocker').style.display='none';cinematic=false;changingZone=false;
+  if(!introIfNew())roundIntro();
+}
+function startZone(){
+  pending=null;hiddenEnemies.clear();heroHidden=true;save();fit();updHud();danger=[];
+  if(!introIfNew())roundIntro();
+}
+function respawn(){
+  const p=S.player;p.x=S.start[0];p.y=S.start[1];p.face=[0,1];
+  S.enemies.forEach(e=>{e.x=e.hx;e.y=e.hy;e.scared=false;e.rest=0;e.dir=[0,0];e.aim=null;e.charge=0;e.hopped=false;e.cool=0;e.wind=0;});
+  S.scare=0;S.vanish=0;S.armed=false;S.mode='play';pending=null;save();updHud();
+  roundIntro();
+}
+function resume(){
+  if(S.mode==='caught')showCaught();
+  else if(S.mode==='clear')showClear();
+}
+function save(){if(S&&!S.preview)storeSet(SAVE_KEY,JSON.stringify(S));}
+function load(){try{const s=JSON.parse(storeGet(SAVE_KEY));if(s&&s.g&&s.player&&s.enemies){s.armed=false;if(s.seed==null)s.seed=1;if(!SKINS[s.skin])s.skin=pickSkin(null);return s;}}catch(e){}return null;}
+function flash(text){statusMsg={text,until:Date.now()+1600};updStatus();setTimeout(updStatus,1650);}
+

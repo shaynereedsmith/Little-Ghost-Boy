@@ -1,0 +1,18 @@
+/* ---------- persistent meta ---------- */
+let M=loadMeta();
+function loadMeta(){
+  try{const m=JSON.parse(storeGet(META_KEY));if(m&&m.inv)return m;}catch(e){}
+  return {hearts:MAX_HEARTS,heartTs:Date.now(),acorns:50,inv:{punch:1,vanish:1,blast:1},best:1,seen:[]};
+}
+function saveMeta(){storeSet(META_KEY,JSON.stringify(M));}
+function tickHearts(){
+  const now=Date.now();
+  if(M.hearts>=MAX_HEARTS){M.heartTs=now;return;}
+  const gain=Math.floor((now-M.heartTs)/HEART_MS);
+  if(gain>0){M.hearts=Math.min(MAX_HEARTS,M.hearts+gain);M.heartTs+=gain*HEART_MS;if(M.hearts>=MAX_HEARTS)M.heartTs=now;saveMeta();}
+}
+function nextHeartMs(){return Math.max(0,HEART_MS-(Date.now()-M.heartTs));}
+function loseHeart(){tickHearts();if(M.hearts>=MAX_HEARTS)M.heartTs=Date.now();M.hearts=Math.max(0,M.hearts-1);saveMeta();}
+function addHeart(){Snd.play('heart');tickHearts();M.hearts=Math.min(MAX_HEARTS,M.hearts+1);if(M.hearts>=MAX_HEARTS)M.heartTs=Date.now();saveMeta();}
+function fmt(ms){const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0');}
+

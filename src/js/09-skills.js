@@ -1,0 +1,27 @@
+/* ---------- items ---------- */
+function useItem(id){
+  if(blocked()||anim)return;
+  if(S.mode!=='play'){resume();return;}
+  if(M.inv[id]<=0){adForItem(id);return;}
+  if(id==='punch'){S.armed=!S.armed;Snd.play('arm');updHud();return;}
+  if(id==='vanish'){
+    if(S.vanish>0)return;
+    M.inv.vanish--;S.vanish=4;S.enemies.forEach(e=>{e.aim=null;e.wind=0;});Snd.play('vanish');
+  }
+  if(id==='blast'){
+    M.inv.blast--;const p=S.player,now=performance.now();Snd.play('boom');
+    effects.push({kind:'ring',x:p.x*T+8,y:p.y*T+8,t0:now,hooks:{},fired:new Set()});
+    S.enemies.forEach(e=>{
+      if(!e.rest&&Math.max(Math.abs(e.x-p.x),Math.abs(e.y-p.y))<=2){
+        popups.push({x:e.x,y:e.y,text:'Boo!',t0:now});playFx('hit',e.x,e.y);sendHome(e);
+      }
+    });
+  }
+  saveMeta();save();updHud();computeDanger();
+}
+
+function adForItem(id){
+  const name=ITEMS[id].name.toLowerCase();
+  watchAd(`1 ${name}`,()=>{M.inv[id]++;saveMeta();updHud();flash(`+1 ${name}`);});
+}
+

@@ -1,0 +1,10 @@
+{
+  "name": "little-ghost-boy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Little Ghost Boy - a retro turn-based maze game: collect every spark while monsters move only when you do.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "watch": "node tools/build.mjs --watch"
+  }
+}
