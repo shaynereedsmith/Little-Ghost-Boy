@@ -11,9 +11,9 @@ function drawPlaceholder(c,type,x,y,state,look,now,flashOn){
   const d=MSPR[type]||MSPR.base,rows=d.rows.concat([d.feet[Math.floor(now/200)%2]]);
   let map;
   if(state==='scared')map=flashOn?{'1':'#f2f7f3',w:PAL.scared,m:'#f2f7f3',t:'#ff5d6c'}:{'1':PAL.scared,w:'#ffffff',m:PAL.scared,t:'#ffffff'};
-  else map={'1':COL[type],w:'#ffffff',m:'#1b1428',t:'#ffffff'};
+  else map={'1':state==='windup'?'#ff4a52':COL[type],w:'#ffffff',m:'#1b1428',t:'#ffffff'};
   spr(c,rows,x,y,16,map);
-  if(state==='scared')return;
+  if(state==='scared'||d.blind)return;
   const [lx,ly]=look;
   [1,5].forEach((k,i)=>{const ox=lx>0?1:lx<0?0:(i===0?1:0),oy=ly<0?0:1;px(c,x,y,16,k+ox,d.eyeRow+oy,'#1b1428');});
 }
@@ -114,8 +114,8 @@ function render(now){
     const fx=effects[i],el_=now-fx.t0;
     if(fx.kind==='ring'){
       const t=el_/450;if(t>=1){effects.splice(i,1);continue;}
-      ctx.globalAlpha=1-t;ctx.strokeStyle=PAL.spark;ctx.lineWidth=2;
-      const r=Math.round(t*40);ctx.strokeRect(fx.x-r,fx.y-r,r*2,r*2);ctx.globalAlpha=1;continue;
+      ctx.globalAlpha=1-t;ctx.strokeStyle=fx.col||PAL.spark;ctx.lineWidth=2;
+      const r=Math.round(t*(fx.size||40));ctx.strokeRect(fx.x-r,fx.y-r,r*2,r*2);ctx.globalAlpha=1;continue;
     }
     const d=FX[fx.kind],f=Math.floor(el_/d.ms);
     if(d.shakeAt!=null&&f>=d.shakeAt&&!fx.shook){fx.shook=true;shake=Math.max(shake,0.9);if(fx.kind==='rebirth')Snd.play('burst');}
@@ -163,8 +163,9 @@ function drawEnemy(e,x,y,now){
     const shakeX=windup?(Math.floor(now/45)%2?1:-1):0;
     sheetFrame(ctx,img,base+[0,1,2,1][Math.floor(now/200)%4],48,48,x-16+shakeX,y-16,key==='side'&&face[0]<0);
   } else {
-    const p=S.player,dx=p.x-e.x,dy=p.y-e.y;
-    drawPlaceholder(ctx,e.type,x,y,state,[Math.abs(dx)>=Math.abs(dy)?Math.sign(dx):0,Math.abs(dy)>Math.abs(dx)?Math.sign(dy):0],now,flashOn);
+    const p=S.player,dx=p.x-e.x,dy=p.y-e.y,windup=e.type==='thumper'&&e.wind===2&&state==='normal';
+    if(windup)x+=Math.floor(now/45)%2?1:-1;
+    drawPlaceholder(ctx,e.type,x,y,windup?'windup':state,[Math.abs(dx)>=Math.abs(dy)?Math.sign(dx):0,Math.abs(dy)>Math.abs(dx)?Math.sign(dy):0],now,flashOn);
   }
   if(state!=='normal')return;
   if(e.type==='hopper'){
@@ -175,7 +176,13 @@ function drawEnemy(e,x,y,now){
     ctx.fillStyle='#1b1428';ctx.fillRect(x+6,y-10,4,8);
     ctx.fillStyle='#ff5d6c';ctx.fillRect(x+7,y-9,2,4);ctx.fillRect(x+7,y-4,2,1);
   }
-  if(e.type==='dasher'&&e.cool>0&&!S.vanish){
+  if(e.type==='thumper'&&e.wind===1&&calm>0.5){
+    // it heard something: a little "?" while it listens
+    const qx=x+6,qy=y-10+(Math.floor(now/300)%2);
+    ctx.fillStyle='#1b1428';ctx.fillRect(qx-1,qy-1,6,9);ctx.fillStyle='#ffcf6e';
+    ctx.fillRect(qx,qy,4,1);ctx.fillRect(qx+3,qy+1,1,2);ctx.fillRect(qx+1,qy+3,2,1);ctx.fillRect(qx+1,qy+4,1,1);ctx.fillRect(qx+1,qy+6,1,1);
+  }
+  if((e.type==='dasher'||e.type==='thumper')&&e.cool>0&&!S.vanish){
     // dizzy stars while it catches its breath after a dash
     const a=now/170;
     for(let j=0;j<3;j++){const g=a+j*2.094;ctx.fillStyle=j===1?'#fff2c8':'#ffcf6e';ctx.fillRect(Math.round(x+7+Math.cos(g)*6),Math.round(y-2+Math.sin(g)*2),2,2);}

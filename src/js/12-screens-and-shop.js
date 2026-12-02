@@ -21,6 +21,13 @@ function openOverlay({title,text,body,buttons,showHero,onTick}){
 }
 function closeOverlay(){overlay.classList.remove('open');overlayOpen=false;overlayTick=null;}
 function showTitle(){
+  if(S.practice){
+    openOverlay({title:'Practice: '+INFO[S.practice][0],showHero:true,
+      text:`A zone full of ${INFO[S.practice][0]}s to try out. Nothing here is saved, and you won’t lose any hearts.`,
+      buttons:[{label:'Start practice',primary:true,fn:()=>{if(!introIfNew())roundIntro();}},{label:'Back to my game',fn:backToGame}]});
+    const tag=el('p','build-tag');tag.textContent='Version '+BUILD;ovActions.appendChild(tag);
+    return;
+  }
   const text='Collect every spark to open the next zone. Monsters only move when you do. Your zone, skills and acorns are always saved.';
   openOverlay({title:'Little Ghost Boy',text,showHero:true,
     buttons:[S.preview?{label:'Start',primary:true,fn:()=>maybeDaily(newGame)}:{label:`Continue zone ${zoneLabel(S.zone)}`,primary:true,fn:()=>maybeDaily(()=>S.mode==='play'?roundIntro():resume())}]});
@@ -47,7 +54,7 @@ function introIfNew(){
   M.seen=M.seen||[];
   const fresh=[...new Set(S.enemies.map(e=>e.type))].filter(t=>!M.seen.includes(t));
   if(!fresh.length)return false;
-  M.seen.push(...fresh);saveMeta();
+  if(!S.practice){M.seen.push(...fresh);saveMeta();}
   openOverlay({title:fresh.length>1?'Meet the monsters':'New monster',body:introBody(fresh),
     buttons:[{label:'Let’s go',primary:true,fn:roundIntro}]});
   return true;
@@ -68,6 +75,11 @@ function showNoHearts(){
 }
 function showClear(){
   if(!S||S.mode!=='clear')return; // the zone already moved on (a late timer or a stray tap)
+  if(S.practice){
+    openOverlay({title:'Practice cleared',text:'Nice! Want another round?',
+      buttons:[{label:'Practice again',primary:true,fn:()=>{S=makePractice(S.practice);startZone();}},{label:'Back to my game',fn:backToGame}]});
+    return;
+  }
   const finale=stageOf(S.zone)===SET_LEN;
   openOverlay({title:finale?`Set ${setOf(S.zone)} complete!`:`Zone ${zoneLabel(S.zone)} cleared`,
     text:finale?`+${S.reward} acorns, including a set bonus. Set ${setOf(S.zone)+1} starts gentle again, but every stage is a notch tougher.`
@@ -82,7 +94,7 @@ function openMenu(){
       {label:`Music: ${Snd.trackName()}`,fn:()=>{Snd.cycleMusic();openMenu();}},
       {label:`Sound effects: ${M.sfx===false?'off':'on'}`,fn:()=>{Snd.setSfx(M.sfx===false);openMenu();}},
       {label:`Tips: ${M.tipsOff?'off':'on'}`,fn:()=>{M.tipsOff=!M.tipsOff;saveMeta();if(M.tipsOff)hideTip();openMenu();}},
-      {label:'Start over from zone 1',fn:newGame}]});
+      S.practice?{label:'Back to my game',fn:backToGame}:{label:'Start over from zone 1',fn:newGame}]});
 }
 function openHearts(){
   if(overlayOpen)return;

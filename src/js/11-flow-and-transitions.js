@@ -80,7 +80,16 @@ function resume(){
   if(S.mode==='caught')showCaught();
   else if(S.mode==='clear')showClear();
 }
-function save(){if(S&&!S.preview)storeSet(SAVE_KEY,JSON.stringify(S));}
+function save(){if(S&&!S.preview&&!S.practice)storeSet(SAVE_KEY,JSON.stringify(S));}
+/* practice: open the game with ?try=thumper (or any monster) for a zone full of that monster.
+   Nothing is saved, no hearts are lost and no acorns are earned; the real save is left alone */
+function makePractice(type){
+  const z=17,s=makeZone(z);
+  s.enemies.forEach((e,i)=>{if(i>0)e.type=type;});
+  s.practice=type;s.skin=pickSkin(S&&S.skin);
+  return s;
+}
+function backToGame(){location.href=location.pathname;}
 function load(){try{const s=JSON.parse(storeGet(SAVE_KEY));if(s&&s.g&&s.player&&s.enemies){s.armed=false;if(s.seed==null)s.seed=1;if(!SKINS[s.skin])s.skin=pickSkin(null);return s;}}catch(e){}return null;}
 function flash(text){statusMsg={text,until:Date.now()+1600};updStatus();setTimeout(updStatus,1650);}
 

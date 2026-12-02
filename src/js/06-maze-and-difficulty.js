@@ -3,7 +3,7 @@
    in set 1: stages 1-3 are one Windego in a small maze, 4-6 add a Skelerbell, 7-9 add a third monster, 10 has four */
 const SET_LEN=10;
 const SIZES=[[9,11],[11,13],[11,15],[13,17],[15,19],[15,21]];
-const UNLOCK=[['chaser',1],['dasher',4],['hopper',11],['wanderer',21],['ambusher',31],['lurker',41]];
+const UNLOCK=[['chaser',1],['dasher',4],['hopper',11],['thumper',16],['wanderer',21],['ambusher',31],['lurker',41]];
 const setOf=z=>Math.floor((z-1)/SET_LEN)+1,stageOf=z=>(z-1)%SET_LEN+1,zoneLabel=z=>setOf(z)+'-'+stageOf(z);
 function zoneSize(z){
   const s=setOf(z),p=stageOf(z)-1,i=Math.min(5,Math.floor(p/3)+Math.min(3,s-1));

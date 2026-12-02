@@ -19,7 +19,7 @@ function updStatus(){
   $('status').textContent=t;
 }
 function updHud(){
-  $('zone').textContent=zoneLabel(S.zone);
+  $('zone').textContent=S.practice?'Try':zoneLabel(S.zone);
   $('acorns').textContent=M.acorns.toLocaleString();
   updHearts();
   $('bar').style.width=((S.sparksTotal-S.sparksLeft)/S.sparksTotal*100)+'%';

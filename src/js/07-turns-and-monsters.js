@@ -29,14 +29,14 @@ function tryMove(dx,dy){
   }
   if(contact(from))return caught(from);
   if(S.sparksLeft===0){
-    S.reward=10+2*S.zone+(stageOf(S.zone)===SET_LEN?25:0);M.acorns+=S.reward;S.mode='clear';S.armed=false;cinematic=true;stopHold&&stopHold();pending=null;
+    S.reward=S.practice?0:10+2*S.zone+(stageOf(S.zone)===SET_LEN?25:0);M.acorns+=S.reward;S.mode='clear';S.armed=false;cinematic=true;stopHold&&stopHold();pending=null;
     saveMeta();save();updHud();danger=[];
     startAnim(from,celebrate);return;
   }
   enemyPhase(from);
 }
 function enemyPhase(from){
-  moveEnemies();
+  moveEnemies(from.p[0]!==S.player.x||from.p[1]!==S.player.y);
   if(SKIN.winter)S.enemies.forEach((e,i)=>{const f=from.e[i];if(f&&!e.rest&&(f[0]!==e.x||f[1]!==e.y))addPrint(f[0],f[1],Math.sign(e.x-f[0]),Math.sign(e.y-f[1]),'mon');});
   if(ranOver||contact(from)){ranOver=false;return caught(from);}
   if(S.scare>0){S.scare--;if(!S.scare)S.enemies.forEach(e=>e.scared=false);}
@@ -72,7 +72,7 @@ function contact(from){
 }
 function sendHome(e){e.x=e.hx;e.y=e.hy;e.scared=false;e.rest=3;e.dir=[0,0];e.aim=null;e.charge=0;e.cool=0;e.wind=0;}
 function caught(from){
-  loseHeart();S.mode='caught';S.armed=false;danger=[];save();updHud();
+  if(!S.practice)loseHeart();S.mode='caught';S.armed=false;danger=[];save();updHud();
   startAnim(from,()=>{
     shake=1;heroHidden=true;playFx('hit',S.player.x,S.player.y);Snd.play('caught');
     setTimeout(showCaught,650);
@@ -217,16 +217,17 @@ function setAims(){
     e.aim=losDir(e,S.player);if(e.aim){e.wind=1;Snd.play('alert');}
   }
 }
-function moveEnemies(){
+function moveEnemies(playerMoved){
   S.turn++;
   const p=S.player,W=S.W,dP=bfs(p.x,p.y),taken=new Set(),hidden=S.vanish>0;
+  const startPos=S.enemies.map(e=>[e.x,e.y,e.rest]),slams=[];
   dashTiles.clear();
   // monsters that hold still this turn claim their tiles up front, so nobody walks into them,
   // and chasers plan their route around them instead of queueing behind them
   const still=new Set();
   for(const e of S.enemies){
     if(e.rest||e.scared)continue;
-    if(e.type==='dasher'||(e.type==='hopper'&&(e.charge<3||hidden))){taken.add(e.x+e.y*W);still.add(e.x+e.y*W);}
+    if(e.type==='dasher'||(e.type==='hopper'&&(e.charge<3||hidden))||(e.type==='thumper'&&(e.wind>0||e.cool>0||S.turn%2===1))){taken.add(e.x+e.y*W);still.add(e.x+e.y*W);}
   }
   const dS=still.size?bfsAvoid(still):dP;
   const mapFor=e=>{
@@ -243,6 +244,13 @@ function moveEnemies(){
     }
     if(e.scared){
       if(S.turn%2===0){const c=pick(e,dP,'away',taken);if(c)stepTo(e,c);}
+    } else if(e.type==='thumper'){
+      // heard something last turn (1) -> winds up this turn (2) -> slams once everyone has moved
+      if(e.wind===2)slams.push(e);
+      else if(e.wind===1){e.wind=2;Snd.play('windup');}
+      else if(e.cool>0)e.cool--;
+      // its shuffle never bumps into Little Ghost Boy: holding still really does keep him safe from it
+      else if(S.turn%2===0){const tk=new Set(taken);tk.add(p.x+p.y*W);const c=wander(e,tk);if(c)stepTo(e,c);}
     } else if(e.type==='dasher'){
       // a locked-on Skelerbell waits for everyone else, then charges below
       if(!(e.aim&&!hidden)&&e.cool>0)e.cool--;
@@ -277,7 +285,35 @@ function moveEnemies(){
     }
     e.aim=null;e.wind=0;
   }
+  // Thumpers slam last too, so anything that wandered into the shockwave gets hit
+  for(const e of slams)if(!e.rest&&!e.scared)thump(e);
+  // then they listen: anything that moved within two steps this turn is heard
+  S.enemies.forEach((e,i)=>{
+    if(e.type!=='thumper'||e.rest||e.scared||e.wind||e.cool)return;
+    const d=bfs(e.x,e.y),near=(x,y)=>{const v=d[x+y*W];return v>0&&v<=2;};
+    const heardHero=playerMoved&&!hidden&&near(p.x,p.y);
+    const heardMonster=S.enemies.some((o,j)=>o!==e&&!o.rest&&!startPos[j][2]&&(o.x!==startPos[j][0]||o.y!==startPos[j][1])&&near(o.x,o.y));
+    if(heardHero||heardMonster){e.wind=1;Snd.play('hear');}
+  });
   setAims();
+}
+// the Thumper's slam: every creature within two steps of open ground is knocked out, other monsters
+// included; walls block the shockwave. Afterwards it's dizzy for a turn
+function thumpArea(e){
+  const d=bfs(e.x,e.y),out=[];
+  for(let i=0;i<d.length;i++)if(d[i]>=0&&d[i]<=2)out.push([i%S.W,(i/S.W)|0]);
+  return out;
+}
+function thump(e){
+  const W=S.W,area=new Set(thumpArea(e).map(([x,y])=>x+y*W)),p=S.player;
+  e.wind=0;e.cool=1;
+  effects.push({kind:'ring',x:e.x*T+8,y:e.y*T+8,t0:performance.now(),hooks:{},fired:new Set(),col:'#ff8a4c',size:40});
+  Snd.play('thump');shake=Math.max(shake,1);
+  for(const o of S.enemies){
+    if(o===e||o.rest||!area.has(o.x+o.y*W))continue;
+    const x=o.x,y=o.y;sendHome(o);tipQueue.push('thumper_kill');setTimeout(()=>playFx('hit',x,y),120);
+  }
+  if(S.vanish===0&&area.has(p.x+p.y*W))ranOver=true;
 }
 function computeDanger(){
   danger=[];
@@ -289,6 +325,10 @@ function computeDanger(){
       if(!e.aim||e.wind<2)continue; // the lane only lights up the turn before it charges
       let x=e.x+e.aim[0],y=e.y+e.aim[1];
       while(S.g[y][x]===0){danger.push([x,y,1]);x+=e.aim[0];y+=e.aim[1];}
+      continue;
+    }
+    if(e.type==='thumper'){
+      if(e.wind===2)for(const [x,y] of thumpArea(e))danger.push([x,y,1]);
       continue;
     }
     if(e.type==='hopper'){

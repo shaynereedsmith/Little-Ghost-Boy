@@ -7,6 +7,8 @@ const TIPS={
   slash_lane:{max:2,text:()=>`Stuck in a Skelerbell’s lane? Use Slash on the side to ${SKIN.rows?'build a way out':'cut a way out'} before it charges.`},
   dasher_lock:{max:2,text:()=>'A Skelerbell spotted you! Next turn it turns red and shakes, then it charges down the whole lane. Get out of its line.'},
   dasher_kill:{max:1,text:()=>'A Skelerbell’s charge knocks out anything in its lane, monsters included. Lure them into its path!'},
+  thumper_hear:{max:2,text:()=>'A Thumper heard something! It’s blind, but it hears anything that moves within two steps. Next turn it winds up, then it slams everything nearby. Get two steps away.'},
+  thumper_kill:{max:1,text:()=>'A Thumper’s slam knocks out monsters too. Lure them close and let it do the work!'},
   dasher_cool:{max:1,text:()=>'The Skelerbell is dizzy after charging, so it can’t lock on again for a turn. Use it to get away.'},
   hopper_ready:{max:2,text:()=>'The Hopper’s pips are full: next turn it leaps three tiles toward you. Get out of the red tiles.'},
   danger_tiles:{max:1,text:()=>'Red tiles show where a nearby monster can step next turn. Avoid ending your move on them.'},
@@ -50,13 +52,14 @@ function checkTips(){
   c.push(...queued);
   // how a monster works, the first time it matters
   if(act.some(e=>e.type==='dasher'&&e.aim))c.push('dasher_lock');
+  if(act.some(e=>e.type==='thumper'&&e.wind>0&&md(e)<=5))c.push('thumper_hear');
   if(act.some(e=>e.type==='hopper'&&e.charge>=3&&md(e)<=8))c.push('hopper_ready');
   if(act.some(e=>e.type==='dasher'&&e.cool>0&&md(e)<=6))c.push('dasher_cool');
   if(act.some(e=>e.type==='ambusher'&&md(e)<=4))c.push('ambusher');
   if(act.some(e=>e.type==='lurker'&&md(e)<=5))c.push('lurker');
   if(act.some(e=>e.type==='wanderer'&&md(e)<=6))c.push('wanderer');
   if(danger.some(([x,y])=>Math.abs(x-p.x)+Math.abs(y-p.y)<=1))c.push('danger_tiles');
-  const urgent=new Set(['cornered','slash_lane','dasher_lock','hopper_ready','orb','dasher_kill']);
+  const urgent=new Set(['cornered','slash_lane','dasher_lock','hopper_ready','orb','dasher_kill','thumper_hear','thumper_kill']);
   for(const id of c){
     const seen=(M.tipSeen&&M.tipSeen[id])||0;
     if(seen>=TIPS[id].max)continue;

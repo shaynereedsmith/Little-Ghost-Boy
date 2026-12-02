@@ -7,11 +7,12 @@ const HEART_MS=30*60*1000, MAX_HEARTS=5;
 const T=16;
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
 const ROSTER=['chaser','dasher','hopper','wanderer','ambusher','lurker','hopper','dasher'];
-const COL={chaser:'#ff5d6c',wanderer:'#ff9b3d',ambusher:'#c17bff',lurker:'#9be34a',dasher:'#39d0c8',hopper:'#ff6fb5'};
+const COL={chaser:'#ff5d6c',wanderer:'#ff9b3d',ambusher:'#c17bff',lurker:'#9be34a',dasher:'#39d0c8',hopper:'#ff6fb5',thumper:'#c9a46a'};
 const INFO={
   chaser:['Windego','follows you by the shortest path, every turn.'],
   dasher:['Skelerbell','stays frozen until you’re in a straight, open line with it. When it spots you it turns red and shakes for a turn, then charges down the whole path. Two Skelerbells that crash into each other both shatter.'],
   hopper:['Hopper','charges up for three turns, then leaps three tiles toward you, right over other monsters. Watch its pips.'],
+  thumper:['Thumper','is blind, but hears anything that moves within two steps of it, monsters included. When it hears something it winds up for a turn, then slams the ground, knocking out everything within two steps. Hold still with Wait and it can’t hear you.'],
   wanderer:['Wanderer','drifts around until you get close, then gives chase.'],
   ambusher:['Ambusher','tries to get ahead of you and cut you off.'],
   lurker:['Lurker','slow, moving only every other turn, but it never gives up.']
