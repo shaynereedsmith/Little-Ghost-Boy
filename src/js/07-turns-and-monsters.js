@@ -182,24 +182,27 @@ function slide(e,taken){
   e.cool=1;
   e.dashFx={t0:performance.now(),dir:[dx,dy],x0:sx,y0:sy};
 }
-// the Hopper's leap: three tiles along the shortest path to Little Ghost Boy, sailing right over any
-// monster in the way (walls still count). It lands on the farthest of those tiles that's free,
-// so a parked Skelerbell or a crowd in a corridor can't pin it down
+// the Hopper's leap: it flies up to three tiles (counting straight steps) in any direction, over monsters,
+// gaps and walls alike, and lands on the open tile that leaves it closest to Little Ghost Boy by walking
+// distance. Only the map's outer edge stops it, and it needs a free tile to land on
+function hopTargets(e){
+  const out=[];
+  for(let y=1;y<S.H-1;y++)for(let x=1;x<S.W-1;x++){
+    const m=Math.abs(x-e.x)+Math.abs(y-e.y);
+    if(m>0&&m<=3&&S.g[y][x]===0)out.push([x,y]);
+  }
+  return out;
+}
 function hopLeap(e,dP,taken){
-  const p=S.player,W=S.W,path=[];let cx=e.x,cy=e.y;
-  for(let s=0;s<3;s++){
-    if(cx===p.x&&cy===p.y)break;
-    const here=dP[cx+cy*W];
-    const opts=shuffle(DIRS.map(([dx,dy])=>[cx+dx,cy+dy,dx,dy]).filter(([x,y])=>S.g[y][x]===0&&dP[x+y*W]>=0&&dP[x+y*W]<here));
-    if(!opts.length)break;
-    path.push(opts[0]);cx=opts[0][0];cy=opts[0][1];
-  }
-  const busy=new Set(taken);
+  const p=S.player,W=S.W,busy=new Set(taken);
   for(const o of S.enemies)if(o!==e&&!o.rest)busy.add(o.x+o.y*W);
-  for(let i=path.length-1;i>=0;i--){
-    const o=path[i],k=o[0]+o[1]*W;
-    if(!busy.has(k)||(o[0]===p.x&&o[1]===p.y)){stepTo(e,o);return;}
+  let best=null,bd=dP[e.x+e.y*W]<0?1e9:dP[e.x+e.y*W];
+  for(const [x,y] of shuffle(hopTargets(e))){
+    const k=x+y*W,d=dP[k];
+    if(d<0||(busy.has(k)&&!(x===p.x&&y===p.y)))continue;
+    if(d<bd){bd=d;best=[x,y];}
   }
+  if(best){e.dir=[Math.sign(best[0]-e.x),Math.sign(best[1]-e.y)];e.x=best[0];e.y=best[1];}
 }
 function losDir(e,p){
   if((e.x!==p.x&&e.y!==p.y)||(e.x===p.x&&e.y===p.y))return null;
@@ -333,8 +336,7 @@ function computeDanger(){
     }
     if(e.type==='hopper'){
       if(e.charge<3||Math.abs(e.x-p.x)+Math.abs(e.y-p.y)>8)continue;
-      const d=bfs(e.x,e.y);
-      for(let i=0;i<d.length;i++)if(d[i]>0&&d[i]<=3)danger.push([i%S.W,(i/S.W)|0,0]);
+      for(const [x,y] of hopTargets(e))danger.push([x,y,0]);
       continue;
     }
     if(e.type==='lurker'&&nt%2===1)continue;
