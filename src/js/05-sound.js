@@ -127,6 +127,7 @@ const Snd=(()=>{
     gust(r,v){noise({ft:'bandpass',f:260*r,f2:900*r,q:0.8,dur:2.4,attack:1.1,vol:0.09*v,wet:0.3});noise({ft:'highpass',f:2500,f2:5000,dur:2,attack:1,vol:0.02*v});},
     hear(r,v){tone({f:520*r,f2:780*r,dur:0.16,vol:0.08*v,wet:0.3});tone({type:'triangle',f:390*r,t:0.12,dur:0.12,vol:0.05*v});},
     thump(r,v){tone({f:90*r,f2:32,dur:0.55,vol:0.55*v});noise({ft:'lowpass',f:700*r,f2:80,dur:0.45,vol:0.32*v,wet:0.3});tone({type:'square',lp:500,f:60*r,f2:40,dur:0.3,vol:0.1*v});},
+    shift(r,v){noise({ft:'lowpass',f:1400*r,f2:180,dur:0.35,vol:0.3*v,wet:0.2});tone({type:'square',lp:700,f:180*r,f2:90*r,dur:0.18,vol:0.08*v});tone({type:'triangle',f:330*r,t:0.16,dur:0.12,vol:0.05*v,wet:0.3});},
     tick(r,v){tone({f:1500*r,dur:0.02,vol:0.04*v});}
   };
   function play(name){

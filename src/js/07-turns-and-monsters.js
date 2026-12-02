@@ -204,6 +204,62 @@ function hopLeap(e,dP,taken){
   }
   if(best){e.dir=[Math.sign(best[0]-e.x),Math.sign(best[1]-e.y)];e.x=best[0];e.y=best[1];}
 }
+// the Shifter doesn't hunt Little Ghost Boy: it walks to a spot and rebuilds the maze there, opening a wall
+// (or gap) beside it and sealing an open tile beside it in the same move. It never seals a spark, an item,
+// a monster, a monster's home or him, the opening always joins up with the maze on its far side, and
+// afterwards every open tile can still be reached
+function floorJoined(){
+  const W=S.W,g=S.g;let n=0,s=-1;
+  for(let y=0;y<S.H;y++)for(let x=0;x<W;x++)if(g[y][x]===0){n++;if(s<0)s=x+y*W;}
+  if(s<0)return true;
+  const d=bfs(s%W,(s/W)|0);let r=0;for(let i=0;i<d.length;i++)if(d[i]>=0)r++;
+  return r===n;
+}
+function siteOK(e,s){
+  const g=S.g,[ax,ay]=s.dig,[bx,by]=s.fill,p=S.player,at=(o,x,y)=>o&&o[0]===x&&o[1]===y;
+  if(g[ay][ax]!==1||g[by][bx]!==0||g[s.y][s.x]!==0||S.sparks[by][bx])return false;
+  if((p.x===bx&&p.y===by)||at(S.orb,bx,by)||at(S.crate,bx,by)||at(S.start,bx,by))return false;
+  for(const o of S.enemies){
+    if((o.x===bx&&o.y===by)||(o.hx===bx&&o.hy===by))return false;
+    if(o!==e&&o.site&&((o.site.fill[0]===bx&&o.site.fill[1]===by)||(o.site.dig[0]===ax&&o.site.dig[1]===ay)||(o.site.x===bx&&o.site.y===by)))return false;
+  }
+  if(DIRS.filter(([dx,dy])=>g[ay+dy][ax+dx]===0&&!(ax+dx===bx&&ay+dy===by)).length<2)return false;
+  g[ay][ax]=0;g[by][bx]=1;const ok=floorJoined();g[ay][ax]=1;g[by][bx]=0;
+  return ok;
+}
+function findSite(e){
+  const d=bfs(e.x,e.y),W=S.W,far=[],near=[];
+  for(let y=1;y<S.H-1;y++)for(let x=1;x<W-1;x++){
+    const v=d[x+y*W];if(v<2)continue;
+    for(const [ax,ay] of DIRS.map(([dx,dy])=>[x+dx,y+dy])){
+      if(ax<1||ay<1||ax>W-2||ay>S.H-2||S.g[ay][ax]!==1)continue;
+      for(const [bx,by] of DIRS.map(([dx,dy])=>[x+dx,y+dy]))
+        if(S.g[by][bx]===0)(v>=5&&v<=12?far:near).push({x,y,dig:[ax,ay],fill:[bx,by]});
+    }
+  }
+  for(const list of [shuffle(far),shuffle(near)])for(const s of list)if(siteOK(e,s))return s;
+  return null;
+}
+function shifterStep(e,taken,shifts){
+  if(e.site&&!siteOK(e,e.site))e.site=null;
+  if(!e.site)e.site=findSite(e);
+  if(!e.site){const c=wander(e,taken);if(c)stepTo(e,c);return;}
+  if(e.x===e.site.x&&e.y===e.site.y){shifts.push(e);return;}
+  // straight down the shortest path; if a monster is in the way it waits (it'll trample Little Ghost Boy, though)
+  const dm=bfs(e.site.x,e.site.y),W=S.W,pk=S.player.x+S.player.y*W,here=dm[e.x+e.y*W];
+  const c=shuffle(options(e)).filter(o=>{const k=o[0]+o[1]*W;return dm[k]>=0&&dm[k]<here&&(!taken.has(k)||k===pk);})[0];
+  if(c)stepTo(e,c);
+}
+function shiftMaze(e){
+  const s=e.site;e.site=null;
+  if(!s||!siteOK(e,s))return;
+  const [ax,ay]=s.dig,[bx,by]=s.fill;
+  S.g[ay][ax]=0;S.g[by][bx]=1;S.sparks[ay][ax]=0;buildBg();
+  e.dir=[Math.sign(ax-e.x),Math.sign(ay-e.y)];
+  Snd.play('shift');shake=Math.max(shake,0.5);tipQueue.push('shifter_shift');
+  const now=performance.now();
+  for(const [x,y] of [[ax,ay],[bx,by]])effects.push({kind:'ring',x:x*T+8,y:y*T+8,t0:now,hooks:{},fired:new Set(),col:COL.shifter,size:14});
+}
 function losDir(e,p){
   if((e.x!==p.x&&e.y!==p.y)||(e.x===p.x&&e.y===p.y))return null;
   const dx=Math.sign(p.x-e.x),dy=Math.sign(p.y-e.y);
@@ -223,7 +279,7 @@ function setAims(){
 function moveEnemies(playerMoved){
   S.turn++;
   const p=S.player,W=S.W,dP=bfs(p.x,p.y),taken=new Set(),hidden=S.vanish>0;
-  const startPos=S.enemies.map(e=>[e.x,e.y,e.rest]),slams=[];
+  const startPos=S.enemies.map(e=>[e.x,e.y,e.rest]),slams=[],shifts=[];
   dashTiles.clear();
   // monsters that hold still this turn claim their tiles up front, so nobody walks into them,
   // and chasers plan their route around them instead of queueing behind them
@@ -254,6 +310,9 @@ function moveEnemies(playerMoved){
       else if(e.cool>0)e.cool--;
       // its shuffle never bumps into Little Ghost Boy: holding still really does keep him safe from it
       else if(S.turn%2===0){const tk=new Set(taken);tk.add(p.x+p.y*W);const c=wander(e,tk);if(c)stepTo(e,c);}
+    } else if(e.type==='shifter'){
+      // it ignores Little Ghost Boy (and Vanish): it's busy with its building work
+      shifterStep(e,taken,shifts);
     } else if(e.type==='dasher'){
       // a locked-on Skelerbell waits for everyone else, then charges below
       if(!(e.aim&&!hidden)&&e.cool>0)e.cool--;
@@ -290,6 +349,8 @@ function moveEnemies(playerMoved){
   }
   // Thumpers slam last too, so anything that wandered into the shockwave gets hit
   for(const e of slams)if(!e.rest&&!e.scared)thump(e);
+  // Shifters rebuild last, once everyone is where they'll end the turn, so nobody gets walled in
+  for(const e of shifts)if(!e.rest&&!e.scared)shiftMaze(e);
   // then they listen: anything that moved within two steps this turn is heard
   S.enemies.forEach((e,i)=>{
     if(e.type!=='thumper'||e.rest||e.scared||e.wind||e.cool)return;

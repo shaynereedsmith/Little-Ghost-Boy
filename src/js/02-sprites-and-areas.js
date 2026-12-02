@@ -100,9 +100,12 @@ const MON=["1......1","11....11","11111111","1ww11ww1","1ww11ww1","11111111","1m
 const HOP=[".ww..ww.","1ww11ww1","11111111","11111111","1mmmmmm1","11111111",".111111."];
 // the Thumper is blind: big ears, eyes shut tight, a heavy jaw
 const THU=["11....11","11....11","11111111","1mm11mm1","11111111","1tttttt1","11111111"];
+// the Shifter: a stocky digger with big white claws
+const SHI=["..1111..",".111111.","1ww11ww1","1ww11ww1","11111111","t1mmmm1t","t111111t"];
 const MSPR={
   base:{rows:MON,feet:["1.1..1.1",".1.11.1."],eyeRow:3},
   thumper:{rows:THU,feet:["11.11.11","1.1111.1"],eyeRow:3,blind:true},
+  shifter:{rows:SHI,feet:["11.11.11",".11..11."],eyeRow:2},
   hopper:{rows:HOP,feet:["11....11",".11..11."],eyeRow:0}
 };
 const ICON_ROWS={

@@ -9,6 +9,8 @@ const TIPS={
   dasher_kill:{max:1,text:()=>'A Skelerbell’s charge knocks out anything in its lane, monsters included. Lure them into its path!'},
   thumper_hear:{max:2,text:()=>'A Thumper heard something! It’s blind, but it hears anything that moves within two steps. Next turn it winds up, then it slams everything nearby. Get two steps away.'},
   thumper_kill:{max:1,text:()=>'A Thumper’s slam knocks out monsters too. Lure them close and let it do the work!'},
+  shifter:{max:2,text:()=>'A Shifter! It doesn’t chase you: it walks to the marked tiles, then opens one up and closes the other off. New shortcuts work for you and the monsters alike.'},
+  shifter_shift:{max:1,text:()=>'The Shifter rebuilt the maze! It never covers a spark, so every spark can still be reached.'},
   dasher_cool:{max:1,text:()=>'The Skelerbell is dizzy after charging, so it can’t lock on again for a turn. Use it to get away.'},
   hopper_ready:{max:2,text:()=>'The Hopper’s pips are full: next turn it leaps up to three tiles toward you, even over walls and gaps. Get out of the red tiles.'},
   danger_tiles:{max:1,text:()=>'Red tiles show where a nearby monster can step next turn. Avoid ending your move on them.'},
@@ -55,6 +57,7 @@ function checkTips(){
   if(act.some(e=>e.type==='thumper'&&e.wind>0&&md(e)<=5))c.push('thumper_hear');
   if(act.some(e=>e.type==='hopper'&&e.charge>=3&&md(e)<=8))c.push('hopper_ready');
   if(act.some(e=>e.type==='dasher'&&e.cool>0&&md(e)<=6))c.push('dasher_cool');
+  if(act.some(e=>e.type==='shifter'&&e.site&&md(e)<=8))c.push('shifter');
   if(act.some(e=>e.type==='ambusher'&&md(e)<=4))c.push('ambusher');
   if(act.some(e=>e.type==='lurker'&&md(e)<=5))c.push('lurker');
   if(act.some(e=>e.type==='wanderer'&&md(e)<=6))c.push('wanderer');

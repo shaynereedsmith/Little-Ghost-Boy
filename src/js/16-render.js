@@ -62,6 +62,16 @@ function render(now){
   if(SKIN.winter)drawGround(now);
   const p=S.player;
   if(calm>0){ctx.globalAlpha=calm;for(const [x,y,hi] of danger){ctx.fillStyle=hi?PAL.dangerHi:PAL.danger;ctx.fillRect(x*T,y*T,T,T);}ctx.globalAlpha=1;}
+  // the tiles each Shifter is about to change: a dashed outline where it will open the maze, a hatched block where it will close it
+  for(const e of S.enemies){
+    if(e.type!=='shifter'||!e.site||e.rest)continue;
+    const [ax,ay]=e.site.dig,[bx,by]=e.site.fill,pulse=0.55+0.35*Math.sin(now/260);
+    ctx.globalAlpha=pulse;ctx.strokeStyle=COL.shifter;ctx.lineWidth=1;ctx.setLineDash([2,2]);
+    ctx.strokeRect(ax*T+1.5,ay*T+1.5,T-3,T-3);ctx.setLineDash([]);
+    ctx.fillStyle=COL.shifter;ctx.globalAlpha=pulse*0.45;ctx.fillRect(bx*T+1,by*T+1,T-2,T-2);
+    ctx.globalAlpha=pulse;for(let i=0;i<3;i++)ctx.fillRect(bx*T+3+i*4,by*T+3,2,T-6);
+    ctx.globalAlpha=1;
+  }
   // sparks: each area picks colors that pop against its ground
   const SP=SKIN.spark||{core:PAL.spark,arm:PAL.sparkHi};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
