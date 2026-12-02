@@ -161,10 +161,18 @@ function slide(e,taken){
     const nx=e.x+dx,ny=e.y+dy;
     if(S.g[ny][nx]!==0)break;
     // anything in the Skelerbell's path gets knocked out and sent back to where it started
+    let crash=false;
     for(const o of S.enemies){
       if(o===e||o.rest||o.x!==nx||o.y!==ny)continue;
       taken.delete(nx+ny*W);sendHome(o);tipQueue.push('dasher_kill');
       setTimeout(()=>playFx('hit',nx,ny),110);
+      if(o.type==='dasher')crash=true;
+    }
+    // two Skelerbells colliding shatter each other: the charging one is knocked out too
+    if(crash){
+      e.dashFx={t0:performance.now(),dir:[dx,dy],x0:sx,y0:sy};
+      sendHome(e);setTimeout(()=>{playFx('hit',nx,ny);shake=Math.max(shake,1);},160);
+      return;
     }
     const here=nx===p.x&&ny===p.y;
     if(taken.has(nx+ny*W)&&!here)break;
@@ -173,6 +181,25 @@ function slide(e,taken){
   }
   e.cool=1;
   e.dashFx={t0:performance.now(),dir:[dx,dy],x0:sx,y0:sy};
+}
+// the Hopper's leap: three tiles along the shortest path to Little Ghost Boy, sailing right over any
+// monster in the way (walls still count). It lands on the farthest of those tiles that's free,
+// so a parked Skelerbell or a crowd in a corridor can't pin it down
+function hopLeap(e,dP,taken){
+  const p=S.player,W=S.W,path=[];let cx=e.x,cy=e.y;
+  for(let s=0;s<3;s++){
+    if(cx===p.x&&cy===p.y)break;
+    const here=dP[cx+cy*W];
+    const opts=shuffle(DIRS.map(([dx,dy])=>[cx+dx,cy+dy,dx,dy]).filter(([x,y])=>S.g[y][x]===0&&dP[x+y*W]>=0&&dP[x+y*W]<here));
+    if(!opts.length)break;
+    path.push(opts[0]);cx=opts[0][0];cy=opts[0][1];
+  }
+  const busy=new Set(taken);
+  for(const o of S.enemies)if(o!==e&&!o.rest)busy.add(o.x+o.y*W);
+  for(let i=path.length-1;i>=0;i--){
+    const o=path[i],k=o[0]+o[1]*W;
+    if(!busy.has(k)||(o[0]===p.x&&o[1]===p.y)){stepTo(e,o);return;}
+  }
 }
 function losDir(e,p){
   if((e.x!==p.x&&e.y!==p.y)||(e.x===p.x&&e.y===p.y))return null;
@@ -224,7 +251,7 @@ function moveEnemies(){
         if(e.charge<3)e.charge++;
         else{
           e.charge=0;e.hopped=true;Snd.play('hop');
-          for(let s=0;s<3;s++){if(e.x===p.x&&e.y===p.y)break;const c=pick(e,mapFor(e),'toward',taken);if(!c)break;stepTo(e,c);}
+          hopLeap(e,dP,taken);
         }
       }
     } else if(hidden){
