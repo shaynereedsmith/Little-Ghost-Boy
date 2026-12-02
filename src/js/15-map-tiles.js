@@ -167,10 +167,11 @@ function buildDuoBg(){
   const rows=DUO_ROWS[SKIN.sheet];
   waveCells=[];
   if(SKIN.sea){
-    // open water everywhere; cells right under ground get the wave instead, which brings its own water
+    // open water everywhere, under the ground tiles too so their rounded corners show water through them;
+    // cells right under ground get the wave instead, which brings its own water
     b.fillStyle=SKIN.sea.base;b.fillRect(0,0,bg.width,bg.height);
     for(let y=0;y<S.H;y++)for(let x=0;x<S.W;x++){
-      if(S.g[y][x]!==1)continue;
+      if(S.g[y][x]!==1){b.fillStyle=SKIN.sea.water;b.fillRect(x*T,y*T,T,T);continue;}
       if(SKIN.waves&&y>0&&S.g[y-1][x]===0)waveCells.push([x,y]);
       else{b.fillStyle=SKIN.sea.water;b.fillRect(x*T,y*T,T,T);}
     }
