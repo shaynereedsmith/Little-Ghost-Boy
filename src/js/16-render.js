@@ -175,7 +175,15 @@ function drawEnemy(e,x,y,now){
   }
   const state=e.scared?'scared':'normal',flashOn=S.scare<=3&&Math.floor(now/180)%2===0;
   const sheet=SHEETS[e.type];
-  if(sheet){
+  if(sheet&&e.type==='hopper'){
+    // the Blobfish (Hopper): 0 sitting, 1 stretched tall, 2 balled up in the air. It stretches at takeoff
+    // and landing, and fidgets between sitting and stretched while its pips are full
+    let f=0;
+    if(anim&&e.hopped){const p=(now-anim.t0)/anim.dur;f=p<0.2||p>0.85?1:2;}
+    else if(e.charge>=3)f=Math.floor(now/160)%2;
+    const img=state==='scared'?TINT[sheet+(flashOn?'_flash':'_scared')]:IMG[sheet];
+    sheetFrame(ctx,img,f,48,48,x-16,y-16,e.dir&&e.dir[0]<0);
+  } else if(sheet){
     const face=enemyFace(e),key=dirKey(face),base=key==='down'?0:key==='side'?3:6;
     const windup=e.type==='dasher'&&e.wind===2&&e.aim;
     const img=state==='scared'?TINT[sheet+(flashOn?'_flash':'_scared')]:windup?TINT[sheet+'_red']:IMG[sheet];
