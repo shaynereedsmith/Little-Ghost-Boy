@@ -18,6 +18,8 @@
   --frame:#4a3a78; --track:#2c2246; --scrim:rgba(8,5,14,.72); color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
+/* no double-tap or pinch zoom anywhere: quick taps are moves, not zooms (scrolling inside panels still works) */
+html,body,*{touch-action:manipulation}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{
   height:100%;margin:0;background:var(--page);color:var(--ink);

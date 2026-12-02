@@ -45,6 +45,13 @@ function padPress(dx,dy){
 }
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.querySelector('.pad').addEventListener(ev,stopHold));
 addEventListener('blur',stopHold);
+// belt and braces for phones that ignore the CSS: block double-tap and pinch zoom in code too
+let lastTouchEnd=0;
+// (buttons are left alone so fast taps on them, like buying several skills, all count)
+document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouchEnd<350&&e.cancelable&&!(e.target.closest&&e.target.closest('button')))e.preventDefault();lastTouchEnd=t;},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1&&e.cancelable)e.preventDefault();},{passive:false});
 document.querySelectorAll('.item-btn').forEach(b=>{
   b.addEventListener('pointerdown',e=>{e.preventDefault();useItem(b.dataset.item);});
   b.addEventListener('click',e=>{if(e.detail===0)useItem(b.dataset.item);});
