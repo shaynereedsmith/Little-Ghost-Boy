@@ -1,0 +1,11 @@
+{
+  "appId": "com.shaynereedsmith.littleghostboy",
+  "appName": "Little Ghost Boy",
+  "webDir": "dist",
+  "backgroundColor": "#1b1428",
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#5fd38a"
+    }
+  }
+}

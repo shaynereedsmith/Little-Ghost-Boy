@@ -1,0 +1,39 @@
+# Test builds of the phone apps. Android builds on every push that touches the game or the app projects and
+# leaves an installable little-ghost-boy-debug.apk on the run's page (Actions tab -> the run -> Artifacts).
+# The iPhone build only checks that the Xcode project compiles (macOS minutes cost more), so it runs when
+# ios/ changes or when started by hand; real iPhone builds come from Xcode on Shayne's Mac.
+name: App builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/**', 'assets/**', 'android/**', 'ios/**', 'package*.json', 'capacitor.config.json', '.github/workflows/apps.yml']
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: node tools/build.mjs
+      - run: npx cap sync android
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: android
+      - run: mv android/app/build/outputs/apk/debug/app-debug.apk little-ghost-boy-debug.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: little-ghost-boy-android, path: little-ghost-boy-debug.apk }
+  ios:
+    if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.modified, ','), 'ios/') || contains(join(github.event.commits.*.added, ','), 'ios/')
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node tools/build.mjs
+      - run: npx cap sync ios
+      - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -20
+        shell: bash

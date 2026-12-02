@@ -67,6 +67,7 @@ function showCaught(){
     buttons:[{label:'Keep going',primary:true,fn:respawn}]});
 }
 function showNoHearts(){
+  Notify.ask();
   const txt=()=>`Your next heart arrives in ${fmt(nextHeartMs())}. Your zone and skills are safe while you wait.`+heartAdNote();
   openOverlay({title:'Out of hearts',text:txt(),
     buttons:[heartAdButton(showCaught),{label:'Close'}].filter(Boolean),

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Little Ghost Boy</string>
+    <string name="title_activity_main">Little Ghost Boy</string>
+    <string name="package_name">com.shaynereedsmith.littleghostboy</string>
+    <string name="custom_url_scheme">com.shaynereedsmith.littleghostboy</string>
+</resources>
