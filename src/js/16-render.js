@@ -93,6 +93,14 @@ function render(now){
     ctx.fillStyle='rgba(255,255,255,0.16)';ctx.fillRect(cx+2,cy+2+bob,12,12);
     spr(ctx,ICON_ROWS[S.crate[2]],cx+4,cy+4+bob,8,ICON_MAP);
   }
+  // the Hopper's landing: a ring of dust spreads out from where it touches down, under everyone
+  for(const e of S.enemies){
+    const f=e.landFx;if(!f)continue;
+    let t=now-f.t0,i=0;if(t<0)continue;
+    while(i<5&&t>=LAND_MS[i]){t-=LAND_MS[i];i++;}
+    if(i>=5||e.rest){e.landFx=null;continue;}
+    ctx.drawImage(IMG.landdust,i*64,0,64,64,f.x*T+8-32,f.y*T+10-32,64,64);
+  }
   // characters, sorted by depth
   const draws=[];drawnAt.clear();
   S.enemies.forEach((e,i)=>{
@@ -151,6 +159,7 @@ function enemyFace(e){
 }
 /* the Skelerbell's dash: a burst of dust kicks up where it launches from, trailing back the way it came,
    while the Skelerbell itself streaks down the lane */
+const LAND_MS=[50,50,50,50,100];
 const DUST={side:[0,1,2,3,4],down:[5,6,7,8,9],up:[10,11,12,13,14]},DUST_MS=[50,50,50,100,100];
 function drawDust(e,elapsed){
   const [dx,dy]=e.dashFx.dir,frames=dy>0?DUST.down:dy<0?DUST.up:DUST.side;

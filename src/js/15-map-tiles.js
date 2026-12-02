@@ -143,8 +143,10 @@ function scanDuo(name){
     if(r*T>=c.height)return null;
     const hero=filled(1,r),extra=[];for(let col=2;col*T<c.width;col++)if(filled(col,r))extra.push(col);
     if(!hero&&!extra.length)return null;
-    // the main tile comes up half the time; the variations share the other half
+    // the main tile comes up half the time; the variations share the other half. Cliff faces that run on
+    // both sides (Fcc) are all interchangeable, so every one is equally likely
     if(!extra.length)return [[1,1]];
+    if(DUO_KEYS[r]==='Fcc')return (hero?[1]:[]).concat(extra).map(col=>[col,1]);
     return (hero?[[1,extra.length]]:[]).concat(extra.map(col=>[col,1]));
   });
 }

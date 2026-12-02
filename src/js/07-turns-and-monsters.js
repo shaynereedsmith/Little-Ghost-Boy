@@ -202,7 +202,10 @@ function hopLeap(e,dP,taken){
     if(d<0||(busy.has(k)&&!(x===p.x&&y===p.y)))continue;
     if(d<bd){bd=d;best=[x,y];}
   }
-  if(best){e.dir=[Math.sign(best[0]-e.x),Math.sign(best[1]-e.y)];e.x=best[0];e.y=best[1];}
+  if(best){
+    e.dir=[Math.sign(best[0]-e.x),Math.sign(best[1]-e.y)];e.x=best[0];e.y=best[1];
+    e.landFx={t0:performance.now()+200,x:best[0],y:best[1]}; // a ring of dust as it touches down
+  }
 }
 // the Shifter doesn't hunt Little Ghost Boy: it walks to a spot and rebuilds the maze there, opening a wall
 // (or gap) beside it and sealing an open tile beside it in the same move. A spark on the sealed tile moves
