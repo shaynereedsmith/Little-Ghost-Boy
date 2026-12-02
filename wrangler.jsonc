@@ -1,0 +1,7 @@
+// Cloudflare playtest site: a Worker that serves the built game in dist/ (run `node tools/build.mjs` first).
+// Cloudflare reads this when it runs its deploy command, `npx wrangler deploy`.
+{
+  "name": "little-ghost-boy",
+  "compatibility_date": "2025-11-01",
+  "assets": { "directory": "./dist" }
+}

@@ -79,9 +79,11 @@ Progress lives in the player's browser under the localStorage keys `lgb-save-v1`
 
 ## Playtest site (Cloudflare)
 
-Set up the same way as ArithmaFish. In the Cloudflare dashboard: **Workers & Pages → Create → Import a repository**, pick `little-ghost-boy`, then set:
+Set up the same way as ArithmaFish: a Cloudflare Worker connected to this repo. In the Cloudflare dashboard,
+**Workers & Pages → Create application → Import a repository**, pick `little-ghost-boy`, and use:
 
+- **Project name:** `little-ghost-boy` (the playtest address is built from it)
 - **Build command:** `node tools/build.mjs`
-- **Build output directory:** `dist`
+- **Deploy command:** `npx wrangler deploy` (the default; it reads `wrangler.jsonc`, which serves `dist/`)
 
-After that, every push to `main` rebuilds the site within about a minute, so keep `main` playable.
+After that, every push to `main` rebuilds the site, so keep `main` playable. A deploy can take a few minutes to show up.
