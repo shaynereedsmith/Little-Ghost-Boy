@@ -76,7 +76,7 @@ npm run build
 
 ## Saves
 
-Progress lives in the player's browser under the localStorage keys `lgb-save-v1` (the current zone) and `lgb-meta-v1` (acorns, skills, hearts, daily streak, settings). Don't rename them or change their shape without a migration, or playtesters lose their progress.
+Progress lives in the player's browser under the localStorage keys `lgb-save-v1` (the current zone) and `lgb-meta-v1` (acorns, skills, hearts, heart ads watched today, daily streak, settings). Don't rename them or change their shape without a migration, or playtesters lose their progress.
 
 ## Playtest site (Cloudflare)
 

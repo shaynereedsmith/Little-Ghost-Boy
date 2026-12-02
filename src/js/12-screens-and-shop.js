@@ -67,10 +67,9 @@ function showCaught(){
     buttons:[{label:'Keep going',primary:true,fn:respawn}]});
 }
 function showNoHearts(){
-  const txt=()=>`Your next heart arrives in ${fmt(nextHeartMs())}. Your zone and skills are safe while you wait.`;
+  const txt=()=>`Your next heart arrives in ${fmt(nextHeartMs())}. Your zone and skills are safe while you wait.`+heartAdNote();
   openOverlay({title:'Out of hearts',text:txt(),
-    buttons:[{label:'Watch an ad for a heart',primary:true,fn:()=>watchAd('1 heart',()=>{addHeart();updHud();showCaught();})},
-             {label:'Close'}],
+    buttons:[heartAdButton(showCaught),{label:'Close'}].filter(Boolean),
     onTick:()=>{tickHearts();if(M.hearts>0)showCaught();else ovText.textContent=txt();}});
 }
 function showClear(){
@@ -100,9 +99,9 @@ function openHearts(){
   if(overlayOpen)return;
   tickHearts();
   const txt=()=>M.hearts>=MAX_HEARTS?'Your hearts are full. You lose one each time a monster catches you.'
-    :`You have ${M.hearts} of ${MAX_HEARTS}. One heart refills every 30 minutes, and the next arrives in ${fmt(nextHeartMs())}.`;
+    :`You have ${M.hearts} of ${MAX_HEARTS}. One heart refills every 30 minutes, and the next arrives in ${fmt(nextHeartMs())}.`+heartAdNote();
   const btns=[];
-  if(M.hearts<MAX_HEARTS)btns.push({label:'Watch an ad for a heart',primary:true,fn:()=>watchAd('1 heart',()=>{addHeart();updHud();afterOverlay();})});
+  if(M.hearts<MAX_HEARTS){const b=heartAdButton(afterOverlay);if(b)btns.push(b);}
   btns.push({label:'Close',fn:afterOverlay});
   openOverlay({title:'Hearts',text:txt(),buttons:btns,onTick:()=>{tickHearts();ovText.textContent=txt();}});
 }
@@ -130,7 +129,7 @@ function openShop(msg){
     const buy=smallBtn(`${it.price} acorns`,()=>{
       if(M.acorns<it.price)return;Snd.play('coin');M.acorns-=it.price;M.inv[id]++;saveMeta();updHud();openShop(`Bought 1 ${lower}.`);},true);
     buy.disabled=M.acorns<it.price;
-    acts.append(smallBtn('Watch ad',()=>watchAd(`1 ${lower}`,()=>{M.inv[id]++;saveMeta();updHud();openShop(`Added 1 ${lower}.`);})),buy);
+    acts.append(smallBtn(`Ad: +${SKILL_AD}`,()=>watchAd(`${SKILL_AD} ${lower}`,()=>{M.inv[id]+=SKILL_AD;saveMeta();updHud();openShop(`Added ${SKILL_AD} ${lower}.`);})),buy);
     row.append(iconImg(ICON[id]),info,acts);body.appendChild(row);
   });
   const h2=el('h2');h2.textContent='Acorns';body.appendChild(h2);

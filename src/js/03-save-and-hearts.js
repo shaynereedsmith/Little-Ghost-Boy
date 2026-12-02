@@ -14,5 +14,14 @@ function tickHearts(){
 function nextHeartMs(){return Math.max(0,HEART_MS-(Date.now()-M.heartTs));}
 function loseHeart(){tickHearts();if(M.hearts>=MAX_HEARTS)M.heartTs=Date.now();M.hearts=Math.max(0,M.hearts-1);saveMeta();}
 function addHeart(){Snd.play('heart');tickHearts();M.hearts=Math.min(MAX_HEARTS,M.hearts+1);if(M.hearts>=MAX_HEARTS)M.heartTs=Date.now();saveMeta();}
+// ads for hearts are capped per calendar day; the count lives in M.heartAds ({day,n}), missing in older saves
+const HEART_ADS_PER_DAY=5;
+function heartAdsLeft(){const d=M.heartAds;return d&&d.day===dayKey(new Date())?Math.max(0,HEART_ADS_PER_DAY-d.n):HEART_ADS_PER_DAY;}
+function useHeartAd(){const today=dayKey(new Date()),d=M.heartAds;M.heartAds={day:today,n:(d&&d.day===today?d.n:0)+1};saveMeta();}
+function heartAdButton(after){
+  const left=heartAdsLeft();if(!left)return null;
+  return {label:`Watch an ad for a heart (${left} left today)`,primary:true,fn:()=>watchAd('1 heart',()=>{useHeartAd();addHeart();updHud();after();})};
+}
+const heartAdNote=()=>heartAdsLeft()?'':' You’ve watched all of today’s heart ads; they refresh tomorrow.';
 function fmt(ms){const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0');}
 

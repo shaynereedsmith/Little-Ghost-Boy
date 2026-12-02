@@ -22,6 +22,6 @@ function useItem(id){
 
 function adForItem(id){
   const name=ITEMS[id].name.toLowerCase();
-  watchAd(`1 ${name}`,()=>{M.inv[id]++;saveMeta();updHud();flash(`+1 ${name}`);});
+  watchAd(`${SKILL_AD} ${name}`,()=>{M.inv[id]+=SKILL_AD;saveMeta();updHud();flash(`+${SKILL_AD} ${name}`);});
 }
 

@@ -23,6 +23,7 @@ const ITEMS={
   vanish:{name:'Vanish',desc:'Monsters lose track of you and pass right through you for 4 turns.',price:60},
   blast:{name:'Boo blast',desc:'Sends every monster within 2 tiles back to where it started.',price:80}
 };
+const SKILL_AD=3; // skills earned per ad watched
 const ITEM_IDS=['punch','vanish','blast'];
 const PACKS=[{n:100,price:'$0.99'},{n:550,price:'$4.99'},{n:1200,price:'$9.99'}];
 const PAL={spark:'#ffcf6e',sparkHi:'#fff2c8',orb:'#9fe0ff',scared:'#6f8cff',danger:'rgba(255,93,108,0.24)',dangerHi:'rgba(255,93,108,0.42)'};
