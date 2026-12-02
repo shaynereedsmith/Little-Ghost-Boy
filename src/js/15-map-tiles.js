@@ -144,7 +144,7 @@ function scanDuo(name){
     const hero=filled(1,r),extra=[];for(let col=2;col*T<c.width;col++)if(filled(col,r))extra.push(col);
     if(!hero&&!extra.length)return null;
     // the main tile comes up half the time; the variations share the other half. Cliff faces that run on
-    // both sides (Fcc) are all interchangeable, so every one is equally likely
+    // both sides (Fcc) are used for every cliff face and are all interchangeable, so every one is equally likely
     if(!extra.length)return [[1,1]];
     if(DUO_KEYS[r]==='Fcc')return (hero?[1]:[]).concat(extra).map(col=>[col,1]);
     return (hero?[[1,extra.length]]:[]).concat(extra.map(col=>[col,1]));
@@ -183,8 +183,8 @@ function buildDuoBg(){
       const d=[r[0]&&c[0]&&c[1],r[1]&&c[2]&&c[1],r[2]&&c[2]&&c[3],r[3]&&c[0]&&c[3]];
       key='G'+c.concat(d).map(v=>v?1:0).join('');
     } else if(g(x,y-1)){
-      const side=(dx)=>g(x+dx,y)?'g':(g(x+dx,y-1)?'c':'e');
-      key='F'+side(-1)+side(1);
+      // every cliff face comes from row 12 (Fcc): its tiles all fit any face, so they're picked at random
+      key='Fcc';
     } else continue;
     const ri=duoRow(key,rows);if(ri<0)continue;
     const pickc=weighted(rows[ri].map(([col,w])=>[col,0,w]),hash(x+3,y+11,seed))[0];

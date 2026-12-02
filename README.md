@@ -61,7 +61,7 @@ Each area is one entry in `SKINS` (02-sprites-and-areas.js): its name, tileset, 
 
 - **Deep Woods and Frosty:** the 9x6 autotile layout (art/areas/deep-woods.aseprite and its autotile demo).
 - **Craggy Cliffs:** one row per shape, ground plus the tiles around it (art/areas/craggy-cliffs-reference.png).
-- **Crashing Shore:** one row per shape in two parts, ground tiles with their own rim plus cliff faces (art/areas/volcanic-soil-reference.png).
+- **Crashing Shore:** one row per shape in two parts, ground tiles with their own rim plus cliff faces (art/areas/volcanic-soil-reference.png). Every cliff face is picked at random from row 12; rows 13–19 are unused.
 
 In the row-based sheets, column 1 is a key for the artist and is ignored by the game; column 2 is the main tile and columns 3 onward are random variations.
 
