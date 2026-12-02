@@ -15,6 +15,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, watch 
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
+import { execSync } from 'node:child_process';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.jpg': 'image/jpeg',
@@ -35,9 +36,18 @@ function inlineAssets(text) {
   });
 }
 
+// "032e3ed, Dec 2 04:20 UTC": which commit this is and when it was built, shown on the title screen
+function buildLabel() {
+  let sha = (process.env.WORKERS_CI_COMMIT_SHA || '').slice(0, 7);
+  if (!sha) { try { sha = execSync('git rev-parse --short HEAD', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { sha = 'local'; } }
+  const d = new Date();
+  const when = d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' });
+  return `${sha}, ${when} UTC`;
+}
+
 function build() {
   const t0 = Date.now();
-  const js = concatDir('src/js');
+  const js = concatDir('src/js').replace('__BUILD__', buildLabel());
   new Script(js, { filename: 'src/js (joined)' });   // syntax check: a typo fails the build instead of breaking the game
   const html = inlineAssets(read('src/index.html'))
     .replace('/*@CSS*/', () => inlineAssets(concatDir('src/css')))
