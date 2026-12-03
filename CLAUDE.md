@@ -1,6 +1,7 @@
 # Notes for Claude
 
-- Read README.md first.
+- Read README.md and docs/HANDOFF.md first. Keep docs/HANDOFF.md current: when a session changes a feature, rule,
+  link, workflow or open task, update it (and its date) in the same push, so a new chat can pick up where this one left off.
 - Workflow: Shayne describes changes or uploads art (usually .aseprite); Claude edits src/ or assets/, runs `npm run build`,
   checks phone-size screenshots of dist/index.html, commits and pushes, and publishes dist/index.html to the prototype link
   https://claude.ai/artifact/G7jEPYwBQ9aukJPAfNiBya. Speed and ease of development come first.

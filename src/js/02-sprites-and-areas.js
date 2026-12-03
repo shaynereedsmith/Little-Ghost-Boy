@@ -23,6 +23,8 @@ const SKINS={
     spark:{core:'#ff4f86',arm:'#ffb3c8'}, // rose sparks: the opposite of the green ground, and easy to tell apart from snowflakes
     slash:{desc:'Clear the snowbank next to you. Tap it, then move toward the snow.',prompt:'Move toward a snowbank to clear it',edge:'The snow at the edge is too deep to clear'}},
   noclip:{name:'Noclip Zero',sheet:'noclip',ground:false,rarity:'common',
+    // the plain carpet half the time; the two variations to its right share the rest
+    groundTiles:[[6,0,2],[7,0,1],[8,0,1]],
     spark:{core:'#3fe8ff',arm:'#c4f8ff'}, // cool cyan sparks, like a flicker of fluorescent light, against the tan carpet and yellow walls
     slash:{desc:'Break through the wall next to you. Tap it, then move toward a wall.',prompt:'Move toward a wall to break through it',edge:'The outer walls go on forever'}},
   shore:{name:'Crashing Shore',sheet:'volcanic',duo:true,rarity:'common',

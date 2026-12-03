@@ -25,7 +25,8 @@ src/css/         styles, joined in file-name order
 src/js/          game code, joined in file-name order into one script (all files share one scope)
 assets/img/      sprite sheets, tilesets, effects, sky and clouds (keys match ASSETS in src/js/01-setup.js)
 art/             Aseprite source files, plus the labeled reference sheets for the row-based tilesets
-tools/           build.mjs (bundler), ase2png.py (Aseprite file to PNG), music-preview.html (Hollow Lanterns player)
+tools/           build.mjs (bundler), ase2png.py (Aseprite file to PNG), smoke.py and hook.py (Playwright checks), music-preview.html
+docs/HANDOFF.md  where things stand, workflow, links and open tasks: read first in a new chat
 ```
 
 In code, `asset:img/x.png` becomes a data URI of `assets/img/x.png` at build time.
