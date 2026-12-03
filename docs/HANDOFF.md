@@ -84,7 +84,7 @@ able to carry on without asking.
 
 ## Areas (SKINS in 02-sprites-and-areas.js; picked at random per zone, never the same twice; a new area shows up first)
 - **Deep Woods** (woods), **Frosty** (frosty: snow, footprints, breath), **Noclip Zero** (noclip: backrooms-style
-  wallpaper and carpet, cyan sparks; 3 carpet tiles): 9x6 autotile format.
+  wallpaper and carpet, cyan sparks; 3 carpet tiles; wall shading added 2026-12-03): 9x6 autotile format.
 - **Craggy Cliffs** (cliffs): one row per shape, cloud parallax.
 - **Crashing Shore** (shore): volcanic ground with its own rim plus cliff faces; every cliff face picks randomly from
   row 12; water drawn under ground so rounded corners show it; crashing wave animation under ground edges.
@@ -113,7 +113,8 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 `npx -y wrangler@4 dev --local` in server/ (use a copy of wrangler.jsonc with a dummy database id).
 
 ## Open tasks
-- Thumper sprite (Shayne drawing it next).
+- Thumper sprite (Shayne drawing it next): when it arrives, ask for its frame layout (idle, wind-up, slam) and wire
+  it into the thumper's states; test with `?try=thumper`.
 - Decide whether to cut Wanderer, Ambusher, Lurker (they unlock at 31/41/51 for now).
 - Store release: real ads (AdMob) and purchases (RevenueCat or native), app icon and launch screen, store pages,
   privacy policy (ads + kids, so have a lawyer look), real-device testing of notifications.
