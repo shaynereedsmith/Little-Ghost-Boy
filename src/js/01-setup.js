@@ -1,13 +1,13 @@
 
 (function(){
-const ASSETS={"blobfish": "asset:img/blobfish.png", "dashdust": "asset:img/dashdust.png", "landdust": "asset:img/landdust.png", "volcanic": "asset:img/volcanic.png", "wave": "asset:img/wave.png", "frosty": "asset:img/frosty.png", "sky": "asset:img/sky.png", "clouds1": "asset:img/clouds1.png", "clouds2": "asset:img/clouds2.png", "clouds3": "asset:img/clouds3.png", "cliffs": "asset:img/cliffs.png", "lgb": "asset:img/lgb.png", "windego": "asset:img/windego.png", "skelerbell": "asset:img/skelerbell.png", "tiles": "asset:img/tiles.png", "hit": "asset:img/hit.png", "rebirth": "asset:img/rebirth.png", "bolt": "asset:img/bolt.png"};
+const ASSETS={"shifter": "asset:img/shifter.png", "blobfish": "asset:img/blobfish.png", "dashdust": "asset:img/dashdust.png", "landdust": "asset:img/landdust.png", "volcanic": "asset:img/volcanic.png", "wave": "asset:img/wave.png", "frosty": "asset:img/frosty.png", "sky": "asset:img/sky.png", "clouds1": "asset:img/clouds1.png", "clouds2": "asset:img/clouds2.png", "clouds3": "asset:img/clouds3.png", "cliffs": "asset:img/cliffs.png", "lgb": "asset:img/lgb.png", "windego": "asset:img/windego.png", "skelerbell": "asset:img/skelerbell.png", "tiles": "asset:img/tiles.png", "hit": "asset:img/hit.png", "rebirth": "asset:img/rebirth.png", "bolt": "asset:img/bolt.png"};
 const BUILD='__BUILD__';
 const SAVE_KEY='lgb-save-v1', META_KEY='lgb-meta-v1';
 const HEART_MS=30*60*1000, MAX_HEARTS=5;
 const T=16;
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
 const ROSTER=['chaser','dasher','hopper','wanderer','ambusher','lurker','hopper','dasher'];
-const COL={chaser:'#ff5d6c',wanderer:'#ff9b3d',ambusher:'#c17bff',lurker:'#9be34a',dasher:'#39d0c8',hopper:'#ff6fb5',thumper:'#c9a46a',shifter:'#7cc08a'};
+const COL={chaser:'#ff5d6c',wanderer:'#ff9b3d',ambusher:'#c17bff',lurker:'#9be34a',dasher:'#39d0c8',hopper:'#ff6fb5',thumper:'#c9a46a',shifter:'#4fc1c4'};
 const INFO={
   chaser:['Windego','follows you by the shortest path, every turn.'],
   dasher:['Skelerbell','stays frozen until you’re in a straight, open line with it. When it spots you it turns red and shakes for a turn, then charges down the whole path. Two Skelerbells that crash into each other both shatter.'],

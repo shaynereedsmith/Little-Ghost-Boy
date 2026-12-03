@@ -1,5 +1,5 @@
 /* the artist's sprite sheets: 48x48 frames, body sits in the middle 16x16 */
-const SHEETS={chaser:'windego',dasher:'skelerbell',hopper:'blobfish'};
+const SHEETS={chaser:'windego',dasher:'skelerbell',hopper:'blobfish',shifter:'shifter'};
 const HERO_SWING={down:[3,4,5,6,7],side:[8,9,10,11,12],up:[13,14,15,16,17]};
 const SWING_MS=[80,100,100,120,120];
 const FX={
