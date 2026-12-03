@@ -84,7 +84,7 @@ able to carry on without asking.
 
 ## Areas (SKINS in 02-sprites-and-areas.js; picked at random per zone, never the same twice; a new area shows up first)
 - **Deep Woods** (woods), **Frosty** (frosty: snow, footprints, breath), **Noclip Zero** (noclip: backrooms-style
-  wallpaper and carpet, cyan sparks; 4 carpet tiles: plain, two variations and a rare stain; two-tone wall shading): 9x6 autotile format.
+  wallpaper and carpet, cyan sparks; 4 carpet tiles: plain, two variations and a rare stain; two-tone wall shading with a wavy edge): 9x6 autotile format.
 - **Craggy Cliffs** (cliffs): one row per shape, cloud parallax.
 - **Crashing Shore** (shore): volcanic ground with its own rim plus cliff faces; every cliff face picks randomly from
   row 12; water drawn under ground so rounded corners show it; crashing wave animation under ground edges.
