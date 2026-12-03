@@ -182,10 +182,10 @@ function drawEnemy(e,x,y,now){
     // (with each pip the cycles get quicker and come closer together; with all three it loops nonstop)
     let f=0;
     if(anim&&e.hopped)f=(now-anim.t0)/anim.dur<0.5?1:2;
-    else if(e.charge>=3)f=Math.floor(now/60)%3;
+    else if(e.charge>=3)f=Math.floor(now/30)%3;
     else{
-      const c=Math.max(0,e.charge),fd=[200,150,100][c],gap=[2700,1500,700][c];
-      let st=blobIdle.get(e);if(!st){st={next:now+400+Math.random()*2600};blobIdle.set(e,st);}
+      const c=Math.max(0,e.charge),fd=[100,75,50][c],gap=[1350,750,350][c];
+      let st=blobIdle.get(e);if(!st){st={next:now+200+Math.random()*1300};blobIdle.set(e,st);}
       const t=now-st.next;
       if(t>=fd*3)st.next=now+gap*(0.3+Math.random());
       else if(t>=0)f=Math.floor(t/fd);
