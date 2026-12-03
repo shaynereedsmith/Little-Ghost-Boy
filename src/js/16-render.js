@@ -178,16 +178,17 @@ function drawEnemy(e,x,y,now){
   const sheet=SHEETS[e.type];
   if(sheet&&e.type==='hopper'){
     // the Blobfish (type 'hopper'): at rest it sits on frame 1 and now and then, at random, plays 1-2-3 once,
-    // so a crowd of them doesn't move in step. Once it starts charging its leap it loops 1-2-3 nonstop, faster
-    // with each pip. The leap shows frame 2 on takeoff and frame 3 on landing. Always faces one way
+    // so a crowd of them doesn't move in step. The leap shows frame 2 on takeoff and frame 3 on landing. Always faces one way
+    // (with each pip the cycles get quicker and come closer together; with all three it loops nonstop)
     let f=0;
     if(anim&&e.hopped)f=(now-anim.t0)/anim.dur<0.5?1:2;
-    else if(e.charge>0)f=Math.floor(now/[200,150,100,60][Math.min(3,e.charge)])%3;
+    else if(e.charge>=3)f=Math.floor(now/60)%3;
     else{
+      const c=Math.max(0,e.charge),fd=[200,150,100][c],gap=[2700,1500,700][c];
       let st=blobIdle.get(e);if(!st){st={next:now+400+Math.random()*2600};blobIdle.set(e,st);}
       const t=now-st.next;
-      if(t>=600)st.next=now+800+Math.random()*2700;
-      else if(t>=0)f=Math.floor(t/200);
+      if(t>=fd*3)st.next=now+gap*(0.3+Math.random());
+      else if(t>=0)f=Math.floor(t/fd);
     }
     const img=state==='scared'?TINT[sheet+(flashOn?'_flash':'_scared')]:IMG[sheet];
     sheetFrame(ctx,img,f,48,48,x-16,y-16,false);
