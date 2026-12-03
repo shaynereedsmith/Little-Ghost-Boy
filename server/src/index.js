@@ -7,12 +7,14 @@
         cleanPct:   % of clears of this zone without getting caught
         noSkillPct: % of clears of this zone without using a skill
         Each is null until the zone has MIN_CLEARS clears.
+   GET  /admin        the stats dashboard (asks for the ADMIN_KEY)
    GET  /admin/zones  (Authorization: Admin <ADMIN_KEY>)  -> per zone: clears, clean %, no-skill %, median moves per spark
 
    Tables (created on first use):
      zones(zone, plays, clean, noskill)        one row per zone
      moves(zone, bucket, n)                    clears per zone by moves per spark, in tenths (10 = 1.0 moves a spark)
    Each clear costs 1 request and 2 row writes. */
+import {ADMIN_PAGE} from './admin-page.js';
 const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization'};
 const json=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'Content-Type':'application/json',...CORS}});
 const SCHEMA=[
@@ -69,6 +71,7 @@ export default {
     try{
       if(pathname==='/v1/clear'&&req.method==='POST')return await clear(req,env);
       if(pathname==='/admin/zones'&&req.method==='GET')return await adminZones(req,env);
+      if(pathname==='/admin'||pathname==='/admin/')return new Response(ADMIN_PAGE,{headers:{'Content-Type':'text/html; charset=utf-8'}});
       if(pathname==='/')return json({ok:true,name:'little-ghost-boy-api'});
       return json({error:'not found'},404);
     }catch(e){return json({error:'server'},500);}

@@ -16,6 +16,9 @@ The game only talks to it once `API_URL` in `src/js/01-setup.js` is set.
 4. Put the Worker's URL (https://little-ghost-boy-api.shaynereedsmith-9f5.workers.dev) in `API_URL` and push.
 
 ## Stats
+Open **https://little-ghost-boy-api.shaynereedsmith-9f5.workers.dev/admin** and enter the ADMIN_KEY (remembered in that browser):
+clears per zone (where players stop), % cleared without getting caught, median moves per spark, and a table of every zone.
+Or with a command:
 `curl -H "Authorization: Admin <ADMIN_KEY>" https://little-ghost-boy-api.shaynereedsmith-9f5.workers.dev/admin/zones`
 lists every zone: clears, % cleared without getting caught, % without skills, and median moves per spark. Handy for
 spotting zones that are too hard.
