@@ -2,6 +2,7 @@
   "name": "little-ghost-boy-api",
   "main": "src/index.js",
   "compatibility_date": "2025-11-01",
+  "keep_vars": true,   // deploys keep variables added in the dashboard (like ADMIN_KEY) instead of wiping them
   "d1_databases": [
     {
       "binding": "DB",
