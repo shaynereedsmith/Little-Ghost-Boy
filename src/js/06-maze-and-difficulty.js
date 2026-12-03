@@ -72,6 +72,7 @@ function makeZone(z){
     if(!homes.some(h=>h[0]===f[0]&&h[1]===f[1]))homes.push(f);
   }
   const enemies=homes.map((h,i)=>({type:types[i],x:h[0],y:h[1],hx:h[0],hy:h[1],dir:[0,0],scared:false,rest:0,charge:0,aim:null,hopped:false}));
+  staggerHoppers(enemies);
   const isHome=f=>homes.some(h=>h[0]===f[0]&&h[1]===f[1]);
   const mid=shuffle(floors.filter(f=>f[2]>=maxD*0.3&&f[2]<=maxD*0.75&&!isHome(f)));
   const orb=(setOf(z)<=2||stageOf(z)<=7)&&mid[0]?[mid[0][0],mid[0][1]]:null;

@@ -159,6 +159,7 @@ function enemyFace(e){
 }
 /* the Skelerbell's dash: a burst of dust kicks up where it launches from, trailing back the way it came,
    while the Skelerbell itself streaks down the lane */
+const blobIdle=new WeakMap(); // per Blobfish: when its next idle cycle starts (not saved)
 const LAND_MS=[50,50,50,50,100];
 const DUST={side:[0,1,2,3,4],down:[5,6,7,8,9],up:[10,11,12,13,14]},DUST_MS=[50,50,50,100,100];
 function drawDust(e,elapsed){
@@ -176,11 +177,18 @@ function drawEnemy(e,x,y,now){
   const state=e.scared?'scared':'normal',flashOn=S.scare<=3&&Math.floor(now/180)%2===0;
   const sheet=SHEETS[e.type];
   if(sheet&&e.type==='hopper'){
-    // the Blobfish (type 'hopper'): its three frames loop 1-2-3 like the other idles, faster as it
-    // charges up its leap; the leap itself shows frame 2 on takeoff and frame 3 on landing. Always faces one way
-    let f;
+    // the Blobfish (type 'hopper'): at rest it sits on frame 1 and now and then, at random, plays 1-2-3 once,
+    // so a crowd of them doesn't move in step. Once it starts charging its leap it loops 1-2-3 nonstop, faster
+    // with each pip. The leap shows frame 2 on takeoff and frame 3 on landing. Always faces one way
+    let f=0;
     if(anim&&e.hopped)f=(now-anim.t0)/anim.dur<0.5?1:2;
-    else f=Math.floor(now/[200,150,100,60][Math.min(3,e.charge||0)])%3;
+    else if(e.charge>0)f=Math.floor(now/[200,150,100,60][Math.min(3,e.charge)])%3;
+    else{
+      let st=blobIdle.get(e);if(!st){st={next:now+400+Math.random()*2600};blobIdle.set(e,st);}
+      const t=now-st.next;
+      if(t>=600)st.next=now+800+Math.random()*2700;
+      else if(t>=0)f=Math.floor(t/200);
+    }
     const img=state==='scared'?TINT[sheet+(flashOn?'_flash':'_scared')]:IMG[sheet];
     sheetFrame(ctx,img,f,48,48,x-16,y-16,false);
   } else if(sheet){

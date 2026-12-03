@@ -72,7 +72,7 @@ function startZone(){
 }
 function respawn(){
   const p=S.player;p.x=S.start[0];p.y=S.start[1];p.face=[0,1];
-  S.enemies.forEach(e=>{e.x=e.hx;e.y=e.hy;e.scared=false;e.rest=0;e.dir=[0,0];e.aim=null;e.charge=0;e.hopped=false;e.cool=0;e.wind=0;});
+  S.enemies.forEach(e=>{e.x=e.hx;e.y=e.hy;e.scared=false;e.rest=0;e.dir=[0,0];e.aim=null;e.charge=0;e.hopped=false;e.cool=0;e.wind=0;});staggerHoppers(S.enemies);
   S.scare=0;S.vanish=0;S.armed=false;S.mode='play';pending=null;save();updHud();
   roundIntro();
 }
@@ -86,7 +86,7 @@ function save(){if(S&&!S.preview&&!S.practice)storeSet(SAVE_KEY,JSON.stringify(S
 function makePractice(type){
   const z=17,s=makeZone(z);
   s.enemies.forEach((e,i)=>{if(i>0)e.type=type;});
-  s.practice=type;s.skin=pickSkin(S&&S.skin);
+  s.practice=type;s.skin=pickSkin(S&&S.skin);staggerHoppers(s.enemies);
   return s;
 }
 function backToGame(){location.href=location.pathname;}

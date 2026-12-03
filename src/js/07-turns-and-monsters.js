@@ -26,6 +26,7 @@ function tryMove(dx,dy){
   if(S.orb&&S.orb[0]===p.x&&S.orb[1]===p.y){
     S.orb=null;S.scare=Math.max(6,12-Math.floor(S.zone/2));Snd.play('orb');tipQueue.push('orb');
     S.enemies.forEach(e=>{if(!e.rest){e.scared=true;e.aim=null;e.wind=0;e.charge=0;e.dir=[-e.dir[0],-e.dir[1]];}});
+    staggerHoppers(S.enemies.filter(e=>!e.rest));
   }
   if(contact(from))return caught(from);
   if(S.sparksLeft===0){
@@ -70,6 +71,9 @@ function contact(from){
   }
   return false;
 }
+// Blobfish (type 'hopper') take turns: when several start charging together, each one starts a turn
+// after the one before (a negative charge is a turn of waiting), so their leaps don't all land at once
+function staggerHoppers(list){let k=0;for(const e of list)if(e.type==='hopper')e.charge=-(k++);}
 function sendHome(e){e.x=e.hx;e.y=e.hy;e.scared=false;e.rest=3;e.dir=[0,0];e.aim=null;e.charge=0;e.cool=0;e.wind=0;}
 function caught(from){
   if(!S.practice)loseHeart();S.mode='caught';S.armed=false;danger=[];save();updHud();
