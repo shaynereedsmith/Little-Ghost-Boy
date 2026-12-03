@@ -22,6 +22,9 @@ const SKINS={
     groundTiles:[[6,0,5],[6,1,1],[7,0,1],[7,1,1],[8,1,1],[8,0,1]],
     spark:{core:'#ff4f86',arm:'#ffb3c8'}, // rose sparks: the opposite of the green ground, and easy to tell apart from snowflakes
     slash:{desc:'Clear the snowbank next to you. Tap it, then move toward the snow.',prompt:'Move toward a snowbank to clear it',edge:'The snow at the edge is too deep to clear'}},
+  noclip:{name:'Noclip Zero',sheet:'noclip',ground:false,rarity:'common',
+    spark:{core:'#3fe8ff',arm:'#c4f8ff'}, // cool cyan sparks, like a flicker of fluorescent light, against the tan carpet and yellow walls
+    slash:{desc:'Break through the wall next to you. Tap it, then move toward a wall.',prompt:'Move toward a wall to break through it',edge:'The outer walls go on forever'}},
   shore:{name:'Crashing Shore',sheet:'volcanic',duo:true,rarity:'common',
     // the sea: a dark base with the wave art's translucent water over it, so open water and the
     // bottom of every wave tile come out the exact same color
@@ -40,6 +43,9 @@ const SKINS={
    rarity is set on each area below: common, uncommon, rare or legendary */
 const RARITY={common:10,uncommon:5,rare:2,legendary:1};
 function pickSkin(prev){
+  // for testing: ?area=noclip (any area key) forces that area every zone
+  const forced=new URLSearchParams(location.search).get('area');
+  if(forced&&SKINS[forced])return forced;
   let pool=Object.keys(SKINS).filter(k=>k!==prev);
   if(!pool.length)pool=Object.keys(SKINS);
   // a brand new area shows up as soon as possible, before the usual random mix

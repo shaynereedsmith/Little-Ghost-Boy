@@ -35,7 +35,7 @@ In code, `asset:img/x.png` becomes a data URI of `assets/img/x.png` at build tim
 | File | What's in it |
 | --- | --- |
 | 01-setup.js | Opens the game wrapper; asset list, save keys, monster roster and descriptions, skills, acorn packs, colors |
-| 02-sprites-and-areas.js | Sprite sheet frame layout, effect strips, the areas (Deep Woods, Frosty, Crashing Shore, Craggy Cliffs), area picking and rarity, Deep Woods autotile catalog |
+| 02-sprites-and-areas.js | Sprite sheet frame layout, effect strips, the areas (Deep Woods, Frosty, Noclip Zero, Crashing Shore, Craggy Cliffs), area picking and rarity, Deep Woods autotile catalog |
 | 03-save-and-hearts.js | Persistent progress (acorns, skills, hearts and their 30-minute refill), clean streak |
 | 04-music-hollow-lanterns.js | The default music track, synthesized |
 | 05-sound.js | Sound effects, the Night House track, music switching |
@@ -60,7 +60,7 @@ In code, `asset:img/x.png` becomes a data URI of `assets/img/x.png` at build tim
 
 Each area is one entry in `SKINS` (02-sprites-and-areas.js): its name, tileset, rarity, spark colors, Slash wording, and options such as `clouds`, `sea` and `waves`, `snow` and `winter`. Areas use one of three tileset formats:
 
-- **Deep Woods and Frosty:** the 9x6 autotile layout (art/areas/deep-woods.aseprite and its autotile demo).
+- **Deep Woods, Frosty and Noclip Zero:** the 9x6 autotile layout (art/areas/deep-woods.aseprite and its autotile demo).
 - **Craggy Cliffs:** one row per shape, ground plus the tiles around it (art/areas/craggy-cliffs-reference.png).
 - **Crashing Shore:** one row per shape in two parts, ground tiles with their own rim plus cliff faces (art/areas/volcanic-soil-reference.png). Every cliff face is picked at random from row 12; rows 13–19 are unused.
 
@@ -74,6 +74,8 @@ npm run build
 ```
 
 `ase2png.py` merges the visible layers and lays animation frames side by side, so keep reference layers (like `autotile`) hidden. Frame timings for animations are set in the code (for example `FX`, `SWING_MS`, `DUST_MS` and `waves`).
+
+To test an area, add `?area=<key>` to the address (for example `?area=noclip`): every zone uses that area.
 
 ## Saves
 
