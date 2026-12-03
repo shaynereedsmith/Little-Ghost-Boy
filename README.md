@@ -39,7 +39,7 @@ In code, `asset:img/x.png` becomes a data URI of `assets/img/x.png` at build tim
 | 03-save-and-hearts.js | Persistent progress (acorns, skills, hearts and their 30-minute refill) |
 | 04-music-hollow-lanterns.js | The default music track, synthesized |
 | 05-sound.js | Sound effects, the Night House track, music switching |
-| 06-maze-and-difficulty.js | Sets of 10, maze size and monster unlocks per stage, maze generation |
+| 06-maze-and-difficulty.js | Sets of 10, maze size and monster unlocks per stage, swarm zones, maze generation |
 | 07-turns-and-monsters.js | Moving, sparks, Slash, getting caught, every monster's behavior, danger tiles |
 | 08-effects-and-intro.js | Hit, rebirth and bolt effects, round intro |
 | 09-skills.js | Slash, Vanish, Boo blast, watching an ad for a skill |

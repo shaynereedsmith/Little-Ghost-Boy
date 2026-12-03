@@ -9,8 +9,22 @@ function zoneSize(z){
   const s=setOf(z),p=stageOf(z)-1,i=Math.min(5,Math.floor(p/3)+Math.min(3,s-1));
   return {W:SIZES[i][0],H:SIZES[i][1]};
 }
+/* swarm zones: from set 2 on, one stage per set (somewhere in 4-9, fixed per set) is packed with one kind
+   of monster the player has already met, plus a Windego or two. It has one more monster than usual
+   (Skelerbells don't get the extra one: a lane full of them is brutal) and pays a bonus */
+const SWARM_TYPES=['dasher','hopper','thumper','shifter'],SWARM_BONUS=15;
+function swarmFor(z){
+  const s=setOf(z);if(s<2||stageOf(z)!==4+Math.floor(hash(s,7,13)*6))return null;
+  const met=UNLOCK.filter(u=>u[1]<z&&SWARM_TYPES.includes(u[0])).map(u=>u[0]);
+  return met.length?met.reverse()[s%met.length]:null; // rotates through them set by set, so it varies
+}
 function rosterFor(z){
   const s=setOf(z),p=stageOf(z)-1,n=Math.min(8,1+Math.floor(p/3)+(s-1));
+  const sw=swarmFor(z);
+  if(sw){
+    const m=Math.min(9,n+(sw==='dasher'?0:1)),wind=m>=5?2:1;
+    return Array.from({length:m},(_,i)=>i<wind?'chaser':sw);
+  }
   const open=UNLOCK.filter(u=>u[1]<=z).map(u=>u[0]),out=['chaser'];
   for(let i=1;i<n;i++)out.push(open[open.length-1-((i-1)%open.length)]);
   return out;
@@ -83,7 +97,7 @@ function makeZone(z){
   if(orb)sparks[orb[1]][orb[0]]=0;
   if(crate)sparks[crate[1]][crate[0]]=0;
   let total=0;sparks.forEach(r=>r.forEach(v=>total+=v));
-  return {zone:z,W,H,g,seed:rnd(1e9),sparks,sparksLeft:total,sparksTotal:total,orb,crate,start,
+  return {zone:z,swarm:swarmFor(z),W,H,g,seed:rnd(1e9),sparks,sparksLeft:total,sparksTotal:total,orb,crate,start,
     player:{x:start[0],y:start[1],face:[0,1]},enemies,scare:0,vanish:0,turn:0,mode:'play',armed:false,reward:0};
 }
 

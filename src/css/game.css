@@ -151,3 +151,8 @@ button:disabled{opacity:.5;cursor:default}
   transition:opacity .2s steps(3),transform .2s steps(3)}
 #tip.low{top:auto;bottom:16px}
 #tip.show{opacity:1;transform:translate(-50%,0)}
+/* swarm zones: a banner across the board as the zone begins */
+.swarm-banner{position:absolute;left:0;right:0;top:42%;margin:0 auto;width:max-content;max-width:90%;padding:10px 22px;
+  background:#1b1428;color:#ffd23f;border:3px solid #ffd23f;border-radius:6px;font-size:28px;font-weight:700;
+  text-align:center;pointer-events:none;z-index:5;animation:swarm-in 2.6s ease forwards}
+@keyframes swarm-in{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}

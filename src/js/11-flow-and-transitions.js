@@ -69,6 +69,12 @@ async function nextZone(){
 function startZone(){
   pending=null;hiddenEnemies.clear();heroHidden=true;save();fit();updHud();danger=[];
   if(!introIfNew())roundIntro();
+  if(S.swarm&&!S.practice)swarmBanner(`${INFO[S.swarm][0]} swarm!`);
+}
+// a banner across the board as a swarm zone begins
+function swarmBanner(text){
+  const b=el('div','swarm-banner');b.textContent=text;$('stage').appendChild(b);
+  Snd.play('reward');setTimeout(()=>b.remove(),2600);
 }
 function respawn(){
   const p=S.player;p.x=S.start[0];p.y=S.start[1];p.face=[0,1];

@@ -83,7 +83,7 @@ function showClear(){
   const finale=stageOf(S.zone)===SET_LEN;
   openOverlay({title:finale?`Set ${setOf(S.zone)} complete!`:`Zone ${zoneLabel(S.zone)} cleared`,
     text:finale?`+${S.reward} acorns, including a set bonus. Set ${setOf(S.zone)+1} starts gentle again, but every stage is a notch tougher.`
-      :`+${S.reward} acorns. Next up: stage ${stageOf(S.zone)+1} of ${SET_LEN}.`,
+      :`+${S.reward} acorns${S.swarm?', including a swarm bonus':''}. Next up: stage ${stageOf(S.zone)+1} of ${SET_LEN}.`,
     buttons:[{label:`Enter zone ${zoneLabel(S.zone+1)}`,primary:true,fn:nextZone}]});
 }
 function openMenu(){

@@ -30,7 +30,7 @@ function tryMove(dx,dy){
   }
   if(contact(from))return caught(from);
   if(S.sparksLeft===0){
-    S.reward=S.practice?0:10+2*S.zone+(stageOf(S.zone)===SET_LEN?25:0);M.acorns+=S.reward;S.mode='clear';S.armed=false;cinematic=true;stopHold&&stopHold();pending=null;
+    S.reward=S.practice?0:10+2*S.zone+(stageOf(S.zone)===SET_LEN?25:0)+(S.swarm?SWARM_BONUS:0);M.acorns+=S.reward;S.mode='clear';S.armed=false;cinematic=true;stopHold&&stopHold();pending=null;
     saveMeta();save();updHud();danger=[];
     startAnim(from,celebrate);return;
   }
