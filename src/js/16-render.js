@@ -93,7 +93,7 @@ function render(now){
     ctx.fillStyle='rgba(255,255,255,0.16)';ctx.fillRect(cx+2,cy+2+bob,12,12);
     spr(ctx,ICON_ROWS[S.crate[2]],cx+4,cy+4+bob,8,ICON_MAP);
   }
-  // the Hopper's landing: a ring of dust spreads out from where it touches down, under everyone
+  // the Blobfish's (Hopper's) landing: a ring of dust spreads out from where it touches down, under everyone
   for(const e of S.enemies){
     const f=e.landFx;if(!f)continue;
     let t=now-f.t0,i=0;if(t<0)continue;
@@ -176,13 +176,13 @@ function drawEnemy(e,x,y,now){
   const state=e.scared?'scared':'normal',flashOn=S.scare<=3&&Math.floor(now/180)%2===0;
   const sheet=SHEETS[e.type];
   if(sheet&&e.type==='hopper'){
-    // the Blobfish (Hopper): 0 sitting, 1 stretched tall, 2 balled up in the air. It stretches at takeoff
-    // and landing, and fidgets between sitting and stretched while its pips are full
-    let f=0;
-    if(anim&&e.hopped){const p=(now-anim.t0)/anim.dur;f=p<0.2||p>0.85?1:2;}
-    else if(e.charge>=3)f=Math.floor(now/160)%2;
+    // the Blobfish (type 'hopper'): its three frames loop 1-2-3 like the other idles, faster as it
+    // charges up its leap; the leap itself shows frame 2 on takeoff and frame 3 on landing. Always faces one way
+    let f;
+    if(anim&&e.hopped)f=(now-anim.t0)/anim.dur<0.5?1:2;
+    else f=Math.floor(now/[200,150,100,60][Math.min(3,e.charge||0)])%3;
     const img=state==='scared'?TINT[sheet+(flashOn?'_flash':'_scared')]:IMG[sheet];
-    sheetFrame(ctx,img,f,48,48,x-16,y-16,e.dir&&e.dir[0]<0);
+    sheetFrame(ctx,img,f,48,48,x-16,y-16,false);
   } else if(sheet){
     const face=enemyFace(e),key=dirKey(face),base=key==='down'?0:key==='side'?3:6;
     const windup=e.type==='dasher'&&e.wind===2&&e.aim;
