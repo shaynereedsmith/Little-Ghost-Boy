@@ -9,7 +9,7 @@ The game only talks to it once `API_URL` in `src/js/01-setup.js` is set.
 
 ## Setting it up (once)
 1. Cloudflare dashboard > Storage & Databases > D1 > Create database, name `little-ghost-boy-db`. Put its Database ID
-   in `wrangler.jsonc` (replace `PUT-THE-DATABASE-ID-HERE`).
+   in `wrangler.jsonc` (done: 0b7520c7-...).
 2. Workers & Pages > Create > Import a repository > this repo. Project name `little-ghost-boy-api`. In its build
    settings: root directory `server`, build command empty, deploy command `npx wrangler deploy`.
 3. Settings > Variables and Secrets > add a Secret `ADMIN_KEY` (a long password only you know), for the stats.

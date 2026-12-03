@@ -25,7 +25,7 @@ const ITEMS={
 };
 // the comparison server (server/ in this repo). Empty: the game never goes online and the clear screen skips
 // the "better than X% of players" line
-const API_URL='';
+const API_URL='https://little-ghost-boy-api.shaynereedsmith-9f5.workers.dev';
 const SKILL_AD=3; // skills earned per ad watched
 const ITEM_IDS=['punch','vanish','blast'];
 const PACKS=[{n:100,price:'$0.99'},{n:550,price:'$4.99'},{n:1200,price:'$9.99'}];
