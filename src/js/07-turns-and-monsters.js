@@ -392,7 +392,7 @@ function thumpArea(e){
 function thump(e){
   const W=S.W,area=new Set(thumpArea(e).map(([x,y])=>x+y*W)),p=S.player;
   e.wind=0;e.cool=1;
-  effects.push({kind:'ring',x:e.x*T+8,y:e.y*T+8,t0:performance.now(),hooks:{},fired:new Set(),col:'#ff8a4c',size:40});
+  effects.push({kind:'blast',x:e.x*T+8,y:e.y*T+8,t0:performance.now(),hooks:{},fired:new Set()});
   Snd.play('thump');shake=Math.max(shake,1);
   for(const o of S.enemies){
     if(o===e||o.rest||!area.has(o.x+o.y*W))continue;

@@ -5,7 +5,9 @@ const SWING_MS=[80,100,100,120,120];
 const FX={
   hit:{img:'hit',fw:32,fh:32,n:8,ms:55,ax:16,ay:16,shakeAt:0},
   rebirth:{img:'rebirth',fw:32,fh:32,n:20,ms:55,ax:16,ay:16,shakeAt:15},
-  bolt:{img:'bolt',fw:64,fh:192,n:9,ms:65,ax:32,ay:198}
+  bolt:{img:'bolt',fw:64,fh:192,n:9,ms:65,ax:32,ay:198},
+  // the Boo blast, also the Thumper's slam: 80x80 = the 5x5 tiles it reaches; frame times from the Aseprite file
+  blast:{img:'booblast',fw:80,fh:80,n:6,ms:[50,50,50,50,100,100],ax:40,ay:40}
 };
 
 /* tileset: 9x4 grid of 16px tiles (zero-based col,row) */

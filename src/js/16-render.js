@@ -135,7 +135,8 @@ function render(now){
       ctx.globalAlpha=1-t;ctx.strokeStyle=fx.col||PAL.spark;ctx.lineWidth=2;
       const r=Math.round(t*(fx.size||40));ctx.strokeRect(fx.x-r,fx.y-r,r*2,r*2);ctx.globalAlpha=1;continue;
     }
-    const d=FX[fx.kind],f=Math.floor(el_/d.ms);
+    const d=FX[fx.kind];let f;
+    if(Array.isArray(d.ms)){let t=el_;f=0;while(f<d.n&&t>=d.ms[f]){t-=d.ms[f];f++;}}else f=Math.floor(el_/d.ms);
     if(d.shakeAt!=null&&f>=d.shakeAt&&!fx.shook){fx.shook=true;shake=Math.max(shake,0.9);if(fx.kind==='rebirth')Snd.play('burst');}
     for(const key in fx.hooks){if(f>=+key&&!fx.fired.has(key)){fx.fired.add(key);fx.hooks[key]();}}
     if(f>=d.n){effects.splice(i,1);if(fx.done)fx.done();continue;}
