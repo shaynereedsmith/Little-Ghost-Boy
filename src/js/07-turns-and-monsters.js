@@ -28,14 +28,16 @@ function tryMove(dx,dy){
     S.enemies.forEach(e=>{if(!e.rest){e.scared=true;e.aim=null;e.wind=0;e.charge=0;e.dir=[-e.dir[0],-e.dir[1]];}});
     staggerHoppers(S.enemies.filter(e=>!e.rest));
   }
+  // the last spark wins the zone, even if a monster is standing on it
+  if(S.sparksLeft<=0)return zoneClear(from);
   if(contact(from))return caught(from);
-  if(S.sparksLeft===0){
-    S.reward=S.practice?0:10+2*S.zone+(stageOf(S.zone)===SET_LEN?25:0)+(S.swarm?SWARM_BONUS:0);M.acorns+=S.reward;
-    if(!S.practice){S.streakMsg=streakOnClear();Compare.send();}S.mode='clear';S.armed=false;cinematic=true;stopHold&&stopHold();pending=null;
-    saveMeta();save();updHud();danger=[];
-    startAnim(from,celebrate);return;
-  }
   enemyPhase(from);
+}
+function zoneClear(from){
+  S.reward=S.practice?0:10+2*S.zone+(stageOf(S.zone)===SET_LEN?25:0)+(S.swarm?SWARM_BONUS:0);M.acorns+=S.reward;
+  if(!S.practice){S.streakMsg=streakOnClear();Compare.send();}S.mode='clear';S.armed=false;cinematic=true;stopHold&&stopHold();pending=null;
+  saveMeta();save();updHud();danger=[];
+  startAnim(from,celebrate);
 }
 function enemyPhase(from){
   moveEnemies(from.p[0]!==S.player.x||from.p[1]!==S.player.y);

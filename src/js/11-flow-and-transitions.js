@@ -80,6 +80,8 @@ function respawn(){
   const p=S.player;p.x=S.start[0];p.y=S.start[1];p.face=[0,1];
   S.enemies.forEach(e=>{e.x=e.hx;e.y=e.hy;e.scared=false;e.rest=0;e.dir=[0,0];e.aim=null;e.charge=0;e.hopped=false;e.cool=0;e.wind=0;});staggerHoppers(S.enemies);
   S.scare=0;S.vanish=0;S.armed=false;S.mode='play';pending=null;save();updHud();
+  // a save from before the last-spark fix can be caught with no sparks left: that zone is already won
+  if(S.sparksLeft<=0){heroHidden=false;return zoneClear({p:[p.x,p.y],e:S.enemies.map(e=>[e.x,e.y])});}
   roundIntro();
 }
 function resume(){
