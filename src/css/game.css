@@ -101,7 +101,7 @@ button:disabled{opacity:.5;cursor:default}
 @keyframes bob{50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){#hero{animation:none}}
 .card h1{font-size:28px;margin:6px 0 8px;font-weight:700;line-height:1.1}
-.card #ov-text{margin:0 0 16px;font-size:16px;line-height:1.4;color:var(--ink-soft)}
+.card #ov-text{margin:0 0 16px;font-size:16px;line-height:1.4;color:var(--ink-soft);white-space:pre-line}
 #ov-text[hidden]{display:none}
 .actions{display:flex;flex-direction:column;gap:10px}
 .btn{font-size:18px;padding:11px 16px}

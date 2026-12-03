@@ -1,0 +1,15 @@
+{
+  "name": "little-ghost-boy-api",
+  "main": "src/index.js",
+  "compatibility_date": "2025-11-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "little-ghost-boy-db",
+      "database_id": "PUT-THE-DATABASE-ID-HERE"
+    }
+  ],
+  "vars": {
+    "MIN_CLEARS": "20"   // a zone needs this many clears before the game shows comparisons for it
+  }
+}

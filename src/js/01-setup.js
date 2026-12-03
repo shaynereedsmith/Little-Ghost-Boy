@@ -23,6 +23,9 @@ const ITEMS={
   vanish:{name:'Vanish',desc:'Monsters lose track of you and pass right through you for 4 turns.',price:60},
   blast:{name:'Boo blast',desc:'Sends every monster within 2 tiles back to where it started.',price:80}
 };
+// the comparison server (server/ in this repo). Empty: the game never goes online and the clear screen skips
+// the "better than X% of players" line
+const API_URL='';
 const SKILL_AD=3; // skills earned per ad watched
 const ITEM_IDS=['punch','vanish','blast'];
 const PACKS=[{n:100,price:'$0.99'},{n:550,price:'$4.99'},{n:1200,price:'$9.99'}];

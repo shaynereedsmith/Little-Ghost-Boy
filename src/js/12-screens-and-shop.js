@@ -63,7 +63,8 @@ function showCaught(){
   tickHearts();
   if(M.hearts<=0)return showNoHearts();
   openOverlay({title:'Caught!',
-    text:`${M.hearts} ${M.hearts===1?'heart':'hearts'} left. Everyone goes back to their starting spots, and the sparks you’ve collected stay collected.`,
+    text:`${M.hearts} ${M.hearts===1?'heart':'hearts'} left. Everyone goes back to their starting spots, and the sparks you’ve collected stay collected.`
+      +(S.streakLost>=2?` Your clean streak of ${S.streakLost} zones ended.`:''),
     buttons:[{label:'Keep going',primary:true,fn:respawn}]});
 }
 function showNoHearts(){
@@ -82,8 +83,9 @@ function showClear(){
   }
   const finale=stageOf(S.zone)===SET_LEN;
   openOverlay({title:finale?`Set ${setOf(S.zone)} complete!`:`Zone ${zoneLabel(S.zone)} cleared`,
-    text:finale?`+${S.reward} acorns, including a set bonus. Set ${setOf(S.zone)+1} starts gentle again, but every stage is a notch tougher.`
-      :`+${S.reward} acorns${S.swarm?', including a swarm bonus':''}. Next up: stage ${stageOf(S.zone)+1} of ${SET_LEN}.`,
+    text:(finale?`+${S.reward} acorns, including a set bonus. Set ${setOf(S.zone)+1} starts gentle again, but every stage is a notch tougher.`
+      :`+${S.reward} acorns${S.swarm?', including a swarm bonus':''}. Next up: stage ${stageOf(S.zone)+1} of ${SET_LEN}.`)
+      +(S.streakMsg?'\n\n'+S.streakMsg:'')+(S.compareMsg?'\n\n'+S.compareMsg:''),
     buttons:[{label:`Enter zone ${zoneLabel(S.zone+1)}`,primary:true,fn:nextZone}]});
 }
 function openMenu(){

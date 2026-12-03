@@ -12,7 +12,8 @@
   it as `asset:img/<key>.png` in ASSETS. Hidden layers (autotile guides) are skipped; row-sheet key columns are ignored by the game.
 - Never change the `lgb-save-v1` or `lgb-meta-v1` localStorage keys, or the shape of what they store, without a migration:
   playtesters' saves depend on them.
-- Keep the page phone-shaped and self-contained (no network requests apart from Google Fonts).
+- Keep the page phone-shaped and self-contained (no network requests apart from Google Fonts and the anonymous
+  comparison server in server/, called only when `API_URL` is set; the game must work fully offline).
 - Difficulty is tuned so a young player can comfortably clear the first several stages; keep set 1 gentle.
 - The game also ships as iPhone/Android apps via Capacitor (android/, ios/, see README). Keep the game working with no
   native plugins (the web build), and run `npx cap sync` (Node 24+) after adding plugins.

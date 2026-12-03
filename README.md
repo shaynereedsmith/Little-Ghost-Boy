@@ -36,7 +36,7 @@ In code, `asset:img/x.png` becomes a data URI of `assets/img/x.png` at build tim
 | --- | --- |
 | 01-setup.js | Opens the game wrapper; asset list, save keys, monster roster and descriptions, skills, acorn packs, colors |
 | 02-sprites-and-areas.js | Sprite sheet frame layout, effect strips, the areas (Deep Woods, Frosty, Crashing Shore, Craggy Cliffs), area picking and rarity, Deep Woods autotile catalog |
-| 03-save-and-hearts.js | Persistent progress (acorns, skills, hearts and their 30-minute refill) |
+| 03-save-and-hearts.js | Persistent progress (acorns, skills, hearts and their 30-minute refill), clean streak |
 | 04-music-hollow-lanterns.js | The default music track, synthesized |
 | 05-sound.js | Sound effects, the Night House track, music switching |
 | 06-maze-and-difficulty.js | Sets of 10, maze size and monster unlocks per stage, swarm zones, maze generation |
@@ -46,6 +46,7 @@ In code, `asset:img/x.png` becomes a data URI of `assets/img/x.png` at build tim
 | 10-tips.js | Contextual tips |
 | 11-flow-and-transitions.js | New game, zone clear celebration, confetti, iris transition, respawn |
 | 12-screens-and-shop.js | Title, pause, caught, hearts, ad and shop screens |
+| 13-compare.js | "Better than X% of players" line on the clear screen (talks to server/ when `API_URL` is set) |
 | 13-daily-rewards.js | Daily streak rewards |
 | 14-hud.js | Hearts, acorns, zone label, progress bar, skill buttons |
 | 15-map-tiles.js | Board sizing and building each area's map from its tileset (all three tileset formats), clouds, waves |
@@ -76,7 +77,7 @@ npm run build
 
 ## Saves
 
-Progress lives in the player's browser under the localStorage keys `lgb-save-v1` (the current zone) and `lgb-meta-v1` (acorns, skills, hearts, heart ads watched today, daily streak, settings). Don't rename them or change their shape without a migration, or playtesters lose their progress.
+Progress lives in the player's browser under the localStorage keys `lgb-save-v1` (the current zone) and `lgb-meta-v1` (acorns, skills, hearts, heart ads watched today, daily streak, clean streak, settings). Don't rename them or change their shape without a migration, or playtesters lose their progress.
 
 ## Phone apps (iPhone and Android)
 
@@ -102,6 +103,11 @@ Cloud test builds: `.github/workflows/apps.yml` builds an installable Android te
 Actions tab with "Run workflow").
 
 Still simulated in the game: ads (`watchAd`) and acorn purchases. These become AdMob and in-app purchases before release.
+
+## Player comparisons (server/)
+
+An anonymous Cloudflare Worker + D1 database that tallies clears per zone, so the clear screen can say how a clear
+compares with everyone else's. See server/README.md to set it up; the game stays offline until `API_URL` is set.
 
 ## Playtest site (Cloudflare)
 

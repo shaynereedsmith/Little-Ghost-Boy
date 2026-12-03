@@ -6,10 +6,10 @@ function useItem(id){
   if(id==='punch'){S.armed=!S.armed;Snd.play('arm');updHud();return;}
   if(id==='vanish'){
     if(S.vanish>0)return;
-    M.inv.vanish--;S.vanish=4;S.enemies.forEach(e=>{e.aim=null;e.wind=0;});Snd.play('vanish');
+    M.inv.vanish--;S.skillsUsed=(S.skillsUsed||0)+1;S.vanish=4;S.enemies.forEach(e=>{e.aim=null;e.wind=0;});Snd.play('vanish');
   }
   if(id==='blast'){
-    M.inv.blast--;const p=S.player,now=performance.now();Snd.play('boom');
+    M.inv.blast--;S.skillsUsed=(S.skillsUsed||0)+1;const p=S.player,now=performance.now();Snd.play('boom');
     effects.push({kind:'ring',x:p.x*T+8,y:p.y*T+8,t0:now,hooks:{},fired:new Set()});
     S.enemies.forEach(e=>{
       if(!e.rest&&Math.max(Math.abs(e.x-p.x),Math.abs(e.y-p.y))<=2){

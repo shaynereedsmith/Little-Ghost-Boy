@@ -14,6 +14,15 @@ function tickHearts(){
 function nextHeartMs(){return Math.max(0,HEART_MS-(Date.now()-M.heartTs));}
 function loseHeart(){tickHearts();if(M.hearts>=MAX_HEARTS)M.heartTs=Date.now();M.hearts=Math.max(0,M.hearts-1);saveMeta();}
 function addHeart(){Snd.play('heart');tickHearts();M.hearts=Math.min(MAX_HEARTS,M.hearts+1);if(M.hearts>=MAX_HEARTS)M.heartTs=Date.now();saveMeta();}
+/* clean streak: zones in a row cleared without getting caught, plus the best ever. Kept on the device in
+   M.clean and M.bestClean (missing in older saves). S.hit marks a zone where Little Ghost Boy got caught */
+function streakOnClear(){
+  if(S.hit)return `You got caught in this zone, so your clean streak starts fresh next zone.${M.bestClean?` Best: ${M.bestClean}.`:''}`;
+  M.clean=(M.clean||0)+1;const best=M.clean>(M.bestClean||0);if(best)M.bestClean=M.clean;saveMeta();
+  if(M.clean===1)return `Clean clear! That starts a clean streak.${M.bestClean>1?` Best: ${M.bestClean}.`:''}`;
+  return `Clean streak: ${M.clean} zones in a row without getting caught.${best?' A new best!':` Best: ${M.bestClean}.`}`;
+}
+function streakOnCaught(){const n=M.clean||0;S.hit=true;M.clean=0;saveMeta();return n;}
 // ads for hearts are capped per calendar day; the count lives in M.heartAds ({day,n}), missing in older saves
 const HEART_ADS_PER_DAY=5;
 function heartAdsLeft(){const d=M.heartAds;return d&&d.day===dayKey(new Date())?Math.max(0,HEART_ADS_PER_DAY-d.n):HEART_ADS_PER_DAY;}

@@ -30,7 +30,8 @@ function tryMove(dx,dy){
   }
   if(contact(from))return caught(from);
   if(S.sparksLeft===0){
-    S.reward=S.practice?0:10+2*S.zone+(stageOf(S.zone)===SET_LEN?25:0)+(S.swarm?SWARM_BONUS:0);M.acorns+=S.reward;S.mode='clear';S.armed=false;cinematic=true;stopHold&&stopHold();pending=null;
+    S.reward=S.practice?0:10+2*S.zone+(stageOf(S.zone)===SET_LEN?25:0)+(S.swarm?SWARM_BONUS:0);M.acorns+=S.reward;
+    if(!S.practice){S.streakMsg=streakOnClear();Compare.send();}S.mode='clear';S.armed=false;cinematic=true;stopHold&&stopHold();pending=null;
     saveMeta();save();updHud();danger=[];
     startAnim(from,celebrate);return;
   }
@@ -45,7 +46,7 @@ function enemyPhase(from){
   save();saveMeta();updHud();computeDanger();checkTips();startAnim(from);
 }
 function slashTree(nx,ny,dx,dy){
-  M.inv.punch--;S.armed=false;saveMeta();updHud();Snd.play('slash');
+  M.inv.punch--;S.skillsUsed=(S.skillsUsed||0)+1;S.armed=false;saveMeta();updHud();Snd.play('slash');
   cinematic=true;danger=[];
   const t0=performance.now();
   heroAnim={kind:'swing',dir:[dx,dy],t0};
@@ -76,7 +77,7 @@ function contact(from){
 function staggerHoppers(list){let k=0;for(const e of list)if(e.type==='hopper')e.charge=-(k++);}
 function sendHome(e){e.x=e.hx;e.y=e.hy;e.scared=false;e.rest=3;e.dir=[0,0];e.aim=null;e.charge=0;e.cool=0;e.wind=0;}
 function caught(from){
-  if(!S.practice)loseHeart();S.mode='caught';S.armed=false;danger=[];save();updHud();
+  if(!S.practice){loseHeart();S.streakLost=streakOnCaught();}S.mode='caught';S.armed=false;danger=[];save();updHud();
   startAnim(from,()=>{
     shake=1;heroHidden=true;playFx('hit',S.player.x,S.player.y);Snd.play('caught');
     setTimeout(showCaught,650);
