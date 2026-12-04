@@ -147,7 +147,15 @@ able to carry on without asking.
   where he stands (no hit effect, hit sound or shake) and nothing can touch him. He fades back in at the same spot
   (a turn late if it's occupied; no respawn bolt) and is dazed for a turn (stars over his head): he stands still and
   can be knocked out like anyone. During the orb he turns white and is eaten like the others. Every attack goes through
-  knockOut() in 07-slyclops.js, which checks his dodge. Placeholder art (one big eye) until Shayne's sprite.
+  knockOut() in 07-slyclops.js, which checks his dodge. Art: slyclops.aseprite (2 frames a direction: down, side, up; SHEET_FPD in 02 rocks between them).
+
+- **Wall shapes:** 47 possible; the maze generator only makes the 33 in TILE_CAT, but Shifters and Fleshworms can make
+  the other 14, which get stitched from quarters of other tiles (quadSource) unless the sheet draws them. The 8 common
+  ones ("a corner turn with a straight wall opposite") are TEE_TILES in 02: a sheet with tees:true (Noclip Zero so far)
+  draws them in the block otherwise used for decorations (cols 4-7, rows 2-3), so it gets no big/tall trees or
+  clearings. Deep Woods and Frosty still need them (Deep Woods uses that block for big trees: put them elsewhere),
+  and Crashing Shore and Craggy Cliffs have empty rows for these shapes. The 6 rare ones (walled on all four sides
+  with 3 or 2 opposite open corners) are still stitched everywhere.
 
 ## Areas (SKINS in 02-sprites-and-areas.js; picked at random per zone, never the same twice; a new area shows up first)
 - **Deep Woods** (woods), **Frosty** (frosty: snow, footprints, breath), **Noclip Zero** (noclip: backrooms-style
@@ -187,7 +195,6 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 - Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and
   try a spotlight tip and the clear screen on a phone.
 - Shayne to check the Thumper's look in play (`?try=thumper`); maybe a slam frame or listening frame later.
-- Shayne to draw the Slyclops (same 9-frame layout as the others; a dazed look would help).
 - Decide whether to cut the Lurker (51 for now); the Wanderer and Ambusher no longer appear.
 - Store release: real ads (AdMob) and purchases (RevenueCat or native), app icon and launch screen, store pages,
   privacy policy (ads + kids, so have a lawyer look), real-device testing of notifications.

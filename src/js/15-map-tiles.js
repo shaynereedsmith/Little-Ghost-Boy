@@ -239,7 +239,9 @@ function buildBg(){
   const ground=(SKIN.groundTiles||GROUND).filter(g=>has(g[0],g[1]));
   // ground everywhere, so it shows through the gaps in the trees
   for(let y=0;y<S.H;y++)for(let x=0;x<S.W;x++){const g=weighted(ground.length?ground:GROUND,hash(x,y,seed));tile(g[0],g[1],x,y);}
-  const bigOK=hasAll([[4,2],[5,2],[4,3],[5,3]]),tallOK=hasAll([[7,2],[7,3]]);
+  const tees=!!SKIN.tees,cat=tileCatalog(),byKey={};
+  for(const t of cat)(byKey[t.key]=byKey[t.key]||[]).push([t.pos[0],t.pos[1],t.w]);
+  const bigOK=!tees&&hasAll([[4,2],[5,2],[4,3],[5,3]]),tallOK=!tees&&hasAll([[7,2],[7,3]]);
   const sigs=[];
   for(let y=0;y<S.H;y++){sigs.push([]);for(let x=0;x<S.W;x++)sigs[y].push(S.g[y][x]===(SKIN.ground?0:1)?tileSig(x,y):null);}
   // big trees: only where a whole 2x2 (or 1x2) patch is solid forest
@@ -256,8 +258,8 @@ function buildBg(){
   }
   for(let y=0;y<S.H;y++)for(let x=0;x<S.W;x++){
     const sg=sigs[y][x];if(!sg||used.has(x+','+y))continue;
-    if(sg.clearing&&has(sg.clearing[0],sg.clearing[1])){tile(sg.clearing[0],sg.clearing[1],x,y);continue;}
-    const opts=(TILE_BY_KEY[sg.key]||[]).filter(t=>has(t[0],t[1]));
+    if(!tees&&sg.clearing&&has(sg.clearing[0],sg.clearing[1])){tile(sg.clearing[0],sg.clearing[1],x,y);continue;}
+    const opts=(byKey[sg.key]||[]).filter(t=>has(t[0],t[1]));
     if(!opts.length&&sg.key==='11111111'){tile(2,1,x,y);continue;}
     if(opts.length){const t=weighted(opts,hash(x+7,y+13,seed));tile(t[0],t[1],x,y);continue;}
     // no hand-drawn piece for this shape yet: stitch it from four matching quarters

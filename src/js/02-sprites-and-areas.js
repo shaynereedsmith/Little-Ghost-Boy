@@ -1,5 +1,7 @@
 /* the artist's sprite sheets: 48x48 frames, body sits in the middle 16x16 */
-const SHEETS={chaser:'windego',dasher:'skelerbell',hopper:'blobfish',shifter:'shifter',thumper:'thumper'};
+const SHEETS={chaser:'windego',dasher:'skelerbell',hopper:'blobfish',shifter:'shifter',thumper:'thumper',slyclops:'slyclops'};
+// frames per direction in a sheet (down, side, up), when not 3: the Slyclops floats, so it just rocks between 2
+const SHEET_FPD={slyclops:2};
 const THUMPER_MAD=9; // the Thumper's 10th frame: angry, shown while it winds up to slam
 const HERO_SWING={down:[3,4,5,6,7],side:[8,9,10,11,12],up:[13,14,15,16,17]};
 const SWING_MS=[80,100,100,120,120];
@@ -23,7 +25,7 @@ const SKINS={
     groundTiles:[[6,0,5],[6,1,1],[7,0,1],[7,1,1],[8,1,1],[8,0,1]],
     spark:{core:'#ff4f86',arm:'#ffb3c8'}, // rose sparks: the opposite of the green ground, and easy to tell apart from snowflakes
     slash:{desc:'Clear the snowbank next to you, or knock out a monster. Tap it, then move toward the snow or a monster.',prompt:'Move toward a snowbank or a monster',edge:'The snow at the edge is too deep to clear'}},
-  noclip:{name:'Noclip Zero',sheet:'noclip',ground:false,rarity:'common',
+  noclip:{name:'Noclip Zero',sheet:'noclip',ground:false,rarity:'common',tees:true, // corner-turn pieces in the decoration block
     // the plain carpet about half the time, the two variations to its right about a fifth each, and the stain under
     // the plain carpet now and then (col,row zero-based, weight)
     groundTiles:[[6,0,4],[7,0,2],[8,0,2],[6,1,1]],
@@ -90,6 +92,14 @@ const TILE_CAT=[
   d=[d[0]&c[0]&c[1],d[1]&c[2]&c[1],d[2]&c[2]&c[3],d[3]&c[0]&c[3]];
   return {key:card+d.join(''),c,d,pos,w:w||1};
 });
+/* the 8 "corner turn with a straight wall opposite" pieces (a Shifter or Fleshworm makes these). A sheet with
+   tees:true draws them in the block that's otherwise for decorations (cols 4-7, rows 2-3: big tree, tall tree, solid
+   variants), so on those sheets that block means these and no decorations. Card order N E S W, corners NE SE SW NW */
+const TEE_TILES=[['1110','1000',[4,2]],['1011','0001',[5,2]],['0111','0010',[6,2]],['0111','0100',[7,2]],
+  ['1110','0100',[4,3]],['1011','0010',[5,3]],['1101','0001',[6,3]],['1101','1000',[7,3]]]
+  .map(([c,d,pos])=>({key:c+d,c:c.split('').map(Number),d:d.split('').map(Number),pos,w:1}));
+const inDecoBlock=t=>t.pos[0]>=4&&t.pos[0]<=7&&t.pos[1]>=2&&t.pos[1]<=3;
+function tileCatalog(){return SKIN&&SKIN.tees?TILE_CAT.filter(t=>!inDecoBlock(t)).concat(TEE_TILES):TILE_CAT;}
 const TILE_BY_KEY={};
 for(const t of TILE_CAT)(TILE_BY_KEY[t.key]=TILE_BY_KEY[t.key]||[]).push([t.pos[0],t.pos[1],t.w]);
 // quadrants: NE uses N,E; SE uses S,E; SW uses S,W; NW uses N,W
@@ -97,7 +107,7 @@ const QUADS=[[1,0,0,1],[1,1,2,1],[0,1,2,3],[0,0,0,3]]; // [qx,qy,cardA,cardB]
 function quadSource(qi,a,b,d,sig,has){
   // find a drawn tile whose corner (qi) looks the same, preferring ones that match the rest too
   let best=null,bs=-1;
-  for(const t of TILE_CAT){
+  for(const t of tileCatalog()){
     const [,,ia,ib]=QUADS[qi];
     if(t.c[ia]!==a||t.c[ib]!==b||t.d[qi]!==d)continue;
     if(has&&!has(t.pos[0],t.pos[1]))continue;
