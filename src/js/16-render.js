@@ -196,9 +196,12 @@ function drawEnemy(e,x,y,now){
   } else if(sheet){
     const face=enemyFace(e),key=dirKey(face),base=key==='down'?0:key==='side'?3:6;
     const windup=e.type==='dasher'&&e.wind===2&&e.aim;
+    // the Thumper winding up: its angry frame, shaking, right before it slams
+    const mad=e.type==='thumper'&&e.wind===2&&state==='normal';
     const img=state==='scared'?TINT[sheet+(flashOn?'_flash':'_scared')]:windup?TINT[sheet+'_red']:IMG[sheet];
-    const shakeX=windup?(Math.floor(now/45)%2?1:-1):0;
-    sheetFrame(ctx,img,base+[0,1,2,1][Math.floor(now/200)%4],48,48,x-16+shakeX,y-16,key==='side'&&face[0]<0);
+    const shakeX=windup||mad?(Math.floor(now/45)%2?1:-1):0;
+    const f=mad?THUMPER_MAD:base+[0,1,2,1][Math.floor(now/200)%4];
+    sheetFrame(ctx,img,f,48,48,x-16+shakeX,y-16,!mad&&key==='side'&&face[0]<0);
   } else {
     const p=S.player,dx=p.x-e.x,dy=p.y-e.y,windup=e.type==='thumper'&&e.wind===2&&state==='normal';
     if(windup)x+=Math.floor(now/45)%2?1:-1;

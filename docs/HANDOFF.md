@@ -74,7 +74,8 @@ able to carry on without asking.
   and closer together with each pip; nonstop 30 ms/frame when full. Leap: frame 2 on takeoff, 3 on landing; landing
   dust ring. Always faces one way. Art: blobfish.aseprite, effects/landing-dust.aseprite.
 - **Thumper** (thumper): blind; hears anything moving within 2 steps (monsters too), winds up a turn, then slams
-  everything within 2 walking steps (uses the Boo blast art). **No sprite yet (placeholder): the last one to draw.**
+  everything within 2 walking steps (uses the Boo blast art). Art: thumper.aseprite: frames 1–9 in the Windego layout
+  (down, side, up), frame 10 is "mad", shown with a shake on the wind-up turn (THUMPER_MAD in 02, drawEnemy in 16).
 - **Shifter** (shifter): ignores you. Walks to a spot 5–12 steps away and in one move opens a wall/gap next to it and
   closes an open tile next to it; never closes the hero, a monster, an item, a start or home tile; keeps the maze in
   one piece; a spark on the closed tile moves to the opening; reroutes every turn, re-picks if blocked 2 turns or the
@@ -113,8 +114,7 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 `npx -y wrangler@4 dev --local` in server/ (use a copy of wrangler.jsonc with a dummy database id).
 
 ## Open tasks
-- Thumper sprite (Shayne drawing it next): when it arrives, ask for its frame layout (idle, wind-up, slam) and wire
-  it into the thumper's states; test with `?try=thumper`.
+- Shayne to check the Thumper's look in play (`?try=thumper`); maybe a slam frame or listening frame later.
 - Decide whether to cut Wanderer, Ambusher, Lurker (they unlock at 31/41/51 for now).
 - Store release: real ads (AdMob) and purchases (RevenueCat or native), app icon and launch screen, store pages,
   privacy policy (ads + kids, so have a lawyer look), real-device testing of notifications.
