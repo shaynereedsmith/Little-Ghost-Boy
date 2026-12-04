@@ -82,9 +82,10 @@ able to carry on without asking.
   bouncing title and one line, tap to continue. After a clear only now and then: a set finale ("Set 2 done!"),
   fewer moves than 80%+ of players ("Speedy!"), a clean streak of 5, 10, ... or a new best clean streak of 3+; never
   within 3 zones of the last (finales excepted). When the last heart goes, a "Nap time" version (night sky, moon,
-  floating z's) shows before the out-of-hearts card. The hero is Shayne's big Little Ghost Boy (art/characters/
-  lgb-big.aseprite → assets/img/lgb_big.png, 64x96, one frame for now) at exactly 3x (drawSceneHero); more frames or
-  a sleepy one for Nap time can come later.
+  floating z's) shows before the out-of-hearts card. The hero is Shayne's animated Little Ghost Boy (art/characters/
+  lgb-big.aseprite → assets/img/lgb_big.png, 64x64 frames: frame 1 rests, 2–5 a cape flourish at 100 ms), cropped to
+  the area the frames use and shown at SCENE_SCALE 10; it plays the flourish at random every 1.2–3.5 s (heroCycle).
+  No bounce or shadow. A sleepy one for Nap time could come later.
 - **Daily sparks board** (13-daily-board.js + server/src/board.js, modeled on ArithmaFish's): every spark collected
   today counts (not practice), days run midnight to midnight US Eastern, top 20 shown with your row. Trophy button in
   the HUD (hidden when API_URL is empty); "Sparks today" + a Daily board button on the clear card. Players get an
@@ -169,7 +170,7 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 
 ## Open tasks
 - Shayne to decide on the Fleshworm's look in play (maybe a tail frame or crawl frames), and draw a big
-  animated version of the big Little Ghost Boy (it's one still frame now), maybe a sleepy one for Nap time.
+  sleepy Little Ghost Boy for the Nap time scene (it uses the celebration animation for now).
 - Shayne to send the new currency sprite and name (replacing acorns), then rename it everywhere.
 - Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and
   try a spotlight tip and the clear screen on a phone.

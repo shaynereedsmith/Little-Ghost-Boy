@@ -254,8 +254,8 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 @keyframes sc-pulse{50%{transform:scale(1.12);opacity:.8}}
 #scene .sc-stage{position:relative;width:240px;height:260px;margin-top:-2vh}
 #scene .sc-hero{position:absolute;left:0;top:0;width:240px;height:240px;image-rendering:pixelated;transform-origin:50% 100%;z-index:1;
-  animation:sc-in .55s cubic-bezier(.3,1.7,.5,1) both,sc-bounce .9s ease-in-out infinite .55s}
-#scene .sc-shadow{position:absolute;left:18%;bottom:6px;width:64%;height:16px;border-radius:50%;background:rgba(0,0,0,.35);animation:sc-shadow .9s ease-in-out infinite .55s}
+  animation:sc-in .55s cubic-bezier(.3,1.7,.5,1) both}
+#scene .sc-shadow{display:none}
 @keyframes sc-in{from{transform:translateY(60px) scale(.2);opacity:0}to{transform:none;opacity:1}}
 @keyframes sc-bounce{0%,100%{transform:translateY(0) scale(1.06,.94)}15%{transform:translateY(0) scale(1)}50%{transform:translateY(-34px) scale(.96,1.05)}85%{transform:translateY(0) scale(1)}}
 @keyframes sc-shadow{50%{transform:scale(.7);opacity:.6}}
