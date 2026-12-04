@@ -199,12 +199,27 @@ function withOutline(c,w,h,draw){
   for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]])c.drawImage(olSil,ox,oy);
   c.drawImage(olLayer,0,0);
 }
+/* the Fleshworm sprite (fleshworm.aseprite, 48x48 frames): 1 head facing down, 2 head facing right (flipped for
+   left), 3 the body, which also serves as the head facing up (the back of its head) and the tail for now.
+   Each segment bobs a pixel, a beat behind the one ahead, so it looks like it's crawling */
+const WORM_F={down:0,side:1,up:2,body:2};
 function drawWorm(c,e,chain,now,w,h){
-  withOutline(c,w,h,a=>{
-    for(let j=chain.length-1;j>=1;j--)drawWormSeg(a,chain,j,now);
-    drawWormHead(a,e,chain[0][0],chain[0][1],chain,now);
-  });
-  drawWormArrow(c,e,chain[0][0],chain[0][1],now); // outside the outline, so it stays a separate marker
+  const img=IMG.fleshworm;
+  if(!img){ // placeholder art if the sprite didn't load
+    withOutline(c,w,h,a=>{
+      for(let j=chain.length-1;j>=1;j--)drawWormSeg(a,chain,j,now);
+      drawWormHead(a,e,chain[0][0],chain[0][1],chain,now);
+    });
+    drawWormArrow(c,e,chain[0][0],chain[0][1],now);
+    return;
+  }
+  withOutline(c,w,h,a=>drawFleshworm(a,img,e.dir,chain,now));
+}
+function drawFleshworm(a,img,dir,chain,now){
+  const bob=j=>Math.floor(now/220+j*0.5)%2;
+  for(let j=chain.length-1;j>=1;j--){const [x,y]=chain[j];sheetFrame(a,img,WORM_F.body,48,48,x-16,y-16-bob(j),false);}
+  const key=dirKey(dir),[x,y]=chain[0];
+  sheetFrame(a,img,WORM_F[key],48,48,x-16,y-16-bob(0),key==='side'&&dir[0]<0);
 }
 function drawWormSeg(c,chain,j,now){
   const [x,y]=chain[j],[px_,py_]=chain[j-1],tail=j===chain.length-1,wig=Math.round(Math.sin(now/160+j)*0.6);

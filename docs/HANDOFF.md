@@ -115,7 +115,7 @@ able to carry on without asking.
 - Wanderer, Ambusher, Lurker: plain placeholders Shayne finds too close to the Windego. New monsters must do
   something substantially different (like the Thumper or Shifter).
 
-- **Worm (worm):** 3 tiles long (head + e.body), crawls one tile every turn, never chases. Follows tunnels, picks a
+- **Fleshworm (worm):** 3 tiles long (head + e.body), crawls one tile every turn, never chases. Follows tunnels, picks a
   way at junctions (straight 60%), digs at a dead end (forward, or sideways if forward is the outer wall, which it
   never digs). Its next tile is decided a turn ahead (e.next) and shown red; a chevron on its head shows its heading
   until the sprite's head does. The head eats whatever is on that tile (monsters, other worms, Little Ghost Boy
@@ -123,7 +123,9 @@ able to carry on without asking.
   pops out to the nearest free tile if Vanish ends inside it). Knocked out by a Skelerbell charge or Thumper slam
   through any part, a Boo blast reaching any part, a Slash (swing into it with Slash ready), or a monster coming back
   to life on it; when it comes back to life, everything on its three tiles is knocked out. The orb doesn't scare it.
-  Rules in 07-worm.js; placeholder art in 16-render.js (drawWormSeg/drawWormHead). The whole worm gets one
+  Rules in 07-worm.js. Art: fleshworm.aseprite (3 frames: head down, head right (flipped for left), body; the
+  body frame is also the head facing up and the tail for now), drawn by drawFleshworm in 16; each segment bobs a
+  pixel a beat behind the one ahead. The placeholder (drawWormSeg/drawWormHead + arrow) is only a fallback. The whole worm gets one
   1-pixel outline (withOutline in 16: parts drawn on a layer, its silhouette stamped 1 px each way underneath), so the
   parts read as connected; Shayne's sprite should be drawn without its own outline. The braided mazes have few dead
   ends, so it digs mostly where Shifters have made them.
@@ -161,7 +163,7 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 `npx -y wrangler@4 dev --local` in server/ (use a copy of wrangler.jsonc with a dummy database id).
 
 ## Open tasks
-- Shayne to draw: the Worm (head facing down/side/up, a round body segment, a tail; 2–3 wiggle frames) and a big
+- Shayne to decide on the Fleshworm's look in play (maybe a tail frame or crawl frames), and draw a big
   animated Little Ghost Boy for the scene (64–96 px, a happy bounce with cape, plus a sleepy one for Nap time).
 - Shayne to send the new currency sprite and name (replacing acorns), then rename it everywhere.
 - Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and

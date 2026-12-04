@@ -40,7 +40,7 @@ function monsterThumb(t){
   if(SHEETS[t])x.drawImage(IMG[SHEETS[t]],0,0,48,48,-8,-8,48,48);
   else if(t==='worm'){ // a little curled worm for its card
     const chain=[[16,8],[8,8],[8,16]];
-    withOutline(x,32,32,a=>{drawWormSeg(a,chain,2,0);drawWormSeg(a,chain,1,0);drawWormHead(a,{dir:[1,0]},16,8,chain,0);});
+    withOutline(x,32,32,a=>{if(IMG.fleshworm)drawFleshworm(a,IMG.fleshworm,[1,0],chain,0);else{drawWormSeg(a,chain,2,0);drawWormSeg(a,chain,1,0);drawWormHead(a,{dir:[1,0]},16,8,chain,0);}});
   }
   else drawPlaceholder(x,t,8,8,'normal',[0,1],0,false);
   return c;

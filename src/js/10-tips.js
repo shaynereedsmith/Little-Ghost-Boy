@@ -19,8 +19,8 @@ const TIPS={
   orb:{max:1,text:()=>'Spooked! For a few turns, monsters flee from you. Catch them for acorns before it wears off.'},
   ambusher:{max:1,text:()=>'The Ambusher heads for where you’re going, not where you are. Doubling back can shake it.'},
   lurker:{max:1,text:()=>'Lurkers only move every other turn. You can outpace them, but they never stop following.'},
-  worm:{max:2,text:()=>'The Worm just crawls forward and digs through dead ends. Its body is a wall, but stay off the red tile in front of its head!'},
-  worm_eat:{max:1,text:()=>'The Worm eats monsters too! Lead them into its path.'},
+  worm:{max:2,text:()=>'The Fleshworm just crawls forward and digs through dead ends. Its body is a wall, but stay off the red tile in front of its head!'},
+  worm_eat:{max:1,text:()=>'The Fleshworm eats monsters too! Lead them into its path.'},
   wanderer:{max:1,text:()=>'Wanderers drift around until you get close, then they give chase. Give them a wide berth.'}
 };
 /* what each tip points at: tiles [x,y] and characters ('hero' or a monster), plus the skill buttons it mentions */
