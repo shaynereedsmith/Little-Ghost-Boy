@@ -113,8 +113,7 @@ function render(now){
       // the body slides along behind the head: each segment moves from where it was to the tile ahead of it
       const pts=e.body.map((b,j)=>{const f0=anim&&e.pbody&&e.pbody[j]?e.pbody[j]:b;return [Math.round(L(f0[0],b[0])*T),Math.round(L(f0[1],b[1])*T)];});
       const chain=[[x,y],...pts];
-      pts.forEach(([bx,by],j)=>draws.push([by-0.5,()=>drawWormSeg(ctx,chain,j+1,now)]));
-      draws.push([y,()=>drawWormHead(ctx,e,x,y,chain,now)]);
+      draws.push([Math.max(y,...pts.map(q=>q[1])),()=>drawWorm(ctx,e,chain,now,S.W*T,S.H*T)]);
       return;
     }
     draws.push([y,()=>drawEnemy(e,x,y,now)]);
@@ -183,11 +182,33 @@ function drawDust(e,elapsed){
    a face on the head, and a little arrow on the side it's heading (until the sprite's head shows that) */
 const WORM_DARK='#b8577a',WORM_LIGHT='#ffc2d4';
 function wormBlob(c,x,y,s){ // a chunky pixel circle about s wide, centred in the tile
-  const o=(16-s)/2;c.fillRect(x+o+1,y+o+2,s-2,s-2);c.fillRect(x+o,y+o+3,s,s-4);c.fillRect(x+o+2,y+o+1,s-4,s);
+  const o=Math.floor((16-s)/2);c.fillRect(x+o+1,y+o+2,s-2,s-2);c.fillRect(x+o,y+o+3,s,s-4);c.fillRect(x+o+2,y+o+1,s-4,s);
+}
+/* one outline round the whole worm: every part is drawn onto its own layer first, then a 1-pixel dark copy of that
+   layer's shape is stamped one pixel up, down, left and right underneath it. Overlaps inside the worm get no line,
+   so head, segments and joins read as one creature (it works the same for sprite art: draw the frames onto the layer) */
+const OUTLINE='#0c0812';
+let olLayer=null,olSil=null;
+function withOutline(c,w,h,draw){
+  if(!olLayer){olLayer=document.createElement('canvas');olSil=document.createElement('canvas');}
+  for(const k of [olLayer,olSil])if(k.width!==w||k.height!==h){k.width=w;k.height=h;}
+  const a=olLayer.getContext('2d'),s=olSil.getContext('2d');
+  a.clearRect(0,0,w,h);a.imageSmoothingEnabled=false;draw(a);
+  s.globalCompositeOperation='source-over';s.clearRect(0,0,w,h);s.drawImage(olLayer,0,0);
+  s.globalCompositeOperation='source-in';s.fillStyle=OUTLINE;s.fillRect(0,0,w,h);
+  for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]])c.drawImage(olSil,ox,oy);
+  c.drawImage(olLayer,0,0);
+}
+function drawWorm(c,e,chain,now,w,h){
+  withOutline(c,w,h,a=>{
+    for(let j=chain.length-1;j>=1;j--)drawWormSeg(a,chain,j,now);
+    drawWormHead(a,e,chain[0][0],chain[0][1],chain,now);
+  });
+  drawWormArrow(c,e,chain[0][0],chain[0][1],now); // outside the outline, so it stays a separate marker
 }
 function drawWormSeg(c,chain,j,now){
   const [x,y]=chain[j],[px_,py_]=chain[j-1],tail=j===chain.length-1,wig=Math.round(Math.sin(now/160+j)*0.6);
-  c.fillStyle=WORM_DARK;c.fillRect(Math.min(x,px_)+5,Math.min(y,py_)+6,Math.abs(x-px_)+6,Math.abs(y-py_)+6); // the neck joining it to the one ahead
+  c.fillStyle=COL.worm;c.fillRect(Math.min(x,px_)+5,Math.min(y,py_)+5+wig,Math.abs(x-px_)+6,Math.abs(y-py_)+6); // the neck joining it to the one ahead
   c.fillStyle=COL.worm;wormBlob(c,x,y+wig,tail?9:12);
   c.fillStyle=WORM_DARK;
   if(Math.abs(x-px_)>=Math.abs(y-py_))c.fillRect(x+7,y+4+wig,2,tail?8:10);else c.fillRect(x+4,y+7+wig,tail?8:10,2);
@@ -195,8 +216,8 @@ function drawWormSeg(c,chain,j,now){
 }
 function drawWormHead(c,e,x,y,chain,now){
   const [bx,by]=chain[1];
-  c.fillStyle=WORM_DARK;c.fillRect(Math.min(x,bx)+5,Math.min(y,by)+6,Math.abs(x-bx)+6,Math.abs(y-by)+6);
-  c.fillStyle=COL.worm;wormBlob(c,x,y,14);
+  c.fillStyle=COL.worm;c.fillRect(Math.min(x,bx)+5,Math.min(y,by)+5,Math.abs(x-bx)+6,Math.abs(y-by)+6);
+  wormBlob(c,x,y,14);
   c.fillStyle=WORM_LIGHT;c.fillRect(x+4,y+3,3,1);
   const [dx,dy]=e.dir;
   // eyes look the way it's going, and a mouth on that side
@@ -204,7 +225,10 @@ function drawWormHead(c,e,x,y,chain,now){
   c.fillStyle='#1b1428';
   c.fillRect(ex-side[0]*3-1,ey-side[1]*3-1,2,2);c.fillRect(ex+side[0]*3-1,ey+side[1]*3-1,2,2);
   c.fillRect(x+7+dx*5,y+8+dy*5,2,2);
-  // the arrow: a little chevron just outside the head on the side it's heading
+}
+// the arrow: a little chevron just outside the head on the side it's heading (until the sprite's head shows that)
+function drawWormArrow(c,e,x,y,now){
+  const [dx,dy]=e.dir,side=dx?[0,1]:[1,0];
   const ax=x+8+dx*9,ay=y+8+dy*9,pulse=Math.floor(now/250)%2;
   c.fillStyle=pulse?'#ffffff':'#ffcf6e';
   for(let k=0;k<3;k++){

@@ -123,7 +123,9 @@ able to carry on without asking.
   pops out to the nearest free tile if Vanish ends inside it). Knocked out by a Skelerbell charge or Thumper slam
   through any part, a Boo blast reaching any part, a Slash (swing into it with Slash ready), or a monster coming back
   to life on it; when it comes back to life, everything on its three tiles is knocked out. The orb doesn't scare it.
-  Rules in 07-worm.js; placeholder art in 16-render.js (drawWormSeg/drawWormHead). The braided mazes have few dead
+  Rules in 07-worm.js; placeholder art in 16-render.js (drawWormSeg/drawWormHead). The whole worm gets one
+  1-pixel outline (withOutline in 16: parts drawn on a layer, its silhouette stamped 1 px each way underneath), so the
+  parts read as connected; Shayne's sprite should be drawn without its own outline. The braided mazes have few dead
   ends, so it digs mostly where Shifters have made them.
 
 ## Areas (SKINS in 02-sprites-and-areas.js; picked at random per zone, never the same twice; a new area shows up first)
