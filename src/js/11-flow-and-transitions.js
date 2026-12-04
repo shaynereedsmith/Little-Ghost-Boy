@@ -7,7 +7,11 @@ function celebrate(){
     playFx('hit',e.x,e.y);hiddenEnemies.add(e);
   },250+i*110));
   const z=S.zone;
-  setTimeout(()=>{if(S.zone!==z||S.mode!=='clear')return;cinematic=false;showClear();},1900);
+  setTimeout(()=>{
+    if(S.zone!==z||S.mode!=='clear')return;cinematic=false;
+    const sc=sceneForClear();
+    if(sc)showScene('cheer',sc[0],sc[1],()=>{if(S.zone===z&&S.mode==='clear')showClear();});else showClear();
+  },1900);
 }
 /* confetti on a full-screen layer */
 const fxc=$('fx-layer'),fxx=fxc.getContext('2d');
@@ -79,7 +83,7 @@ function swarmBanner(text){
 }
 function respawn(){
   const p=S.player;p.x=S.start[0];p.y=S.start[1];p.face=[0,1];
-  S.enemies.forEach(e=>{e.x=e.hx;e.y=e.hy;e.scared=false;e.rest=0;e.dir=[0,0];e.aim=null;e.charge=0;e.hopped=false;e.cool=0;e.wind=0;});staggerHoppers(S.enemies);
+  S.enemies.forEach(e=>{e.x=e.hx;e.y=e.hy;e.scared=false;e.rest=0;e.dir=[0,0];e.aim=null;e.charge=0;e.hopped=false;e.cool=0;e.wind=0;homeWorm(e);});staggerHoppers(S.enemies);
   S.scare=0;S.vanish=0;S.armed=false;S.mode='play';pending=null;save();updHud();
   // a save from before the last-spark fix can be caught with no sparks left: that zone is already won
   if(S.sparksLeft<=0){heroHidden=false;return zoneClear({p:[p.x,p.y],e:S.enemies.map(e=>[e.x,e.y])});}
@@ -95,10 +99,15 @@ function save(){if(S&&!S.preview&&!S.practice)storeSet(SAVE_KEY,JSON.stringify(S
 function makePractice(type){
   const z=17,s=makeZone(z);
   s.enemies.forEach((e,i)=>{if(i>0)e.type=type;});
+  if(type==='worm'){
+    const avoid=new Set([s.start[0]+s.start[1]*s.W,...s.enemies.map(e=>e.hx+e.hy*s.W)]);
+    if(s.orb)avoid.add(s.orb[0]+s.orb[1]*s.W);if(s.crate)avoid.add(s.crate[0]+s.crate[1]*s.W);
+    placeWorms(s,avoid);
+  }
   s.practice=type;s.skin=pickSkin(S&&S.skin);staggerHoppers(s.enemies);
   return s;
 }
 function backToGame(){location.href=location.pathname;}
-function load(){try{const s=JSON.parse(storeGet(SAVE_KEY));if(s&&s.g&&s.player&&s.enemies){s.armed=false;s.enemies.forEach(e=>{e.dashFx=null;e.landFx=null;});if(s.seed==null)s.seed=1;if(!SKINS[s.skin])s.skin=pickSkin(null);return s;}}catch(e){}return null;}
+function load(){try{const s=JSON.parse(storeGet(SAVE_KEY));if(s&&s.g&&s.player&&s.enemies){s.armed=false;s.enemies.forEach(e=>{e.dashFx=null;e.landFx=null;e.pbody=null;});if(s.seed==null)s.seed=1;if(!SKINS[s.skin])s.skin=pickSkin(null);return s;}}catch(e){}return null;}
 function flash(text){statusMsg={text,until:Date.now()+1600};updStatus();setTimeout(updStatus,1650);}
 

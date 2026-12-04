@@ -19,6 +19,7 @@ function addHeart(){Snd.play('heart');tickHearts();M.hearts=Math.min(MAX_HEARTS,
 function streakOnClear(){
   if(S.hit)return `You got caught in this zone, so your clean streak starts fresh next zone.${M.bestClean?` Best: ${M.bestClean}.`:''}`;
   M.clean=(M.clean||0)+1;const best=M.clean>(M.bestClean||0);if(best)M.bestClean=M.clean;saveMeta();
+  S.newBest=best&&M.clean>=3; // for the big scene
   if(M.clean===1)return `Clean clear! That starts a clean streak.${M.bestClean>1?` Best: ${M.bestClean}.`:''}`;
   return `Clean streak: ${M.clean} zones in a row without getting caught.${best?' A new best!':` Best: ${M.bestClean}.`}`;
 }

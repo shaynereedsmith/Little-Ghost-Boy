@@ -8,7 +8,6 @@ const Compare=(()=>{
     const lab=zoneLabel(z),out=[];
     if(r.movesPct!=null&&r.movesPct>=50)out.push(`You cleared it in fewer moves than ${r.movesPct}% of players.`);
     if(S.hit===undefined||!S.hit){if(r.cleanPct!=null&&r.cleanPct<=50)out.push(`Only ${r.cleanPct}% of players clear zone ${lab} without getting caught.`);}
-    if(!out.length&&!(S.skillsUsed>0)&&r.noSkillPct!=null&&r.noSkillPct<=60)out.push(`Only ${r.noSkillPct}% of players clear zone ${lab} without using a skill.`);
     if(!out.length&&r.movesPct!=null&&r.movesPct>=25)out.push(`You cleared it in fewer moves than ${r.movesPct}% of players.`);
     return out.slice(0,2).join(' ');
   }
@@ -21,6 +20,7 @@ const Compare=(()=>{
       clearTimeout(tm);if(!res.ok)return;
       const r=await res.json();
       nextStats=r.next&&r.next.z===body.z+1?r.next:null;
+      if(S===s)s.movesPct=r.movesPct; // a fast clear can earn the big scene
       const msg=line(r,body.z);
       if(!msg||S!==s)return;
       s.compareMsg=msg;save();
@@ -29,7 +29,8 @@ const Compare=(()=>{
     }catch(e){}
   }
   // the line on the "Entering zone" card: now and then, how other players did on the zone you're about to play.
-  // Worded as a challenge (or a cheer when most players manage it), never a warning. Only from the server's answer
+  // Worded as a challenge (or a cheer when most players manage it), never a warning, and never about skills:
+  // using a skill is never a bad thing (moves are fair game: skills help there). Only from the server's answer
   // to the clear just before, so it never waits on the network
   let nextStats=null,sinceShown=1;
   function preview(z){
@@ -39,11 +40,10 @@ const Compare=(()=>{
     if(sinceShown<2||Math.random()>0.45)return ''; // about one zone in three, never two in a row
     const opts=[];
     const only=p=>p<5?'Almost nobody clears':`Only ${p}% of players clear`;
-    if(r.noSkillPct<=50)opts.push(`${only(r.noSkillPct)} this zone without using a skill. Can you?`);
     if(r.cleanPct<=50)opts.push(`${only(r.cleanPct)} this zone without getting caught. Can you?`);
-    if(r.noSkillPct>=70)opts.push(`${r.noSkillPct}% of players clear this zone without using a skill. You’ve got this!`);
     if(r.cleanPct>=75)opts.push(`${r.cleanPct}% of players clear this zone without getting caught. You’ve got this!`);
-    if(!opts.length)opts.push(`${r.noSkillPct}% of players clear this zone without using a skill.`);
+    if(r.medMPS&&S&&S.zone===z&&S.sparksTotal){const m=Math.max(5,Math.round(r.medMPS*S.sparksTotal/5)*5);opts.push(`Most players clear this zone in about ${m} moves. Can you beat that?`);}
+    if(!opts.length)return '';
     sinceShown=0;
     return opts[rnd(opts.length)];
   }

@@ -186,6 +186,8 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 .reward-num.done{animation:num-done .35s steps(4)}
 @keyframes num-done{50%{transform:scale(1.25)}}
 .reward-lbl{font-size:17px;color:var(--ink-soft)}
+.clean-bonus{display:inline-block;margin:-4px auto 10px;padding:3px 10px;border-radius:999px;background:#d9f5d4;color:#2f7a35;
+  font-size:15px;font-weight:700;border:2px solid #2f7a35;animation:cheer-pop .4s cubic-bezier(.3,1.8,.5,1) both 1.6s}
 .clear-note,.clear-msgs{margin:0 0 8px;font-size:16px;line-height:1.4;color:var(--ink-soft);white-space:pre-line}
 .clear-msgs:empty{display:none}
 .flying-acorn{position:fixed;left:-13px;top:-13px;width:26px;height:26px;z-index:60;pointer-events:none}
@@ -237,3 +239,49 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
   .hud .icon-btn{width:34px;height:34px;font-size:13px}
   #board-btn img{width:18px;height:18px}
 }
+
+/* ---------- the big Little Ghost Boy scene (12-scene.js) ---------- */
+#scene{position:fixed;inset:0;z-index:28;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:radial-gradient(circle at 50% 42%,#3a2a12 0,#1b1428 62%);overflow:hidden;cursor:pointer;opacity:0;transition:opacity .25s}
+#scene.show{display:flex;opacity:1}
+#scene .sc-rays{position:absolute;left:50%;top:40%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;
+  background:repeating-conic-gradient(from 0deg,rgba(255,207,110,.32) 0 9deg,rgba(255,207,110,0) 9deg 22.5deg);
+  -webkit-mask:radial-gradient(circle,#000 0,#000 18%,transparent 52%);mask:radial-gradient(circle,#000 0,#000 18%,transparent 52%);
+  animation:sc-spin 14s linear infinite}
+#scene .sc-glow{position:absolute;left:50%;top:40%;width:280px;height:280px;margin:-140px 0 0 -140px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,236,170,.75),rgba(255,207,110,0) 70%);animation:sc-pulse 1.6s ease-in-out infinite}
+@keyframes sc-spin{to{transform:rotate(360deg)}}
+@keyframes sc-pulse{50%{transform:scale(1.12);opacity:.8}}
+#scene .sc-stage{position:relative;width:240px;height:260px;margin-top:-4vh}
+#scene .sc-hero{position:absolute;left:0;top:0;width:240px;height:240px;image-rendering:pixelated;transform-origin:50% 100%;
+  animation:sc-in .55s cubic-bezier(.3,1.7,.5,1) both,sc-bounce .9s ease-in-out infinite .55s}
+#scene .sc-shadow{position:absolute;left:70px;bottom:6px;width:100px;height:14px;border-radius:50%;background:rgba(0,0,0,.35);animation:sc-shadow .9s ease-in-out infinite .55s}
+@keyframes sc-in{from{transform:translateY(60px) scale(.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes sc-bounce{0%,100%{transform:translateY(0) scale(1.06,.94)}15%{transform:translateY(0) scale(1)}50%{transform:translateY(-34px) scale(.96,1.05)}85%{transform:translateY(0) scale(1)}}
+@keyframes sc-shadow{50%{transform:scale(.7);opacity:.6}}
+#scene .sc-title{position:relative;margin:6px 0 0;font-size:46px;line-height:1.05;color:#ffcf6e;text-align:center;
+  text-shadow:0 4px 0 #b8741a,0 7px 0 #120d1c;-webkit-text-stroke:2px #fff4d6;paint-order:stroke fill;padding:0 12px}
+#scene .sc-title span{display:inline-block;white-space:pre;animation:cheer-pop .42s cubic-bezier(.3,1.8,.5,1) both calc(250ms + var(--i)*55ms),
+  cheer-wave 1.6s ease-in-out infinite calc(1s + var(--i)*90ms)}
+#scene .sc-line{position:relative;margin:10px 24px 0;max-width:360px;text-align:center;font-size:21px;line-height:1.35;color:#fff4d6;
+  font-weight:700;text-shadow:0 2px 0 #120d1c;animation:zc-fade .4s steps(4) both .8s}
+#scene .sc-line b{color:#7dff8a;font-size:1.25em}
+#scene .sc-tap{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));font-size:14px;color:#b9a9d6;animation:zc-fade .3s both 1.2s,tip-blink 1.2s steps(2) infinite 1.5s}
+#scene .sc-moon,#scene .sc-zzz{display:none}
+/* the nap version: night blues, a moon, a slow sway and floating z's */
+#scene.nap{background:radial-gradient(circle at 50% 40%,#2c3a6e 0,#141026 65%)}
+#scene.nap .sc-rays{background:radial-gradient(circle,rgba(255,255,255,.18) 0 1px,transparent 2px) 0 0/34px 34px;-webkit-mask:none;mask:none;animation:sc-twinkle 3s steps(3) infinite}
+#scene.nap .sc-glow{background:radial-gradient(circle,rgba(160,190,255,.35),rgba(160,190,255,0) 70%)}
+#scene.nap .sc-moon{display:block;position:absolute;top:12vh;right:16vw;width:56px;height:56px;border-radius:50%;box-shadow:-14px 6px 0 0 #ffe9a8}
+#scene.nap .sc-hero{animation:sc-in .6s ease-out both,sc-sway 3.2s ease-in-out infinite .6s}
+#scene.nap .sc-shadow{animation:none}
+#scene.nap .sc-zzz{display:block;position:absolute;right:6px;top:10px;color:#cfe0ff;font-weight:700;font-size:26px}
+#scene.nap .sc-zzz i{position:absolute;font-style:normal;opacity:0;animation:sc-z 2.4s ease-out infinite calc(var(--d,0) * 1s)}
+#scene.nap .sc-zzz i:nth-child(2){--d:.8;left:16px;font-size:30px}
+#scene.nap .sc-zzz i:nth-child(3){--d:1.6;left:34px;font-size:36px}
+#scene.nap .sc-title{color:#cfe0ff;text-shadow:0 4px 0 #4a5a9c,0 7px 0 #120d1c;-webkit-text-stroke:2px #f2f5ff}
+#scene.nap .sc-title span{animation:cheer-pop .42s ease-out both calc(250ms + var(--i)*55ms)}
+@keyframes sc-sway{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-8px)}}
+@keyframes sc-z{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(26px,-70px) scale(1.1)}}
+@keyframes sc-twinkle{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){#scene .sc-rays,#scene .sc-hero,#scene .sc-title span{animation:none}}

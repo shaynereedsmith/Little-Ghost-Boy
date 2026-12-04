@@ -109,6 +109,14 @@ function render(now){
     const x=Math.round(L(f[0],e.x)*T);let y=Math.round(L(f[1],e.y)*T);
     if(anim&&e.hopped)y-=Math.round(Math.sin(Math.PI*ease)*12);
     drawnAt.set(e,[x,y,enemyFace(e),e.type==='chaser']);
+    if(isWorm(e)&&e.body){
+      // the body slides along behind the head: each segment moves from where it was to the tile ahead of it
+      const pts=e.body.map((b,j)=>{const f0=anim&&e.pbody&&e.pbody[j]?e.pbody[j]:b;return [Math.round(L(f0[0],b[0])*T),Math.round(L(f0[1],b[1])*T)];});
+      const chain=[[x,y],...pts];
+      pts.forEach(([bx,by],j)=>draws.push([by-0.5,()=>drawWormSeg(ctx,chain,j+1,now)]));
+      draws.push([y,()=>drawWormHead(ctx,e,x,y,chain,now)]);
+      return;
+    }
     draws.push([y,()=>drawEnemy(e,x,y,now)]);
   });
   if(!heroHidden){
@@ -170,6 +178,40 @@ function drawDust(e,elapsed){
   const px=e.dashFx.x0*T-8,py=e.dashFx.y0*T-8;
   if(dx<0){ctx.save();ctx.translate(px+32,py);ctx.scale(-1,1);ctx.drawImage(IMG.dashdust,frames[i]*32,0,32,32,0,0,32,32);ctx.restore();}
   else ctx.drawImage(IMG.dashdust,frames[i]*32,0,32,32,px,py,32,32);
+}
+/* the Worm (placeholder art until Shayne's sprite): round pink segments joined by a neck, a darker band on each,
+   a face on the head, and a little arrow on the side it's heading (until the sprite's head shows that) */
+const WORM_DARK='#b8577a',WORM_LIGHT='#ffc2d4';
+function wormBlob(c,x,y,s){ // a chunky pixel circle about s wide, centred in the tile
+  const o=(16-s)/2;c.fillRect(x+o+1,y+o+2,s-2,s-2);c.fillRect(x+o,y+o+3,s,s-4);c.fillRect(x+o+2,y+o+1,s-4,s);
+}
+function drawWormSeg(c,chain,j,now){
+  const [x,y]=chain[j],[px_,py_]=chain[j-1],tail=j===chain.length-1,wig=Math.round(Math.sin(now/160+j)*0.6);
+  c.fillStyle=WORM_DARK;c.fillRect(Math.min(x,px_)+5,Math.min(y,py_)+6,Math.abs(x-px_)+6,Math.abs(y-py_)+6); // the neck joining it to the one ahead
+  c.fillStyle=COL.worm;wormBlob(c,x,y+wig,tail?9:12);
+  c.fillStyle=WORM_DARK;
+  if(Math.abs(x-px_)>=Math.abs(y-py_))c.fillRect(x+7,y+4+wig,2,tail?8:10);else c.fillRect(x+4,y+7+wig,tail?8:10,2);
+  c.fillStyle=WORM_LIGHT;c.fillRect(x+5,y+4+wig,2,1);
+}
+function drawWormHead(c,e,x,y,chain,now){
+  const [bx,by]=chain[1];
+  c.fillStyle=WORM_DARK;c.fillRect(Math.min(x,bx)+5,Math.min(y,by)+6,Math.abs(x-bx)+6,Math.abs(y-by)+6);
+  c.fillStyle=COL.worm;wormBlob(c,x,y,14);
+  c.fillStyle=WORM_LIGHT;c.fillRect(x+4,y+3,3,1);
+  const [dx,dy]=e.dir;
+  // eyes look the way it's going, and a mouth on that side
+  const ex=x+8+dx*2,ey=y+7+dy*2,side=dx?[0,1]:[1,0];
+  c.fillStyle='#1b1428';
+  c.fillRect(ex-side[0]*3-1,ey-side[1]*3-1,2,2);c.fillRect(ex+side[0]*3-1,ey+side[1]*3-1,2,2);
+  c.fillRect(x+7+dx*5,y+8+dy*5,2,2);
+  // the arrow: a little chevron just outside the head on the side it's heading
+  const ax=x+8+dx*9,ay=y+8+dy*9,pulse=Math.floor(now/250)%2;
+  c.fillStyle=pulse?'#ffffff':'#ffcf6e';
+  for(let k=0;k<3;k++){
+    const along=-k,spread=k;
+    c.fillRect(ax+dx*along+side[0]*spread-1,ay+dy*along+side[1]*spread-1,2,2);
+    c.fillRect(ax+dx*along-side[0]*spread-1,ay+dy*along-side[1]*spread-1,2,2);
+  }
 }
 function drawEnemy(e,x,y,now){
   if(e.type==='dasher'&&e.dashFx){

@@ -14,6 +14,10 @@ function tryMove(dx,dy){
       if(S.armed)flash(SKIN.slash.edge);
       return;
     }
+    // a worm: Slash knocks it out; otherwise its body is a wall (unless he's vanished) and its head is a monster
+    const w=wormAt(nx,ny);
+    if(w&&S.armed)return slashWorm(w,dx,dy);
+    if(w&&S.vanish===0&&!(w.x===nx&&w.y===ny)){p.face=[dx,dy];bump={t0:performance.now(),dx,dy};Snd.play('bump');return;}
   }
   const from={p:[p.x,p.y],e:S.enemies.map(e=>[e.x,e.y])};
   S.enemies.forEach(e=>e.hopped=false);
@@ -25,7 +29,7 @@ function tryMove(dx,dy){
   }
   if(S.orb&&S.orb[0]===p.x&&S.orb[1]===p.y){
     S.orb=null;S.scare=Math.max(6,12-Math.floor(S.zone/2));Snd.play('orb');tipQueue.push('orb');
-    S.enemies.forEach(e=>{if(!e.rest){e.scared=true;e.aim=null;e.wind=0;e.charge=0;e.dir=[-e.dir[0],-e.dir[1]];}});
+    S.enemies.forEach(e=>{if(!e.rest&&!isWorm(e)){e.scared=true;e.aim=null;e.wind=0;e.charge=0;e.dir=[-e.dir[0],-e.dir[1]];}});
     staggerHoppers(S.enemies.filter(e=>!e.rest));
   }
   // the last spark wins the zone, even if a monster is standing on it
@@ -34,7 +38,10 @@ function tryMove(dx,dy){
   enemyPhase(from);
 }
 function zoneClear(from){
-  S.reward=S.practice?0:10+2*S.zone+(stageOf(S.zone)===SET_LEN?25:0)+(S.swarm?SWARM_BONUS:0);M.acorns+=S.reward;
+  // acorns: 10 + 2 per zone, + a set finale or swarm bonus, then +25% for a clear without getting caught
+  const base=10+2*S.zone+(stageOf(S.zone)===SET_LEN?25:0)+(S.swarm?SWARM_BONUS:0);
+  S.cleanBonus=S.practice||S.hit?0:Math.round(base*CLEAN_BONUS);
+  S.reward=S.practice?0:base+S.cleanBonus;M.acorns+=S.reward;
   if(!S.practice){S.streakMsg=streakOnClear();Compare.send();Board.push();}S.mode='clear';S.armed=false;cinematic=true;stopHold&&stopHold();pending=null;
   if(S.reward)acornHold=M.acorns-S.reward; // the counter catches up as the acorns fly in on the clear screen
   saveMeta();save();updHud();danger=[];
@@ -45,7 +52,7 @@ function enemyPhase(from){
   if(SKIN.winter)S.enemies.forEach((e,i)=>{const f=from.e[i];if(f&&!e.rest&&(f[0]!==e.x||f[1]!==e.y))addPrint(f[0],f[1],Math.sign(e.x-f[0]),Math.sign(e.y-f[1]),'mon');});
   if(ranOver||contact(from)){ranOver=false;return caught(from);}
   if(S.scare>0){S.scare--;if(!S.scare)S.enemies.forEach(e=>e.scared=false);}
-  if(S.vanish>0)S.vanish--;
+  if(S.vanish>0){S.vanish--;if(!S.vanish)popOutOfWorm();}
   save();saveMeta();updHud();computeDanger();checkTips();startAnim(from);
 }
 function slashTree(nx,ny,dx,dy){
@@ -78,12 +85,13 @@ function contact(from){
 // Blobfish (type 'hopper') take turns: when several start charging together, each one starts a turn
 // after the one before (a negative charge is a turn of waiting), so their leaps don't all land at once
 function staggerHoppers(list){let k=0;for(const e of list)if(e.type==='hopper')e.charge=-(k++);}
-function sendHome(e){e.x=e.hx;e.y=e.hy;e.scared=false;e.rest=3;e.dir=[0,0];e.aim=null;e.charge=0;e.cool=0;e.wind=0;}
+function sendHome(e){e.x=e.hx;e.y=e.hy;e.scared=false;e.rest=3;e.dir=[0,0];e.aim=null;e.charge=0;e.cool=0;e.wind=0;homeWorm(e);}
 function caught(from){
   if(!S.practice){loseHeart();S.streakLost=streakOnCaught();}S.mode='caught';S.armed=false;danger=[];save();updHud();
   startAnim(from,()=>{
     shake=1;heroHidden=true;playFx('hit',S.player.x,S.player.y);Snd.play('caught');
-    setTimeout(showCaught,650);
+    // the last heart: a cozy nap scene first, then the out-of-hearts card
+    setTimeout(()=>{tickHearts();if(M.hearts<=0&&!S.practice)showScene('nap','Nap time',`Little Ghost Boy is resting while your hearts refill. Back soon!`,showCaught);else showCaught();},650);
   });
 }
 function options(e){return DIRS.map(([dx,dy])=>[e.x+dx,e.y+dy,dx,dy]).filter(o=>S.g[o[1]][o[0]]===0);}
@@ -171,7 +179,9 @@ function slide(e,taken){
     // anything in the Skelerbell's path gets knocked out and sent back to where it started
     let crash=false;
     for(const o of S.enemies){
-      if(o===e||o.rest||o.x!==nx||o.y!==ny)continue;
+      if(o===e||o.rest)continue;
+      if(o.x!==nx||o.y!==ny){if(isWorm(o)&&o.body&&o.body.some(b=>b[0]===nx&&b[1]===ny)){for(const [x,y] of wormTiles(o))taken.delete(x+y*W);sendHome(o);setTimeout(()=>playFx('hit',nx,ny),110);}continue;}
+      if(isWorm(o))for(const [x,y] of wormTiles(o))taken.delete(x+y*W);
       taken.delete(nx+ny*W);sendHome(o);tipQueue.push('dasher_kill');
       setTimeout(()=>playFx('hit',nx,ny),110);
       if(o.type==='dasher')crash=true;
@@ -203,7 +213,7 @@ function hopTargets(e){
 }
 function hopLeap(e,dP,taken){
   const p=S.player,W=S.W,busy=new Set(taken);
-  for(const o of S.enemies)if(o!==e&&!o.rest)busy.add(o.x+o.y*W);
+  for(const o of S.enemies)if(o!==e&&!o.rest)for(const [x,y] of isWorm(o)?wormTiles(o):[[o.x,o.y]])busy.add(x+y*W);
   let best=null,bd=dP[e.x+e.y*W]<0?1e9:dP[e.x+e.y*W];
   for(const [x,y] of shuffle(hopTargets(e))){
     const k=x+y*W,d=dP[k];
@@ -231,6 +241,7 @@ function siteOK(e,s){
   const g=S.g,[ax,ay]=s.dig,[bx,by]=s.fill,p=S.player,at=(o,x,y)=>o&&o[0]===x&&o[1]===y;
   if(g[ay][ax]!==1||g[by][bx]!==0||g[s.y][s.x]!==0)return false;
   if((p.x===bx&&p.y===by)||at(S.orb,bx,by)||at(S.crate,bx,by)||at(S.start,bx,by))return false;
+  if(wormAt(bx,by)||S.enemies.some(o=>isWorm(o)&&((o.next&&o.next[0]===bx&&o.next[1]===by)||(o.hbody&&o.hbody.some(b=>b[0]===bx&&b[1]===by)))))return false;
   for(const o of S.enemies){
     if((o.x===bx&&o.y===by)||(o.hx===bx&&o.hy===by))return false;
     if(o!==e&&o.site&&((o.site.fill[0]===bx&&o.site.fill[1]===by)||(o.site.dig[0]===ax&&o.site.dig[1]===ay)||(o.site.x===bx&&o.site.y===by)))return false;
@@ -303,9 +314,12 @@ function moveEnemies(playerMoved){
   const p=S.player,W=S.W,dP=bfs(p.x,p.y),taken=new Set(),hidden=S.vanish>0;
   const startPos=S.enemies.map(e=>[e.x,e.y,e.rest]),slams=[],shifts=[];
   dashTiles.clear();
+  // worms crawl first (their next tile was shown last turn); then all their tiles are claimed, so nobody walks in
+  for(const e of S.enemies)if(isWorm(e)){e.pbody=e.body?e.body.map(b=>b.slice()):null;if(!e.rest)wormStep(e);}
   // monsters that hold still this turn claim their tiles up front, so nobody walks into them,
   // and chasers plan their route around them instead of queueing behind them
   const still=new Set();
+  for(const e of S.enemies)if(isWorm(e)&&!e.rest)for(const [x,y] of wormTiles(e)){taken.add(x+y*W);still.add(x+y*W);}
   for(const e of S.enemies){
     if(e.rest||e.scared)continue;
     if(e.type==='dasher'||(e.type==='hopper'&&(e.charge<3||hidden))||(e.type==='thumper'&&(e.wind>0||e.cool>0||S.turn%2===1))){taken.add(e.x+e.y*W);still.add(e.x+e.y*W);}
@@ -320,9 +334,10 @@ function moveEnemies(playerMoved){
     const k0=e.x+e.y*W;
     if(e.rest>0){
       e.rest--;taken.add(k0);
-      if(!e.rest)boltIn(e);
+      if(!e.rest){boltIn(e);spawnSquash(e);if(isWorm(e))for(const [x,y] of wormTiles(e))taken.add(x+y*W);}
       continue;
     }
+    if(isWorm(e))continue; // already crawled
     if(e.scared){
       if(S.turn%2===0){const c=pick(e,dP,'away',taken);if(c)stepTo(e,c);}
     } else if(e.type==='thumper'){
@@ -373,6 +388,8 @@ function moveEnemies(playerMoved){
   for(const e of slams)if(!e.rest&&!e.scared)thump(e);
   // Shifters rebuild last, once everyone is where they'll end the turn, so nobody gets walled in
   for(const e of shifts)if(!e.rest&&!e.scared)shiftMaze(e);
+  // worms decide where they're heading next, now that the maze and everyone have settled
+  for(const e of S.enemies)if(isWorm(e))planWorm(e);
   // then they listen: anything that moved within two steps this turn is heard
   S.enemies.forEach((e,i)=>{
     if(e.type!=='thumper'||e.rest||e.scared||e.wind||e.cool)return;
@@ -396,7 +413,7 @@ function thump(e){
   effects.push({kind:'blast',x:e.x*T+8,y:e.y*T+8,t0:performance.now(),hooks:{},fired:new Set()});
   Snd.play('thump');shake=Math.max(shake,1);
   for(const o of S.enemies){
-    if(o===e||o.rest||!area.has(o.x+o.y*W))continue;
+    if(o===e||o.rest||!(isWorm(o)?wormTiles(o):[[o.x,o.y]]).some(([x,y])=>area.has(x+y*W)))continue;
     const x=o.x,y=o.y;sendHome(o);tipQueue.push('thumper_kill');setTimeout(()=>playFx('hit',x,y),120);
   }
   if(S.vanish===0&&area.has(p.x+p.y*W))ranOver=true;
@@ -407,6 +424,11 @@ function computeDanger(){
   const p=S.player,nt=S.turn+1;
   for(const e of S.enemies){
     if(e.rest||e.scared)continue;
+    if(isWorm(e)){
+      if(!e.next)planWorm(e);
+      if(e.next)danger.push([e.next[0],e.next[1],1]);
+      continue;
+    }
     if(e.type==='dasher'){
       if(!e.aim||e.wind<2)continue; // the lane only lights up the turn before it charges
       let x=e.x+e.aim[0],y=e.y+e.aim[1];

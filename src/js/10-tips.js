@@ -19,6 +19,8 @@ const TIPS={
   orb:{max:1,text:()=>'Spooked! For a few turns, monsters flee from you. Catch them for acorns before it wears off.'},
   ambusher:{max:1,text:()=>'The Ambusher heads for where you’re going, not where you are. Doubling back can shake it.'},
   lurker:{max:1,text:()=>'Lurkers only move every other turn. You can outpace them, but they never stop following.'},
+  worm:{max:2,text:()=>'The Worm just crawls forward and digs through dead ends. Its body is a wall, but stay off the red tile in front of its head!'},
+  worm_eat:{max:1,text:()=>'The Worm eats monsters too! Lead them into its path.'},
   wanderer:{max:1,text:()=>'Wanderers drift around until you get close, then they give chase. Give them a wide berth.'}
 };
 /* what each tip points at: tiles [x,y] and characters ('hero' or a monster), plus the skill buttons it mentions */
@@ -49,7 +51,9 @@ const TIP_FOCUS={
   orb:()=>({mons:liveMons()}),
   ambusher:()=>({mons:liveMons().filter(e=>e.type==='ambusher')}),
   lurker:()=>({mons:liveMons().filter(e=>e.type==='lurker')}),
-  wanderer:()=>({mons:liveMons().filter(e=>e.type==='wanderer')})
+  wanderer:()=>({mons:liveMons().filter(e=>e.type==='wanderer')}),
+  worm:()=>{const ws=liveMons().filter(isWorm);return {mons:ws,tiles:ws.flatMap(e=>[...(e.body||[]),...(e.next?[e.next]:[])])};},
+  worm_eat:()=>({mons:liveMons().filter(isWorm)})
 };
 let tipQueue=[],lastTipTurn=-99,tipTimer=null;
 let spot=null; // the open tip's spotlight: {mons:Set, tiles:Set of x+y*W, t0} (the game is paused while it's set)
@@ -120,6 +124,7 @@ function checkTips(){
   if(act.some(e=>e.type==='ambusher'&&md(e)<=4))c.push('ambusher');
   if(act.some(e=>e.type==='lurker'&&md(e)<=5))c.push('lurker');
   if(act.some(e=>e.type==='wanderer'&&md(e)<=6))c.push('wanderer');
+  if(act.some(e=>isWorm(e)&&md(e)<=5))c.push('worm');
   if(danger.some(([x,y])=>Math.abs(x-p.x)+Math.abs(y-p.y)<=1))c.push('danger_tiles');
   const urgent=new Set(['cornered','slash_lane','dasher_lock','hopper_ready','orb','dasher_kill','thumper_hear','thumper_kill']);
   for(const id of c){

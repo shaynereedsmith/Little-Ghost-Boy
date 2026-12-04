@@ -8,7 +8,7 @@
         cleanPct:   % of clears of this zone without getting caught
         noSkillPct: % of clears of this zone without using a skill
         Each is null until the zone has MIN_CLEARS clears.
-        next:       {z, n, cleanPct, noSkillPct} for the zone after this one, or null under MIN_CLEARS
+        next:       {z, n, cleanPct, noSkillPct, medMPS (median moves per spark)} for the zone after this one, or null under MIN_CLEARS
    GET  /admin        the stats dashboard (asks for the ADMIN_KEY)
    GET  /admin/zones  (Authorization: Admin <ADMIN_KEY>)  -> per zone: clears, clean %, no-skill %, median moves per spark
 
@@ -39,10 +39,11 @@ async function clear(req,env){
   const zone=Math.min(z,1000),bucket=Math.min(300,Math.round(10*moves/sparks)),db=env.DB;
   await setup(db);
   // read the tallies before this clear, then add it
-  const [zr,mr,nr]=await db.batch([
+  const [zr,mr,nr,nm]=await db.batch([
     db.prepare('SELECT plays, clean, noskill FROM zones WHERE zone=?').bind(zone),
     db.prepare('SELECT bucket, n FROM moves WHERE zone=?').bind(zone),
-    db.prepare('SELECT plays, clean, noskill FROM zones WHERE zone=?').bind(zone+1)
+    db.prepare('SELECT plays, clean, noskill FROM zones WHERE zone=?').bind(zone+1),
+    db.prepare('SELECT bucket, n FROM moves WHERE zone=? ORDER BY bucket').bind(zone+1)
   ]);
   await db.batch([
     db.prepare('INSERT INTO zones (zone, plays, clean, noskill) VALUES (?, 1, ?, ?) ON CONFLICT(zone) DO UPDATE SET plays=plays+1, clean=clean+excluded.clean, noskill=noskill+excluded.noskill')
@@ -51,7 +52,8 @@ async function clear(req,env){
   ]);
   const t=zr.results[0]||{plays:0,clean:0,noskill:0},min=+env.MIN_CLEARS||20;
   // the zone the player is about to enter, for the line on its "Entering" card (null until it has enough clears)
-  const nt=nr.results[0],next=nt&&nt.plays>=min?{z:zone+1,n:nt.plays,cleanPct:pct(nt.clean,nt.plays),noSkillPct:pct(nt.noskill,nt.plays)}:null;
+  let medMPS=null;{const tot=nm.results.reduce((a,r)=>a+r.n,0);let c=0;for(const r of nm.results){c+=r.n;if(c>=tot/2){medMPS=r.bucket/10;break;}}}
+  const nt=nr.results[0],next=nt&&nt.plays>=min?{z:zone+1,n:nt.plays,cleanPct:pct(nt.clean,nt.plays),noSkillPct:pct(nt.noskill,nt.plays),medMPS}:null;
   if(t.plays<min)return json({n:t.plays,movesPct:null,cleanPct:null,noSkillPct:null,next});
   let worse=0,same=0,all=0;
   for(const r of mr.results){all+=r.n;if(r.bucket>bucket)worse+=r.n;else if(r.bucket===bucket)same+=r.n;}

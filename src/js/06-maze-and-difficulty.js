@@ -3,7 +3,7 @@
    in set 1: stages 1-3 are one Windego in a small maze, 4-6 add a Skelerbell, 7-9 add a third monster, 10 has four */
 const SET_LEN=10;
 const SIZES=[[9,11],[11,13],[11,15],[13,17],[15,19],[15,21]];
-const UNLOCK=[['chaser',1],['dasher',4],['hopper',11],['thumper',16],['shifter',21],['wanderer',31],['ambusher',41],['lurker',51]];
+const UNLOCK=[['chaser',1],['dasher',4],['hopper',11],['thumper',16],['shifter',21],['worm',31],['ambusher',41],['lurker',51]]; // (the Wanderer's slot went to the Worm)
 const setOf=z=>Math.floor((z-1)/SET_LEN)+1,stageOf=z=>(z-1)%SET_LEN+1,zoneLabel=z=>setOf(z)+'-'+stageOf(z);
 function zoneSize(z){
   const s=setOf(z),p=stageOf(z)-1,i=Math.min(5,Math.floor(p/3)+Math.min(3,s-1));
@@ -12,7 +12,7 @@ function zoneSize(z){
 /* swarm zones: from set 2 on, one stage per set (somewhere in 4-9, fixed per set) is packed with one kind
    of monster the player has already met, plus a Windego or two. It has one more monster than usual
    (Skelerbells don't get the extra one: a lane full of them is brutal) and pays a bonus */
-const SWARM_TYPES=['dasher','hopper','thumper','shifter'],SWARM_BONUS=15;
+const SWARM_TYPES=['dasher','hopper','thumper','shifter'],SWARM_BONUS=15,CLEAN_BONUS=0.25; // +25% acorns for not getting caught
 function swarmFor(z){
   const s=setOf(z);if(s<2||stageOf(z)!==4+Math.floor(hash(s,7,13)*6))return null;
   const met=UNLOCK.filter(u=>u[1]<z&&SWARM_TYPES.includes(u[0])).map(u=>u[0]);
@@ -87,7 +87,10 @@ function makeZone(z){
   }
   const enemies=homes.map((h,i)=>({type:types[i],x:h[0],y:h[1],hx:h[0],hy:h[1],dir:[0,0],scared:false,rest:0,charge:0,aim:null,hopped:false}));
   staggerHoppers(enemies);
-  const isHome=f=>homes.some(h=>h[0]===f[0]&&h[1]===f[1]);
+  // worms need room for their bodies: two tiles trailing behind the head, clear of every other home and the start
+  const avoid=new Set([start[0]+start[1]*W,...homes.map(h=>h[0]+h[1]*W)]);
+  placeWorms({W,g,enemies},avoid);
+  const isHome=f=>avoid.has(f[0]+f[1]*W);
   const mid=shuffle(floors.filter(f=>f[2]>=maxD*0.3&&f[2]<=maxD*0.75&&!isHome(f)));
   const orb=(setOf(z)<=2||stageOf(z)<=7)&&mid[0]?[mid[0][0],mid[0][1]]:null;
   const cs=mid[1]||null;

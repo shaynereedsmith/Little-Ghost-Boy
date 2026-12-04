@@ -38,6 +38,10 @@ function monsterThumb(t){
   const c=el('canvas');c.width=32;c.height=32;
   const x=c.getContext('2d');x.imageSmoothingEnabled=false;
   if(SHEETS[t])x.drawImage(IMG[SHEETS[t]],0,0,48,48,-8,-8,48,48);
+  else if(t==='worm'){ // a little curled worm for its card
+    const chain=[[16,8],[8,8],[8,16]];
+    drawWormSeg(x,chain,2,0);drawWormSeg(x,chain,1,0);drawWormHead(x,{dir:[1,0]},16,8,chain,0);
+  }
   else drawPlaceholder(x,t,8,8,'normal',[0,1],0,false);
   return c;
 }
@@ -88,13 +92,17 @@ function showClear(){
   const sub=el('div','clear-sub');sub.textContent=finale?`Set ${setOf(z)} complete!`:`Zone ${zoneLabel(z)} cleared`;
   const row=el('div','reward-row'),ico=iconImg(ICON.acorn),num=el('span','reward-num'),lbl=el('span','reward-lbl');
   lbl.textContent=CURRENCY;row.append(ico,num,lbl);
+  const bonus=el('div','clean-bonus');
+  if(S.cleanBonus){bonus.textContent=`+${S.cleanBonus} for not getting caught!`;}
   const note=el('p','clear-note');
   note.textContent=finale?`Including a set bonus! Set ${setOf(z)+1} starts gentle again, but every stage is a notch tougher.`
     :(S.swarm?'Including a swarm bonus! ':'')+`Next up: stage ${stageOf(z)+1} of ${SET_LEN}.`;
   const msgs=el('p','clear-msgs');msgs.id='clear-msgs';msgs.textContent=[S.streakMsg,S.compareMsg].filter(Boolean).join('\n\n');
-  body.append(sub,row,note,msgs);
+  body.append(sub,row);if(S.cleanBonus)body.appendChild(bonus);body.append(note,msgs);
   if(Board.on()&&Board.today()>0){const bl=el('p','clear-board');bl.append('Sparks today: ');const b=el('b');b.textContent=Board.today().toLocaleString();bl.append(b);body.appendChild(bl);}
-  openOverlay({title:finale?'Amazing!':CHEERS[z%CHEERS.length],body,
+  // the cheer: a big one for a clean clear, a friendly one otherwise
+  const cheers=S.hit?CHEERS_OK:CHEERS;
+  openOverlay({title:finale?'Amazing!':cheers[z%cheers.length],body,
     buttons:[{label:`Enter zone ${zoneLabel(z+1)}`,primary:true,fn:()=>{finishAcorns();nextZone();}},
       Board.on()&&{label:'Daily board',fn:()=>{finishAcorns();Board.open();}}].filter(Boolean)});
   bounceTitle();Snd.play('cheer');
@@ -103,7 +111,8 @@ function showClear(){
   if(fly)setTimeout(()=>{if(S.zone===z&&S.mode==='clear')rewardRun(S.reward,num,ico);},450);
 }
 const CURRENCY='acorns'; // the currency's name on the clear screen (it's getting a new name and sprite soon)
-const CHEERS=['Great job!','Spook-tacular!','Boo-tiful!','Nice moves!','Ghostly good!','Sparkly!','Wow!','You did it!'];
+const CHEERS=['Spook-tacular!','Boo-tiful!','Ghostly good!','Sparkly!','Wow!','Boo-rilliant!','Fang-tastic!'];
+const CHEERS_OK=['Nice!','Cleared!','Good job!','Phew!','You did it!','Onward!'];
 // split the card's title into letters that pop in one after another, then keep a gentle wave going
 function bounceTitle(){
   const t=ovTitle.textContent;ovTitle.textContent='';ovTitle.className='cheer-title';

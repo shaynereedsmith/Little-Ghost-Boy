@@ -46,14 +46,17 @@ able to carry on without asking.
 - **Danger tiles:** red tiles show where monsters can reach next turn (nearby ones), so the game is readable.
 - **Sets of 10:** set 1 is gentle; difficulty grows with stage and set (maze size, monster count, unlocks).
   Monster unlocks (UNLOCK in 06-maze-and-difficulty.js): Windego 1, Skelerbell 4, Blobfish 11, Thumper 16,
-  Shifter 21; Wanderer 31, Ambusher 41, Lurker 51 (placeholders that may be cut, see Open tasks). A new monster gets
+  Shifter 21, Worm 31 (took the Wanderer's slot); Ambusher 41, Lurker 51 (placeholders that may be cut). A new monster gets
   an intro card the first time it appears.
 - **Swarm zones:** from set 2, one stage per set (4–9, fixed per set) is packed with one already-met monster type
   (rotates: 2-6 Blobfish, 3-8 Skelerbell, 4-6 Shifter, 5-4 Thumper, ...) plus a Windego or two, one more monster than
   usual (not for Skelerbell swarms), a gold "X swarm!" banner and a 15-acorn bonus.
-- **Rewards:** acorns per clear (10 + 2×zone, +25 for a set finale, +15 swarm).
-- **Clear screen:** a cheer that bounces in letter by letter (CHEERS in 12; "Amazing!" + extra confetti for a set
-  finale), the reward counting up with climbing ticks while acorns fly into the HUD counter (acornHold in 14 keeps the
+- **Rewards:** acorns per clear (10 + 2×zone, +25 for a set finale, +15 swarm), then +25% for a clear without getting
+  caught (CLEAN_BONUS; a green "+N for not getting caught!" badge). **Never reward or praise not using skills**:
+  skills are the main way the game makes money, so using one must never feel like a loss (moves are fine to praise:
+  skills help there).
+- **Clear screen:** a cheer that bounces in letter by letter (CHEERS for a clean clear, CHEERS_OK otherwise, in 12;
+  "Amazing!" + extra confetti for a set finale), the reward counting up with climbing ticks while acorns fly into the HUD counter (acornHold in 14 keeps the
   counter behind until they land; finishAcorns() if the player leaves early). CURRENCY in 12 names it; acorns are
   getting a new name and sprite from Shayne (most other strings still say "acorns": find-and-replace then).
 - **Hearts:** 5, each refills in 30 minutes. Heart ads: max 5 a day (resets at local midnight).
@@ -66,9 +69,16 @@ able to carry on without asking.
   the clear and caught screens.
 - **Player comparisons:** after each clear the game sends an anonymous tally to the server; once a zone has 20 clears
   the clear screen adds e.g. "You cleared it in fewer moves than 72% of players." Offline it's skipped.
-  The server's answer also carries the next zone's stats (`next`), and about one zone in three (never two in a row)
-  the "Entering zone" card shows a challenge line, e.g. "Only 30% of players clear this zone without using a skill.
-  Can you?" (Compare.preview in 13-compare.js; the card stays up 3 s instead of 1.15 s).
+  The server's answer also carries the next zone's stats (`next`, with median moves per spark), and about one zone
+  in three (never two in a row) the "Entering zone" card shows a challenge line, e.g. "Only 30% of players clear
+  this zone without getting caught. Can you?" or "Most players clear this zone in about 45 moves. Can you beat
+  that?" (Compare.preview in 13-compare.js; the card stays up 3 s instead of 1.15 s). No line ever mentions skills.
+- **Big Little Ghost Boy scene** (12-scene.js): full screen, golden rays, confetti, the hero scaled up and bouncing, a
+  bouncing title and one line, tap to continue. After a clear only now and then: a set finale ("Set 2 done!"),
+  fewer moves than 80%+ of players ("Speedy!"), a clean streak of 5, 10, ... or a new best clean streak of 3+; never
+  within 3 zones of the last (finales excepted). When the last heart goes, a "Nap time" version (night sky, moon,
+  floating z's) shows before the out-of-hearts card. The hero is the normal sprite scaled up until Shayne's big
+  animated one arrives (drawSceneHero).
 - **Daily sparks board** (13-daily-board.js + server/src/board.js, modeled on ArithmaFish's): every spark collected
   today counts (not practice), days run midnight to midnight US Eastern, top 20 shown with your row. Trophy button in
   the HUD (hidden when API_URL is empty); "Sparks today" + a Daily board button on the clear card. Players get an
@@ -101,6 +111,17 @@ able to carry on without asking.
   path grows past 16. Its target tiles are marked in teal. Art: shifter.aseprite (Windego layout).
 - Wanderer, Ambusher, Lurker: plain placeholders Shayne finds too close to the Windego. New monsters must do
   something substantially different (like the Thumper or Shifter).
+
+- **Worm (worm):** 3 tiles long (head + e.body), crawls one tile every turn, never chases. Follows tunnels, picks a
+  way at junctions (straight 60%), digs at a dead end (forward, or sideways if forward is the outer wall, which it
+  never digs). Its next tile is decided a turn ahead (e.next) and shown red; a chevron on its head shows its heading
+  until the sprite's head does. The head eats whatever is on that tile (monsters, other worms, Little Ghost Boy
+  unless vanished); the body is a moving wall for him and for monsters (he can float through it while vanished and
+  pops out to the nearest free tile if Vanish ends inside it). Knocked out by a Skelerbell charge or Thumper slam
+  through any part, a Boo blast reaching any part, a Slash (swing into it with Slash ready), or a monster coming back
+  to life on it; when it comes back to life, everything on its three tiles is knocked out. The orb doesn't scare it.
+  Rules in 07-worm.js; placeholder art in 16-render.js (drawWormSeg/drawWormHead). The braided mazes have few dead
+  ends, so it digs mostly where Shifters have made them.
 
 ## Areas (SKINS in 02-sprites-and-areas.js; picked at random per zone, never the same twice; a new area shows up first)
 - **Deep Woods** (woods), **Frosty** (frosty: snow, footprints, breath), **Noclip Zero** (noclip: backrooms-style
@@ -135,11 +156,13 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 `npx -y wrangler@4 dev --local` in server/ (use a copy of wrangler.jsonc with a dummy database id).
 
 ## Open tasks
+- Shayne to draw: the Worm (head facing down/side/up, a round body segment, a tail; 2–3 wiggle frames) and a big
+  animated Little Ghost Boy for the scene (64–96 px, a happy bounce with cape, plus a sleepy one for Nap time).
 - Shayne to send the new currency sprite and name (replacing acorns), then rename it everywhere.
 - Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and
   try a spotlight tip and the clear screen on a phone.
 - Shayne to check the Thumper's look in play (`?try=thumper`); maybe a slam frame or listening frame later.
-- Decide whether to cut Wanderer, Ambusher, Lurker (they unlock at 31/41/51 for now).
+- Decide whether to cut Ambusher and Lurker (41/51 for now); the Wanderer no longer appears.
 - Store release: real ads (AdMob) and purchases (RevenueCat or native), app icon and launch screen, store pages,
   privacy policy (ads + kids, so have a lawyer look), real-device testing of notifications.
 - Possible: cap Shifters per zone if late swarms feel too chaotic; Shifter animation could loop 1-2-3 at 100 ms

@@ -12,7 +12,7 @@ function useItem(id){
     M.inv.blast--;S.skillsUsed=(S.skillsUsed||0)+1;const p=S.player,now=performance.now();Snd.play('boom');
     effects.push({kind:'blast',x:p.x*T+8,y:p.y*T+8,t0:now,hooks:{},fired:new Set()});
     S.enemies.forEach(e=>{
-      if(!e.rest&&Math.max(Math.abs(e.x-p.x),Math.abs(e.y-p.y))<=2){
+      if(!e.rest&&(isWorm(e)?wormTiles(e):[[e.x,e.y]]).some(([x,y])=>Math.max(Math.abs(x-p.x),Math.abs(y-p.y))<=2)){
         popups.push({x:e.x,y:e.y,text:'Boo!',t0:now});playFx('hit',e.x,e.y);sendHome(e);
       }
     });
