@@ -77,7 +77,8 @@ function wormEats(e,x,y,eatHero){
     if(o===e||o.rest)continue;
     const hit=(o.x===x&&o.y===y)||(isWorm(o)&&o.body&&o.body.some(b=>b[0]===x&&b[1]===y));
     if(!hit)continue;
-    sendHome(o);setTimeout(()=>playFx('hit',x,y),90);tipQueue.push('worm_eat');e.ate=(e.ate||0)+1;
+    if(!knockOut(o))continue; // a Slyclops dodges it
+    setTimeout(()=>playFx('hit',x,y),90);tipQueue.push('worm_eat');e.ate=(e.ate||0)+1;
   }
   return eatHero&&S.player.x===x&&S.player.y===y&&S.vanish===0;
 }

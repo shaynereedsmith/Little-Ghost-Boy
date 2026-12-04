@@ -49,7 +49,7 @@ able to carry on without asking.
 - **Danger tiles:** red tiles show where monsters can reach next turn (nearby ones), so the game is readable.
 - **Sets of 10:** set 1 is gentle; difficulty grows with stage and set (maze size, monster count, unlocks).
   Monster unlocks (UNLOCK in 06-maze-and-difficulty.js): Windego 1, Skelerbell 4, Blobfish 11, Thumper 16,
-  Shifter 21, Worm 31 (took the Wanderer's slot); Ambusher 41, Lurker 51 (placeholders that may be cut). A new monster gets
+  Shifter 21, Fleshworm 31 (took the Wanderer's slot), Slyclops 41 (took the Ambusher's); Lurker 51 (placeholder). A new monster gets
   an intro card the first time it appears.
 - **Swarm zones:** from set 2, one stage per set (4–9, fixed per set) is packed with one already-met monster type
   (rotates: 2-6 Blobfish, 3-8 Skelerbell, 4-6 Shifter, 5-4 Thumper, ...) plus a Windego or two, one more monster than
@@ -142,6 +142,13 @@ able to carry on without asking.
 - **New monster card** (introBody in 12): each new monster big and centred at twice its board size (from tileCss)
   on a soft glow, its name, then INFO's short line (keep those to a line or two); several at once stack as rows.
 
+- **Slyclops (slyclops):** chases like a Windego, but anything about to knock him out (Skelerbell charge, Thumper
+  slam, Boo blast, a Fleshworm's head) makes him vanish instead for SLY_GONE (3) turns; he can't be slashed (moving
+  into him with Slash ready makes him vanish, the Slash stays ready, and Little Ghost Boy steps in). He reappears in
+  the same spot (a turn late if it's occupied) and is dazed for a turn (stars over his head): he stands still and can be
+  knocked out like anyone. During the orb he turns white and is eaten like the others. Every attack goes through
+  knockOut() in 07-slyclops.js, which checks his dodge. Placeholder art (one big eye) until Shayne's sprite.
+
 ## Areas (SKINS in 02-sprites-and-areas.js; picked at random per zone, never the same twice; a new area shows up first)
 - **Deep Woods** (woods), **Frosty** (frosty: snow, footprints, breath), **Noclip Zero** (noclip: backrooms-style
   wallpaper and carpet, cyan sparks; 4 carpet tiles: plain, two variations and a rare stain; two-tone wall shading with a wavy edge): 9x6 autotile format.
@@ -180,7 +187,8 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 - Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and
   try a spotlight tip and the clear screen on a phone.
 - Shayne to check the Thumper's look in play (`?try=thumper`); maybe a slam frame or listening frame later.
-- Decide whether to cut Ambusher and Lurker (41/51 for now); the Wanderer no longer appears.
+- Shayne to draw the Slyclops (same 9-frame layout as the others; a dazed look would help).
+- Decide whether to cut the Lurker (51 for now); the Wanderer and Ambusher no longer appear.
 - Store release: real ads (AdMob) and purchases (RevenueCat or native), app icon and launch screen, store pages,
   privacy policy (ads + kids, so have a lawyer look), real-device testing of notifications.
 - Possible: cap Shifters per zone if late swarms feel too chaotic; Shifter animation could loop 1-2-3 at 100 ms

@@ -23,6 +23,8 @@ const TIPS={
   lurker:{max:1,text:()=>'Lurkers only move every other turn. You can outpace them, but they never stop following.'},
   worm:{max:2,text:()=>'The Fleshworm just crawls forward and digs through dead ends. Its body is a wall, but stay off the red tile in front of its head!'},
   worm_eat:{max:1,text:()=>'The Fleshworm eats monsters too! Lead them into its path.'},
+  slyclops:{max:1,text:()=>'The Slyclops vanishes whenever something is about to hit him. Hit him while he’s dazed, just after he comes back!'},
+  slyclops_dodge:{max:2,text:()=>'Poof! He’ll be back in the same spot in a few turns, dazed for a turn. That’s when he can be hit.'},
   wanderer:{max:1,text:()=>'Wanderers drift around until you get close, then they give chase. Give them a wide berth.'}
 };
 /* what each tip points at: tiles [x,y] and characters ('hero' or a monster), plus the skill buttons it mentions */
@@ -54,6 +56,8 @@ const TIP_FOCUS={
   ambusher:()=>({mons:liveMons().filter(e=>e.type==='ambusher')}),
   lurker:()=>({mons:liveMons().filter(e=>e.type==='lurker')}),
   wanderer:()=>({mons:liveMons().filter(e=>e.type==='wanderer')}),
+  slyclops:()=>({mons:liveMons().filter(e=>e.type==='slyclops')}),
+  slyclops_dodge:()=>({mons:liveMons().filter(e=>e.type==='slyclops')}),
   worm:()=>{const ws=liveMons().filter(isWorm);return {mons:ws,tiles:ws.flatMap(e=>[...(e.body||[]),...(e.next?[e.next]:[])])};},
   worm_eat:()=>({mons:liveMons().filter(isWorm)})
 };
@@ -127,6 +131,7 @@ function checkTips(){
   if(act.some(e=>e.type==='lurker'&&md(e)<=5))c.push('lurker');
   if(act.some(e=>e.type==='wanderer'&&md(e)<=6))c.push('wanderer');
   if(act.some(e=>isWorm(e)&&md(e)<=5))c.push('worm');
+  if(act.some(e=>e.type==='slyclops'&&md(e)<=6))c.push('slyclops');
   if(danger.some(([x,y])=>Math.abs(x-p.x)+Math.abs(y-p.y)<=1))c.push('danger_tiles');
   const urgent=new Set(['cornered','slash_lane','dasher_lock','hopper_ready','orb','dasher_kill','thumper_hear','thumper_kill']);
   for(const id of c){

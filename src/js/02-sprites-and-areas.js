@@ -118,7 +118,8 @@ const MSPR={
   base:{rows:MON,feet:["1.1..1.1",".1.11.1."],eyeRow:3},
   thumper:{rows:THU,feet:["11.11.11","1.1111.1"],eyeRow:3,blind:true},
   shifter:{rows:SHI,feet:["11.11.11",".11..11."],eyeRow:2},
-  hopper:{rows:HOP,feet:["11....11",".11..11."],eyeRow:0}
+  hopper:{rows:HOP,feet:["11....11",".11..11."],eyeRow:0},
+  slyclops:{rows:MON,feet:["1.1..1.1",".1.11.1."],eyeRow:3,cyclops:true}
 };
 const ICON_ROWS={
   punch:["......bb",".....bwb","....bwb.",".h.bwb..","..hwb...","..hh....",".h..h...","h......."],

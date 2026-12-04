@@ -18,7 +18,8 @@ function tryMove(dx,dy){
     const w=wormAt(nx,ny);
     if(w&&S.armed)return slashMonster(w,dx,dy);
     const mon=S.armed&&S.enemies.find(o=>!o.rest&&!hiddenEnemies.has(o)&&o.x===nx&&o.y===ny);
-    if(mon)return slashMonster(mon,dx,dy);
+    if(mon&&canDodge(mon))slyDodge(mon); // a Slyclops can't be slashed: he vanishes, Slash stays ready, and he steps in
+    else if(mon)return slashMonster(mon,dx,dy);
     // otherwise a worm's body is a wall (unless he's vanished) and its head is a monster
     if(w&&S.vanish===0&&!(w.x===nx&&w.y===ny)){p.face=[dx,dy];bump={t0:performance.now(),dx,dy};Snd.play('bump');return;}
   }
@@ -88,7 +89,7 @@ function contact(from){
 // Blobfish (type 'hopper') take turns: when several start charging together, each one starts a turn
 // after the one before (a negative charge is a turn of waiting), so their leaps don't all land at once
 function staggerHoppers(list){let k=0;for(const e of list)if(e.type==='hopper')e.charge=-(k++);}
-function sendHome(e){e.x=e.hx;e.y=e.hy;e.scared=false;e.rest=3;e.dir=[0,0];e.aim=null;e.charge=0;e.cool=0;e.wind=0;homeWorm(e);}
+function sendHome(e){e.dodged=false;e.daze=0;e.x=e.hx;e.y=e.hy;e.scared=false;e.rest=3;e.dir=[0,0];e.aim=null;e.charge=0;e.cool=0;e.wind=0;homeWorm(e);}
 function caught(from){
   if(!S.practice){loseHeart();S.streakLost=streakOnCaught();}S.mode='caught';S.armed=false;danger=[];save();updHud();
   startAnim(from,()=>{
@@ -185,7 +186,7 @@ function slide(e,taken){
       if(o===e||o.rest)continue;
       if(o.x!==nx||o.y!==ny){if(isWorm(o)&&o.body&&o.body.some(b=>b[0]===nx&&b[1]===ny)){for(const [x,y] of wormTiles(o))taken.delete(x+y*W);sendHome(o);setTimeout(()=>playFx('hit',nx,ny),110);}continue;}
       if(isWorm(o))for(const [x,y] of wormTiles(o))taken.delete(x+y*W);
-      taken.delete(nx+ny*W);sendHome(o);tipQueue.push('dasher_kill');
+      taken.delete(nx+ny*W);if(knockOut(o))tipQueue.push('dasher_kill');
       setTimeout(()=>playFx('hit',nx,ny),110);
       if(o.type==='dasher')crash=true;
     }
@@ -336,10 +337,18 @@ function moveEnemies(playerMoved){
   for(const e of S.enemies){
     const k0=e.x+e.y*W;
     if(e.rest>0){
+      // a vanished Slyclops comes back where he was, a turn late if someone's standing there, then is dazed a turn
+      if(e.dodged){
+        if(e.rest===1&&((S.player.x===e.x&&S.player.y===e.y)||taken.has(k0)||wormAt(e.x,e.y)))continue;
+        e.rest--;
+        if(!e.rest){e.dodged=false;e.daze=2;boltIn(e);taken.add(k0);}
+        continue;
+      }
       e.rest--;taken.add(k0);
       if(!e.rest){boltIn(e);spawnSquash(e);if(isWorm(e))for(const [x,y] of wormTiles(e))taken.add(x+y*W);}
       continue;
     }
+    if(e.daze&&!e.scared){taken.add(k0);continue;} // dazed: stands still
     if(isWorm(e))continue; // already crawled
     if(e.scared){
       if(S.turn%2===0){const c=pick(e,dP,'away',taken);if(c)stepTo(e,c);}
@@ -392,6 +401,7 @@ function moveEnemies(playerMoved){
   for(const e of slams)if(!e.rest&&!e.scared)thump(e);
   // Shifters rebuild last, once everyone is where they'll end the turn, so nobody gets walled in
   for(const e of shifts)if(!e.rest&&!e.scared)shiftMaze(e);
+  for(const e of S.enemies)if(e.daze)e.daze--; // a Slyclops' daze lasts the turn after he reappears
   // worms decide where they're heading next, now that the maze and everyone have settled
   for(const e of S.enemies)if(isWorm(e))planWorm(e);
   // then they listen: anything that moved within two steps this turn is heard
@@ -418,7 +428,7 @@ function thump(e){
   Snd.play('thump');shake=Math.max(shake,1);
   for(const o of S.enemies){
     if(o===e||o.rest||!(isWorm(o)?wormTiles(o):[[o.x,o.y]]).some(([x,y])=>area.has(x+y*W)))continue;
-    const x=o.x,y=o.y;sendHome(o);tipQueue.push('thumper_kill');setTimeout(()=>playFx('hit',x,y),120);
+    const x=o.x,y=o.y;if(!knockOut(o))continue;tipQueue.push('thumper_kill');setTimeout(()=>playFx('hit',x,y),120);
   }
   if(S.vanish===0&&area.has(p.x+p.y*W))ranOver=true;
 }
@@ -430,6 +440,7 @@ function computeDanger(){
   for(const e of S.enemies){
     if(e.rest||e.scared)continue;
     if(ghost&&!isWorm(e)&&!(e.type==='dasher'&&e.wind===2&&e.aim))continue;
+    if(e.daze)continue; // a dazed Slyclops won't move
     if(isWorm(e)){
       if(!e.next)planWorm(e);
       if(e.next)danger.push([e.next[0],e.next[1],1]);

@@ -7,7 +7,7 @@ const HEART_MS=30*60*1000, MAX_HEARTS=5;
 const T=16;
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
 const ROSTER=['chaser','dasher','hopper','wanderer','ambusher','lurker','hopper','dasher'];
-const COL={chaser:'#ff5d6c',wanderer:'#ff9b3d',ambusher:'#c17bff',lurker:'#9be34a',dasher:'#39d0c8',hopper:'#ff6fb5',thumper:'#c9a46a',shifter:'#4fc1c4',worm:'#e88aa6'};
+const COL={chaser:'#ff5d6c',wanderer:'#ff9b3d',ambusher:'#c17bff',lurker:'#9be34a',dasher:'#39d0c8',hopper:'#ff6fb5',thumper:'#c9a46a',shifter:'#4fc1c4',worm:'#e88aa6',slyclops:'#8f7bff'};
 // name and a short description for the "New monster" card (kept to a line or two: the sprite is the star there)
 const INFO={
   chaser:['Windego','Chases you by the shortest path, every turn.'],
@@ -16,6 +16,7 @@ const INFO={
   thumper:['Thumper','Blind, but hears movement within two steps. It winds up, then slams everything nearby. Wait to stay silent.'],
   shifter:['Shifter','Doesn’t chase you. It rebuilds the maze, opening one wall and closing another. Marked tiles show where.'],
   worm:['Fleshworm','Crawls forward every turn and digs through dead ends. Its body is a wall, its head eats anything in its path, and it grows with every meal.'],
+  slyclops:['Slyclops','Chases you like a Windego, but vanishes when anything is about to hit him. He comes back in the same spot, dazed for a turn: that’s your chance.'],
   wanderer:['Wanderer','Drifts around until you get close, then gives chase.'],
   ambusher:['Ambusher','Tries to get ahead of you and cut you off.'],
   lurker:['Lurker','Slow, moving only every other turn, but it never gives up.']

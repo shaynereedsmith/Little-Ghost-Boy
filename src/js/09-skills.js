@@ -15,7 +15,8 @@ function useItem(id){
     effects.push({kind:'blast',x:p.x*T+8,y:p.y*T+8,t0:now,hooks:{},fired:new Set()});
     S.enemies.forEach(e=>{
       if(!e.rest&&(isWorm(e)?wormTiles(e):[[e.x,e.y]]).some(([x,y])=>Math.max(Math.abs(x-p.x),Math.abs(y-p.y))<=2)){
-        popups.push({x:e.x,y:e.y,text:'Boo!',t0:now});playFx('hit',e.x,e.y);sendHome(e);
+        const x=e.x,y=e.y;
+        if(knockOut(e)){popups.push({x,y,text:'Boo!',t0:now});playFx('hit',x,y);}
       }
     });
   }

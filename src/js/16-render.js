@@ -15,6 +15,11 @@ function drawPlaceholder(c,type,x,y,state,look,now,flashOn){
   spr(c,rows,x,y,16,map);
   if(state==='scared'||d.blind)return;
   const [lx,ly]=look;
+  if(d.cyclops){ // one big eye (placeholder until Shayne's sprite)
+    for(let i=2;i<=5;i++)for(let j=d.eyeRow-1;j<=d.eyeRow;j++)px(c,x,y,16,i,j,'#ffffff');
+    const ox=lx>0?4:lx<0?2:3,oy=ly<0?d.eyeRow-1:d.eyeRow;px(c,x,y,16,ox,oy,'#1b1428');
+    return;
+  }
   [1,5].forEach((k,i)=>{const ox=lx>0?1:lx<0?0:(i===0?1:0),oy=ly<0?0:1;px(c,x,y,16,k+ox,d.eyeRow+oy,'#1b1428');});
 }
 function sheetFrame(c,img,i,fw,fh,dx,dy,flip){
@@ -290,6 +295,9 @@ function drawEnemy(e,x,y,now){
     drawPlaceholder(ctx,e.type,x,y,windup?'windup':state,[Math.abs(dx)>=Math.abs(dy)?Math.sign(dx):0,Math.abs(dy)>Math.abs(dx)?Math.sign(dy):0],now,flashOn);
   }
   if(state!=='normal')return;
+  if(e.type==='slyclops'&&e.daze){ // dazed: little stars circling his head, so you know he can be hit
+    for(let k=0;k<3;k++){const a=now/180+k*2.1;ctx.fillStyle=k%2?'#ffffff':'#ffcf6e';ctx.fillRect(Math.round(x+7+Math.cos(a)*6),Math.round(y-3+Math.sin(a)*2),2,2);}
+  }
   if(e.type==='hopper'){
     const ready=e.charge>=3,blink=ready&&Math.floor(now/200)%2===0;
     for(let j=0;j<3;j++){ctx.fillStyle=j<e.charge?(blink?'#ff5d6c':PAL.spark):'rgba(255,255,255,0.35)';ctx.fillRect(x+3+j*4,y-4,3,2);}
