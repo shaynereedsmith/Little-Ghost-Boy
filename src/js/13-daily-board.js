@@ -6,9 +6,9 @@
    Sparks are counted locally and posted in small batches, so offline play still counts once back online.
    Its own localStorage keys (lgb-player-v1, lgb-board-v1): the save and meta keys are untouched. */
 const BOARD_PRIZES=[
-  {acorns:300,inv:{punch:1,vanish:1,blast:1},label:'300 acorns + one of every skill'},
-  {acorns:150,inv:{vanish:1,blast:1},label:'150 acorns + a Vanish and a Boo blast'},
-  {acorns:75,inv:{blast:1},label:'75 acorns + a Boo blast'}
+  {acorns:300,inv:{punch:1,vanish:1,blast:1},label:'300 spirits + one of every skill'},
+  {acorns:150,inv:{vanish:1,blast:1},label:'150 spirits + a Vanish and a Boo blast'},
+  {acorns:75,inv:{blast:1},label:'75 spirits + a Boo blast'}
 ];
 const PLACE=['1st','2nd','3rd'];
 const Board=(()=>{
@@ -147,7 +147,7 @@ const Board=(()=>{
     setTimeout(()=>inp.focus({preventScroll:true}),60);
   }
   function confirmDelete(){
-    openOverlay({title:'Delete your board data?',text:'This removes your name and sparks from the daily board, including any prizes you haven’t collected. Your game, acorns and skills stay.',
+    openOverlay({title:'Delete your board data?',text:'This removes your name and sparks from the daily board, including any prizes you haven’t collected. Your game, spirits and skills stay.',
       buttons:[{label:'Delete',primary:true,fn:async()=>{
         try{await api('/v1/delete',{});}catch(e){}
         player=null;storeSet(PKEY,'null');q.n=0;saveQ();$('board-btn').querySelector('.dot').hidden=true;

@@ -51,24 +51,25 @@ able to carry on without asking.
   an intro card the first time it appears.
 - **Swarm zones:** from set 2, one stage per set (4–9, fixed per set) is packed with one already-met monster type
   (rotates: 2-6 Blobfish, 3-8 Skelerbell, 4-6 Shifter, 5-4 Thumper, ...) plus a Windego or two, one more monster than
-  usual (not for Skelerbell swarms), a gold "X swarm!" banner and a 15-acorn bonus.
-- **Rewards:** acorns per clear (10 + 2×zone, +25 for a set finale, +15 swarm), then +25% for a clear without getting
+  usual (not for Skelerbell swarms), a gold "X swarm!" banner and a 15-spirit bonus.
+- **Rewards:** spirits per clear (10 + 2×zone, +25 for a set finale, +15 swarm), then +25% for a clear without getting
   caught (CLEAN_BONUS; a green "+N for not getting caught!" badge). **Never reward or praise not using skills**:
   skills are the main way the game makes money, so using one must never feel like a loss (moves are fine to praise:
   skills help there).
 - **Clear screen:** a cheer that bounces in letter by letter (CHEERS for a clean clear, CHEERS_OK otherwise, in 12;
-  "Amazing!" + extra confetti for a set finale), the reward counting up with climbing ticks while acorns fly into the HUD counter (acornHold in 14 keeps the
-  counter behind until they land; finishAcorns() if the player leaves early). CURRENCY in 12 names it; acorns are
-  getting a new name and sprite from Shayne (most other strings still say "acorns": find-and-replace then).
+  "Amazing!" + extra confetti for a set finale), the reward counting up with climbing ticks while spirits fly into the HUD counter (acornHold in 14 keeps the
+  counter behind until they land; finishAcorns() if the player leaves early). The currency is **spirits** (Shayne's
+  spirit.aseprite: 32x32 idle frames; initSpirit in 02 cuts them to a square icon and every spirit icon steps through
+  them together every 100 ms). Code names still say acorn (M.acorns in the save, ICON.acorn, acornHold): keep them.
 - **Hearts:** 5, each refills in 30 minutes. Heart ads: max 5 a day (resets at local midnight).
 - **Skills:** Slash (cut/build through the wall next to you, wording per area, or knock out a monster next
   to you: with Slash ready, moving into a monster or any part of a Fleshworm sends it home and he steps into the
   space; slashMonster in 07-worm.js), Vanish (4 turns, monsters pass
   through you and lose track of you, except a Skelerbell already red and shaking: it still charges, through his ghost,
   knocking out anything in the lane, so luring a monster into its path then vanishing is a real trap; while vanished
-  only charge lanes and worms' next tiles are marked), Boo blast (sends monsters within 2 tiles home; Shayne's art). Shop prices 40/60/80 acorns; an ad gives
-  3 of a skill. Acorn packs $0.99/100, $4.99/550, $9.99/1200. **Ads and purchases are still simulated.**
-- **Daily rewards:** 7-day streak by calendar day: 10 acorns, 3 Slash, 50 acorns, 3 Vanish, 100 acorns, 3 Boo blast,
+  only charge lanes and worms' next tiles are marked), Boo blast (sends monsters within 2 tiles home; Shayne's art). Shop prices 40/60/80 spirits; an ad gives
+  3 of a skill. Spirit packs $0.99/100, $4.99/550, $9.99/1200. **Ads and purchases are still simulated.**
+- **Daily rewards:** 7-day streak by calendar day: 10 spirits, 3 Slash, 50 spirits, 3 Vanish, 100 spirits, 3 Boo blast,
   3 of each; missing a day restarts at day 1.
 - **Clean streak:** zones in a row cleared without getting caught, and the best ever (M.clean, M.bestClean), shown on
   the clear and caught screens.
@@ -91,7 +92,7 @@ able to carry on without asking.
   the HUD (hidden when API_URL is empty); "Sparks today" + a Daily board button on the clear card. Players get an
   id + token on first use (no sign-in) and type a name (3–16 letters/numbers, ArithmaFish's word filter in
   server/src/words.js, with a "use a nickname, not your real name" note) or roll a random one. A ⚑ reports a name:
-  it shows as "Ghost 1A2B" until Shayne keeps or renames it on /admin. Prizes (BOARD_PRIZES): 1st 300 acorns + one of
+  it shows as "Ghost 1A2B" until Shayne keeps or renames it on /admin. Prizes (BOARD_PRIZES): 1st 300 spirits + one of
   every skill, 2nd 150 + Vanish + Boo blast, 3rd 75 + Boo blast, on days with at least MIN_PLAYERS (5) players,
   collected in the game within 7 days (red dot on the trophy; a popup at launch). Players can delete their board data
   from the board. Sparks post in batches (8 a second at most, 40,000 a day); offline sparks wait and post later.
@@ -147,7 +148,7 @@ able to carry on without asking.
   Frame timings live in the code (FX in 02, LAND_MS and DUST in 16-render.js, waves in SKINS).
 
 ## Saves (never break them)
-localStorage `lgb-save-v1` (the current zone) and `lgb-meta-v1` (acorns, skills, hearts, heart ads today, daily
+localStorage `lgb-save-v1` (the current zone) and `lgb-meta-v1` (spirits, skills, hearts, heart ads today, daily
 streak, clean streak, areas seen, settings). Adding a field with a safe default is fine; renaming a key or changing a
 shape needs a migration. Transient effect fields are cleared on load. The daily board keeps its own keys:
 `lgb-player-v1` (board id, token, name) and `lgb-board-v1` (sparks not yet posted, this device's count today).
@@ -171,7 +172,6 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 ## Open tasks
 - Shayne to decide on the Fleshworm's look in play (maybe a tail frame or crawl frames), and draw a big
   sleepy Little Ghost Boy for the Nap time scene (it uses the celebration animation for now).
-- Shayne to send the new currency sprite and name (replacing acorns), then rename it everywhere.
 - Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and
   try a spotlight tip and the clear screen on a phone.
 - Shayne to check the Thumper's look in play (`?try=thumper`); maybe a slam frame or listening frame later.

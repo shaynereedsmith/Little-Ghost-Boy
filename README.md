@@ -35,9 +35,9 @@ In code, `asset:img/x.png` becomes a data URI of `assets/img/x.png` at build tim
 
 | File | What's in it |
 | --- | --- |
-| 01-setup.js | Opens the game wrapper; asset list, save keys, monster roster and descriptions, skills, acorn packs, colors |
+| 01-setup.js | Opens the game wrapper; asset list, save keys, monster roster and descriptions, skills, spirit packs, colors |
 | 02-sprites-and-areas.js | Sprite sheet frame layout, effect strips, the areas (Deep Woods, Frosty, Noclip Zero, Crashing Shore, Craggy Cliffs), area picking and rarity, Deep Woods autotile catalog |
-| 03-save-and-hearts.js | Persistent progress (acorns, skills, hearts and their 30-minute refill), clean streak |
+| 03-save-and-hearts.js | Persistent progress (spirits, skills, hearts and their 30-minute refill), clean streak |
 | 04-music-hollow-lanterns.js | The default music track, synthesized |
 | 05-sound.js | Sound effects, the Night House track, music switching |
 | 06-maze-and-difficulty.js | Sets of 10, maze size and monster unlocks per stage, swarm zones, maze generation |
@@ -49,7 +49,7 @@ In code, `asset:img/x.png` becomes a data URI of `assets/img/x.png` at build tim
 | 12-screens-and-shop.js | Title, pause, caught, hearts, ad and shop screens |
 | 13-compare.js | "Better than X% of players" line on the clear screen (talks to server/ when `API_URL` is set) |
 | 13-daily-rewards.js | Daily streak rewards |
-| 14-hud.js | Hearts, acorns, zone label, progress bar, skill buttons |
+| 14-hud.js | Hearts, spirits, zone label, progress bar, skill buttons |
 | 15-map-tiles.js | Board sizing and building each area's map from its tileset (all three tileset formats), clouds, waves |
 | 16-render.js | Per-frame drawing: sparks, items, characters, effects |
 | 17-weather.js | Snowfall, footprints, glints, wind and breath (Frosty) |
@@ -80,7 +80,7 @@ To test an area, add `?area=<key>` to the address (for example `?area=noclip`): 
 
 ## Saves
 
-Progress lives in the player's browser under the localStorage keys `lgb-save-v1` (the current zone) and `lgb-meta-v1` (acorns, skills, hearts, heart ads watched today, daily streak, clean streak, settings). Don't rename them or change their shape without a migration, or playtesters lose their progress.
+Progress lives in the player's browser under the localStorage keys `lgb-save-v1` (the current zone) and `lgb-meta-v1` (spirits, skills, hearts, heart ads watched today, daily streak, clean streak, settings). Don't rename them or change their shape without a migration, or playtesters lose their progress.
 
 ## Phone apps (iPhone and Android)
 
@@ -105,7 +105,7 @@ Cloud test builds: `.github/workflows/apps.yml` builds an installable Android te
 (GitHub → Actions → App builds → the run → Artifacts) and checks that the iPhone project compiles (start it by hand from the
 Actions tab with "Run workflow").
 
-Still simulated in the game: ads (`watchAd`) and acorn purchases. These become AdMob and in-app purchases before release.
+Still simulated in the game: ads (`watchAd`) and spirit purchases. These become AdMob and in-app purchases before release.
 
 ## Player comparisons (server/)
 

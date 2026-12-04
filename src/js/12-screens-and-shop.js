@@ -28,7 +28,7 @@ function showTitle(){
     const tag=el('p','build-tag');tag.textContent='Version '+BUILD;ovActions.appendChild(tag);
     return;
   }
-  const text='Collect every spark to open the next zone. Monsters only move when you do. Your zone, skills and acorns are always saved.';
+  const text='Collect every spark to open the next zone. Monsters only move when you do. Your zone, skills and spirits are always saved.';
   openOverlay({title:'Little Ghost Boy',text,showHero:true,
     buttons:[S.preview?{label:'Start',primary:true,fn:()=>maybeDaily(newGame)}:{label:`Continue zone ${zoneLabel(S.zone)}`,primary:true,fn:()=>maybeDaily(()=>S.mode==='play'?roundIntro():resume())}]});
   // which build this is, so playtesters (and Shayne) can tell whether an update has arrived
@@ -110,7 +110,7 @@ function showClear(){
   const fly=acornHold!=null;num.textContent='+'+(fly?0:S.reward);
   if(fly)setTimeout(()=>{if(S.zone===z&&S.mode==='clear')rewardRun(S.reward,num,ico);},450);
 }
-const CURRENCY='acorns'; // the currency's name on the clear screen (it's getting a new name and sprite soon)
+const CURRENCY='spirits'; // the currency's name on the clear screen
 const CHEERS=['Spook-tacular!','Boo-tiful!','Ghostly good!','Sparkly!','Wow!','Boo-rilliant!','Fang-tastic!'];
 const CHEERS_OK=['Nice!','Cleared!','Good job!','Phew!','You did it!','Onward!'];
 // split the card's title into letters that pop in one after another, then keep a gentle wave going
@@ -195,28 +195,28 @@ function smallBtn(label,fn,primary){
 function openShop(msg){
   const body=el('div','shop');
   if(typeof msg==='string'){const m=el('p','shop-msg');m.textContent=msg;body.appendChild(m);}
-  const bal=el('p','shop-bal');bal.append(iconImg(ICON.acorn),`${M.acorns} acorns`);body.appendChild(bal);
+  const bal=el('p','shop-bal');bal.append(iconImg(ICON.acorn),`${M.acorns} spirits`);body.appendChild(bal);
   const h1=el('h2');h1.textContent='Skills';body.appendChild(h1);
   ITEM_IDS.forEach(id=>{
     const it=ITEMS[id],row=el('div','shop-row'),info=el('div'),name=el('div','name'),desc=el('div','desc'),acts=el('div','acts');
     name.textContent=`${it.name} (you have ${M.inv[id]})`;desc.textContent=it.desc;info.append(name,desc);
     const lower=it.name.toLowerCase();
-    const buy=smallBtn(`${it.price} acorns`,()=>{
+    const buy=smallBtn(`${it.price} spirits`,()=>{
       if(M.acorns<it.price)return;Snd.play('coin');M.acorns-=it.price;M.inv[id]++;saveMeta();updHud();openShop(`Bought 1 ${lower}.`);},true);
     buy.disabled=M.acorns<it.price;
     acts.append(smallBtn(`Ad: +${SKILL_AD}`,()=>watchAd(`${SKILL_AD} ${lower}`,()=>{M.inv[id]+=SKILL_AD;saveMeta();updHud();openShop(`Added ${SKILL_AD} ${lower}.`);})),buy);
     row.append(iconImg(ICON[id]),info,acts);body.appendChild(row);
   });
-  const h2=el('h2');h2.textContent='Acorns';body.appendChild(h2);
+  const h2=el('h2');h2.textContent='Spirits';body.appendChild(h2);
   PACKS.forEach(pk=>{
     const row=el('div','shop-row'),info=el('div'),name=el('div','name'),acts=el('div','acts');
-    name.textContent=`${pk.n.toLocaleString()} acorns`;info.append(name);
+    name.textContent=`${pk.n.toLocaleString()} spirits`;info.append(name);
     acts.append(smallBtn(`Buy for ${pk.price}`,()=>{Snd.play('coin');M.acorns+=pk.n;saveMeta();updHud();
-      openShop(`Added ${pk.n.toLocaleString()} acorns. This purchase was simulated.`);}));
+      openShop(`Added ${pk.n.toLocaleString()} spirits. This purchase was simulated.`);}));
     row.append(iconImg(ICON.acorn),info,acts);body.appendChild(row);
   });
   const note=el('p','shop-note');
-  note.textContent='Prototype: ads and purchases are simulated, so nothing is charged. You also earn acorns by clearing zones and catching spooked monsters, and you can pick up extra skill charges in the maze.';
+  note.textContent='Prototype: ads and purchases are simulated, so nothing is charged. You also earn spirits by clearing zones and catching spooked monsters, and you can pick up extra skill charges in the maze.';
   body.appendChild(note);
   openOverlay({title:'Shop',body,buttons:[{label:'Done',primary:true,fn:afterOverlay}]});
 }

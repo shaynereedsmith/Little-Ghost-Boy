@@ -11,7 +11,7 @@ function dailyState(){
 }
 function rewardText(r){
   const parts=[];
-  if(r.acorns)parts.push(`${r.acorns} acorns`);
+  if(r.acorns)parts.push(`${r.acorns} spirits`);
   for(const id of ITEM_IDS)if(r[id])parts.push(`${r[id]} ${ITEMS[id].name}`);
   return parts.join(', ');
 }

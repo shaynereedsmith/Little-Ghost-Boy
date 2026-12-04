@@ -1,5 +1,6 @@
 /* ---------- start ---------- */
 Promise.all(Object.entries(ASSETS).map(([k,src])=>new Promise(res=>{const i=new Image();i.onload=()=>{IMG[k]=i;res();};i.onerror=res;i.src=src;}))).then(()=>{
+  initSpirit();
   for(const s of Object.values(SHEETS)){
     TINT[s+'_scared']=tinted(IMG[s],'rgba(111,140,255,0.78)');
     TINT[s+'_flash']=tinted(IMG[s],'rgba(255,255,255,0.85)');

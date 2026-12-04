@@ -78,7 +78,7 @@ function contact(from){
     const e=S.enemies[i];
     if(e.rest||e.x!==p.x||e.y!==p.y)continue;
     if(e.scared){
-      M.acorns+=2;popups.push({x:e.x,y:e.y,text:'+2 acorns',t0:performance.now()});Snd.play('eat');
+      M.acorns+=2;popups.push({x:e.x,y:e.y,text:'+2 spirits',t0:performance.now()});Snd.play('eat');
       playFx('hit',e.x,e.y);sendHome(e);from.e[i]=[e.hx,e.hy];
     } else if(S.vanish>0){continue;}
     else return true;

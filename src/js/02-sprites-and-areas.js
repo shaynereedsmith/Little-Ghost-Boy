@@ -145,7 +145,24 @@ const ICON={};
 ICON.heart=iconURL(ICON_ROWS.heart,{h:'#ff5d7a'});
 ICON.heartEmpty=iconURL(ICON_ROWS.heart,{h:'#b3a6cc'});
 for(const k of ['punch','vanish','blast','acorn','trophy'])ICON[k]=iconURL(ICON_ROWS[k],ICON_MAP);
-function iconImg(src){const i=new Image();i.src=src;i.alt='';return i;}
+function iconImg(src){const i=new Image();i.src=src;i.alt='';if(src===ICON.acorn)i.dataset.spirit='';return i;}
+/* the currency is a spirit now (spirit.aseprite: 32x32 frames of an idle loop). Its frames are cut to one square box
+   that fits them all, and every spirit icon on the page (data-spirit) steps through them together, SPIRIT_MS each.
+   (Code still says "acorn" in names like M.acorns and ICON.acorn: the save keeps M.acorns, so those stay.) */
+const SPIRIT_MS=100;let SPIRIT_FRAMES=null;
+function initSpirit(){
+  const img=IMG.spirit;if(!img)return;
+  const n=Math.round(img.width/32),t=document.createElement('canvas');t.width=img.width;t.height=32;
+  const x=t.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,img.width,32).data;
+  let x0=32,y0=32,x1=0,y1=0;
+  for(let y=0;y<32;y++)for(let px=0;px<img.width;px++)if(d[(y*img.width+px)*4+3]){const fx=px%32;x0=Math.min(x0,fx);x1=Math.max(x1,fx);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+  const s=Math.max(x1-x0+1,y1-y0+1),cx=Math.round((x0+x1+1)/2-s/2),cy=Math.round((y0+y1+1)/2-s/2);
+  SPIRIT_FRAMES=[];
+  for(let f=0;f<n;f++){const c=document.createElement('canvas');c.width=c.height=s;c.getContext('2d').drawImage(img,f*32+cx,cy,s,s,0,0,s,s);SPIRIT_FRAMES.push(c.toDataURL());}
+  const old=ICON.acorn;ICON.acorn=SPIRIT_FRAMES[0];
+  document.querySelectorAll('img').forEach(i=>{if(i.src===old){i.src=ICON.acorn;i.dataset.spirit='';}});
+  let f=0;setInterval(()=>{f=(f+1)%SPIRIT_FRAMES.length;document.querySelectorAll('img[data-spirit]').forEach(i=>i.src=SPIRIT_FRAMES[f]);},SPIRIT_MS);
+}
 function hash(x,y,s){
   let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(s|0,982451653);
   h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;
