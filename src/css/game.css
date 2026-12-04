@@ -292,3 +292,14 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 @keyframes sc-z{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(26px,-70px) scale(1.1)}}
 @keyframes sc-twinkle{50%{opacity:.5}}
 @media (prefers-reduced-motion:reduce){#scene .sc-rays,#scene .sc-hero,#scene .sc-title span{animation:none}}
+
+/* developer zone picker (19-input.js) */
+#zone-stat{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#zone-stat::after{content:'';position:absolute;left:0;bottom:-3px;height:3px;width:0;background:#ffcf6e;border-radius:2px}
+#zone-stat.holding::after{width:100%;transition:width 3s linear}
+.dev-pick{margin:0 0 12px}
+.dev-zone{font-size:28px;font-weight:700;margin:0 0 10px;color:var(--ink)}
+.dev-row{display:grid;grid-template-columns:70px 52px 1fr 52px;align-items:center;gap:8px;margin:0 0 8px}
+.dev-lbl{text-align:left;font-weight:700;color:var(--ink-soft)}
+.dev-val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.dev-note{font-size:13px;line-height:1.35;color:var(--ink-soft);margin:6px 0 0}

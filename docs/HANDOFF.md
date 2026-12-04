@@ -30,6 +30,8 @@ able to carry on without asking.
 - Links:
   - Playtest site (public, no sign-in, deploys every push to main): https://little-ghost-boy.shaynereedsmith-9f5.workers.dev
   - Prototype (Claude artifact, private to Shayne): https://claude.ai/artifact/G7jEPYwBQ9aukJPAfNiBya
+  - Developer zone picker: press and hold the Zone number (top left) for 3 s; pick a set and stage, Go jumps there
+    (a real zone: it saves; devZonePicker in 19-input.js).
   - Test links: `?try=<type>` practice with one monster type, or several (`?try=worm,shifter`) (hopper, thumper,
     shifter, dasher, chaser, worm; no saving,
     no hearts lost, "Back to my game" returns), `?area=<key>` forces an area every zone (woods, frosty, noclip,

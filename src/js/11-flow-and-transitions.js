@@ -48,10 +48,11 @@ function iris(x,y,from,to,ms){
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let changingZone=false;
-async function nextZone(){
-  if(changingZone||!S||S.mode!=='clear')return;
+// to: jump to that zone instead of the next one (the developer zone picker)
+async function nextZone(to){
+  if(changingZone||!S||(S.mode!=='clear'&&!to))return;
   changingZone=true;
-  const big=Math.hypot(innerWidth,innerHeight)*2.2,z=S.zone+1;
+  const big=Math.hypot(innerWidth,innerHeight)*2.2,z=to||S.zone+1;
   cinematic=true;$('blocker').style.display='block';
   let [x,y]=heroScreen();
   Snd.play('whoosh');

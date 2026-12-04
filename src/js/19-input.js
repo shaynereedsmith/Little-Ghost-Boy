@@ -71,3 +71,38 @@ document.addEventListener('visibilitychange',()=>{
 new ResizeObserver(()=>fit()).observe(stage);
 setInterval(()=>{if(!S)return;updHearts();if(overlayTick)overlayTick();},1000);
 
+
+/* developer zone picker: press and hold the Zone number for 3 seconds (a bar fills under it), then pick a set and
+   stage and jump there. It's a real zone: it saves, and counts toward the best zone reached */
+{
+  const zs=$('zone-stat');let hold=0;
+  const stop=()=>{clearTimeout(hold);hold=0;zs.classList.remove('holding');};
+  zs.addEventListener('pointerdown',e=>{
+    if(overlayOpen||cinematic||!S||S.preview)return;
+    stop();zs.classList.add('holding');
+    hold=setTimeout(()=>{stop();Snd.play('arm');if(navigator.vibrate)navigator.vibrate(30);devZonePicker();},3000);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(t=>zs.addEventListener(t,stop));
+  zs.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function devZonePicker(){
+  let set=setOf(S.zone),stage=stageOf(S.zone);
+  const body=el('div','dev-pick'),lab=el('div','dev-zone'),note=el('p','dev-note');
+  const stepper=(name,get,set_,min,max)=>{
+    const r=el('div','dev-row'),l=el('span','dev-lbl'),v=el('span','dev-val');l.textContent=name;
+    const upd=()=>{v.textContent=get();draw();};
+    const minus=smallBtn('−',()=>{set_(Math.max(min,get()-1));upd();}),plus=smallBtn('+',()=>{set_(Math.min(max(),get()+1));upd();});
+    r.append(l,minus,v,plus);r.upd=upd;return r;
+  };
+  const z=()=>(set-1)*SET_LEN+stage;
+  const draw=()=>{
+    lab.textContent=`Zone ${zoneLabel(z())}`;
+    const mons=UNLOCK.filter(([,at])=>at<=z()).map(([t])=>INFO[t]?INFO[t][0]:t);
+    note.textContent=`Zone number ${z()}. Monsters by now: ${mons.join(', ')}.`;
+  };
+  const rs=stepper('Set',()=>set,v=>set=v,1,()=>99),rt=stepper('Stage',()=>stage,v=>stage=v,1,()=>SET_LEN);
+  body.append(lab,rs,rt,note);rs.upd();rt.upd();
+  openOverlay({title:'Developer: pick a zone',body,buttons:[
+    {label:'Go',primary:true,fn:()=>{const to=z();S.mode='clear';nextZone(to);}},
+    {label:'Cancel',fn:afterOverlay}]});
+}
