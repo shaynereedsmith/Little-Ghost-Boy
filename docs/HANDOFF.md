@@ -142,11 +142,11 @@ able to carry on without asking.
 - **New monster card** (introBody in 12): each new monster big and centred at twice its board size (from tileCss)
   on a soft glow, its name, then INFO's short line (keep those to a line or two); several at once stack as rows.
 
-- **Slyclops (slyclops):** chases like a Windego, but anything about to knock him out (Skelerbell charge, Thumper
-  slam, Boo blast, a Fleshworm's head) makes him vanish instead for SLY_GONE (3) turns; he can't be slashed (moving
-  into him with Slash ready makes him vanish, the Slash stays ready, and Little Ghost Boy steps in). He reappears in
-  the same spot (a turn late if it's occupied) and is dazed for a turn (stars over his head): he stands still and can be
-  knocked out like anyone. During the orb he turns white and is eaten like the others. Every attack goes through
+- **Slyclops (slyclops):** chases like a Windego, but anything that would knock him out (Skelerbell charge, Thumper
+  slam, Boo blast, a Fleshworm's head, a Slash) makes him vanish instead for SLY_GONE (3) turns: he shows see-through
+  where he stands (no hit effect, hit sound or shake) and nothing can touch him. He fades back in at the same spot
+  (a turn late if it's occupied; no respawn bolt) and is dazed for a turn (stars over his head): he stands still and
+  can be knocked out like anyone. During the orb he turns white and is eaten like the others. Every attack goes through
   knockOut() in 07-slyclops.js, which checks his dodge. Placeholder art (one big eye) until Shayne's sprite.
 
 ## Areas (SKINS in 02-sprites-and-areas.js; picked at random per zone, never the same twice; a new area shows up first)

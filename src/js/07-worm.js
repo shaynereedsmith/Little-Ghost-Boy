@@ -125,6 +125,6 @@ function slashMonster(w,dx,dy){
   M.inv.punch--;S.skillsUsed=(S.skillsUsed||0)+1;S.armed=false;saveMeta();updHud();Snd.play('slash');
   cinematic=true;danger=[];
   heroAnim={kind:'swing',dir:[dx,dy],t0:performance.now()};
-  setTimeout(()=>{const x=S.player.x+dx,y=S.player.y+dy;sendHome(w);playFx('hit',x,y);save();},180);
+  setTimeout(()=>{const x=S.player.x+dx,y=S.player.y+dy;if(knockOut(w))playFx('hit',x,y);save();},180);
   setTimeout(()=>{heroAnim=null;cinematic=false;tryMove(dx,dy);},SWING_MS.reduce((a,b)=>a+b,0));
 }

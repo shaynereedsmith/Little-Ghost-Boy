@@ -18,8 +18,7 @@ function tryMove(dx,dy){
     const w=wormAt(nx,ny);
     if(w&&S.armed)return slashMonster(w,dx,dy);
     const mon=S.armed&&S.enemies.find(o=>!o.rest&&!hiddenEnemies.has(o)&&o.x===nx&&o.y===ny);
-    if(mon&&canDodge(mon))slyDodge(mon); // a Slyclops can't be slashed: he vanishes, Slash stays ready, and he steps in
-    else if(mon)return slashMonster(mon,dx,dy);
+    if(mon)return slashMonster(mon,dx,dy); // (a Slyclops vanishes instead of being knocked out)
     // otherwise a worm's body is a wall (unless he's vanished) and its head is a monster
     if(w&&S.vanish===0&&!(w.x===nx&&w.y===ny)){p.face=[dx,dy];bump={t0:performance.now(),dx,dy};Snd.play('bump');return;}
   }
@@ -186,8 +185,8 @@ function slide(e,taken){
       if(o===e||o.rest)continue;
       if(o.x!==nx||o.y!==ny){if(isWorm(o)&&o.body&&o.body.some(b=>b[0]===nx&&b[1]===ny)){for(const [x,y] of wormTiles(o))taken.delete(x+y*W);sendHome(o);setTimeout(()=>playFx('hit',nx,ny),110);}continue;}
       if(isWorm(o))for(const [x,y] of wormTiles(o))taken.delete(x+y*W);
-      taken.delete(nx+ny*W);if(knockOut(o))tipQueue.push('dasher_kill');
-      setTimeout(()=>playFx('hit',nx,ny),110);
+      taken.delete(nx+ny*W);
+      if(knockOut(o)){tipQueue.push('dasher_kill');setTimeout(()=>playFx('hit',nx,ny),110);}
       if(o.type==='dasher')crash=true;
     }
     // two Skelerbells colliding shatter each other: the charging one is knocked out too
@@ -341,7 +340,7 @@ function moveEnemies(playerMoved){
       if(e.dodged){
         if(e.rest===1&&((S.player.x===e.x&&S.player.y===e.y)||taken.has(k0)||wormAt(e.x,e.y)))continue;
         e.rest--;
-        if(!e.rest){e.dodged=false;e.daze=2;boltIn(e);taken.add(k0);}
+        if(!e.rest){e.dodged=false;e.daze=2;e.backAt=performance.now();taken.add(k0);} // fades back in (no bolt)
         continue;
       }
       e.rest--;taken.add(k0);

@@ -109,7 +109,10 @@ function render(now){
   // characters, sorted by depth
   const draws=[];drawnAt.clear();
   S.enemies.forEach((e,i)=>{
+    // a vanished Slyclops: see-through where he stands (nothing can touch him); he fades back in when he returns
+    if(e.rest&&e.dodged&&!hiddenEnemies.has(e)){const x=e.x*T,y=e.y*T;draws.push([y,()=>{ctx.globalAlpha=0.35;drawEnemy(e,x,y,now);ctx.globalAlpha=1;}]);return;}
     if(e.rest||hiddenEnemies.has(e))return;
+    if(e.backAt&&now-e.backAt<300){const x=e.x*T,y=e.y*T,a=0.35+0.65*(now-e.backAt)/300;draws.push([y,()=>{ctx.globalAlpha=a;drawEnemy(e,x,y,now);ctx.globalAlpha=1;}]);drawnAt.set(e,[x,y,enemyFace(e),false]);return;}
     const f=anim?anim.from.e[i]:[e.x,e.y];
     const x=Math.round(L(f[0],e.x)*T);let y=Math.round(L(f[1],e.y)*T);
     if(anim&&e.hopped)y-=Math.round(Math.sin(Math.PI*ease)*12);

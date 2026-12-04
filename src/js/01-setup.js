@@ -16,7 +16,7 @@ const INFO={
   thumper:['Thumper','Blind, but hears movement within two steps. It winds up, then slams everything nearby. Wait to stay silent.'],
   shifter:['Shifter','Doesn’t chase you. It rebuilds the maze, opening one wall and closing another. Marked tiles show where.'],
   worm:['Fleshworm','Crawls forward every turn and digs through dead ends. Its body is a wall, its head eats anything in its path, and it grows with every meal.'],
-  slyclops:['Slyclops','Chases you like a Windego, but vanishes when anything is about to hit him. He comes back in the same spot, dazed for a turn: that’s your chance.'],
+  slyclops:['Slyclops','Chases you like a Windego, but vanishes for a few turns when anything hits him. He comes back in the same spot, dazed for a turn: that’s your chance.'],
   wanderer:['Wanderer','Drifts around until you get close, then gives chase.'],
   ambusher:['Ambusher','Tries to get ahead of you and cut you off.'],
   lurker:['Lurker','Slow, moving only every other turn, but it never gives up.']
