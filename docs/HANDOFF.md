@@ -85,7 +85,7 @@ able to carry on without asking.
   within 3 zones of the last (finales excepted). When the last heart goes, a "Nap time" version (night sky, moon,
   floating z's) shows before the out-of-hearts card. The hero is Shayne's animated Little Ghost Boy (art/characters/
   lgb-big.aseprite → assets/img/lgb_big.png, 64x64 frames: frame 1 rests, 2–5 a cape flourish at 100 ms), cropped to
-  the area the frames use and shown at SCENE_SCALE 10; it plays the flourish at random every 1.2–3.5 s (heroCycle).
+  the area the frames use and shown at SCENE_SCALE 5 (Shayne is drawing a double-size version; keep 5 for it); it plays the flourish at random every 1.2–3.5 s (heroCycle).
   No bounce or shadow. A sleepy one for Nap time could come later.
 - **Daily sparks board** (13-daily-board.js + server/src/board.js, modeled on ArithmaFish's): every spark collected
   today counts (not practice), days run midnight to midnight US Eastern, top 20 shown with your row. Trophy button in
@@ -136,6 +136,9 @@ able to carry on without asking.
   1-pixel outline (withOutline in 16: parts drawn on a layer, its silhouette stamped 1 px each way underneath), so the
   parts read as connected; Shayne's sprite should be drawn without its own outline. The braided mazes have few dead
   ends, so it digs mostly where Shifters have made them.
+
+- **New monster card** (introBody in 12): each new monster big and centred at twice its board size (from tileCss)
+  on a soft glow, its name, then INFO's short line (keep those to a line or two); several at once stack as rows.
 
 ## Areas (SKINS in 02-sprites-and-areas.js; picked at random per zone, never the same twice; a new area shows up first)
 - **Deep Woods** (woods), **Frosty** (frosty: snow, footprints, breath), **Noclip Zero** (noclip: backrooms-style

@@ -8,16 +8,17 @@ const T=16;
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
 const ROSTER=['chaser','dasher','hopper','wanderer','ambusher','lurker','hopper','dasher'];
 const COL={chaser:'#ff5d6c',wanderer:'#ff9b3d',ambusher:'#c17bff',lurker:'#9be34a',dasher:'#39d0c8',hopper:'#ff6fb5',thumper:'#c9a46a',shifter:'#4fc1c4',worm:'#e88aa6'};
+// name and a short description for the "New monster" card (kept to a line or two: the sprite is the star there)
 const INFO={
-  chaser:['Windego','follows you by the shortest path, every turn.'],
-  dasher:['Skelerbell','stays frozen until you’re in a straight, open line with it. When it spots you it turns red and shakes for a turn, then charges down the whole path. Two Skelerbells that crash into each other both shatter.'],
-  hopper:['Blobfish','charges up for three turns, then leaps up to three tiles toward you, right over other monsters, gaps and walls. Watch its pips.'],
-  thumper:['Thumper','is blind, but hears anything that moves within two steps of it, monsters included. When it hears something it winds up for a turn, then slams the ground, knocking out everything within two steps. Hold still with Wait and it can’t hear you.'],
-  shifter:['Shifter','doesn’t chase you. It walks to a spot of its choosing and rebuilds the maze there: in one move it opens a wall or gap and closes off a path, then heads for its next spot. If it closes a spark’s tile, the spark moves to the new opening. It changes course if its way gets blocked, and it still catches you if you get in its way. The tiles it’s about to change are marked.'],
-  worm:['Fleshworm','doesn’t chase you. It crawls forward every turn, follows the tunnels, and digs a new path when it hits a dead end. Its body is a moving wall, but its head eats anything in its way, monsters included, and it grows longer with every monster it eats. The red tile shows where it’s going next. A Slash, a Boo blast, a Skelerbell’s charge or a Thumper’s slam knocks it out.'],
-  wanderer:['Wanderer','drifts around until you get close, then gives chase.'],
-  ambusher:['Ambusher','tries to get ahead of you and cut you off.'],
-  lurker:['Lurker','slow, moving only every other turn, but it never gives up.']
+  chaser:['Windego','Chases you by the shortest path, every turn.'],
+  dasher:['Skelerbell','Frozen until you’re in a straight, open line. Then it turns red, shakes for a turn, and charges the whole hall.'],
+  hopper:['Blobfish','Charges up for three turns (watch its pips), then leaps up to three tiles toward you, over anything.'],
+  thumper:['Thumper','Blind, but hears movement within two steps. It winds up, then slams everything nearby. Wait to stay silent.'],
+  shifter:['Shifter','Doesn’t chase you. It rebuilds the maze, opening one wall and closing another. Marked tiles show where.'],
+  worm:['Fleshworm','Crawls forward every turn and digs through dead ends. Its body is a wall, its head eats anything in its path, and it grows with every meal.'],
+  wanderer:['Wanderer','Drifts around until you get close, then gives chase.'],
+  ambusher:['Ambusher','Tries to get ahead of you and cut you off.'],
+  lurker:['Lurker','Slow, moving only every other turn, but it never gives up.']
 };
 const ITEMS={
   punch:{name:'Slash',get desc(){return SKIN.slash.desc;},price:40},

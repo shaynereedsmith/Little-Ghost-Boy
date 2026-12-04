@@ -7,7 +7,7 @@
    The hero is Shayne's animated Little Ghost Boy (lgb-big.aseprite: 64x64 frames, frame 1 the resting pose, frames
    2-5 a cape flourish at 100 ms each). Cropped to the area the frames use and scaled up SCENE_SCALE times; it rests on
    frame 1 and plays the flourish now and then at random (no bounce, no shadow). The normal sprite is a fallback. */
-const SCENE_SCALE=10,SCENE_FRAME_MS=100;
+const SCENE_SCALE=5,SCENE_FRAME_MS=100; // 5 until Shayne's double-size version arrives (then that art at 5 is the same size as now)
 let sceneCrop=null,sceneTimer=0;
 let lastSceneZone=-99;
 const sceneEl=el('div');sceneEl.id='scene';sceneEl.setAttribute('role','dialog');
