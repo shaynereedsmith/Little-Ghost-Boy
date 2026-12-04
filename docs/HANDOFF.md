@@ -30,7 +30,8 @@ able to carry on without asking.
 - Links:
   - Playtest site (public, no sign-in, deploys every push to main): https://little-ghost-boy.shaynereedsmith-9f5.workers.dev
   - Prototype (Claude artifact, private to Shayne): https://claude.ai/artifact/G7jEPYwBQ9aukJPAfNiBya
-  - Test links: `?try=<type>` practice with one monster type (hopper, thumper, shifter, dasher, chaser; no saving,
+  - Test links: `?try=<type>` practice with one monster type, or several (`?try=worm,shifter`) (hopper, thumper,
+    shifter, dasher, chaser, worm; no saving,
     no hearts lost, "Back to my game" returns), `?area=<key>` forces an area every zone (woods, frosty, noclip,
     shore, cliffs). Example: https://little-ghost-boy.shaynereedsmith-9f5.workers.dev/?try=shifter
   - Comparison server: https://little-ghost-boy-api.shaynereedsmith-9f5.workers.dev, dashboard at /admin (daily
@@ -61,7 +62,9 @@ able to carry on without asking.
   getting a new name and sprite from Shayne (most other strings still say "acorns": find-and-replace then).
 - **Hearts:** 5, each refills in 30 minutes. Heart ads: max 5 a day (resets at local midnight).
 - **Skills:** Slash (cut/build through the wall next to you; wording per area), Vanish (4 turns, monsters pass
-  through you), Boo blast (sends monsters within 2 tiles home; Shayne's art). Shop prices 40/60/80 acorns; an ad gives
+  through you and lose track of you, except a Skelerbell already red and shaking: it still charges, through his ghost,
+  knocking out anything in the lane, so luring a monster into its path then vanishing is a real trap; while vanished
+  only charge lanes and worms' next tiles are marked), Boo blast (sends monsters within 2 tiles home; Shayne's art). Shop prices 40/60/80 acorns; an ad gives
   3 of a skill. Acorn packs $0.99/100, $4.99/550, $9.99/1200. **Ads and purchases are still simulated.**
 - **Daily rewards:** 7-day streak by calendar day: 10 acorns, 3 Slash, 50 acorns, 3 Vanish, 100 acorns, 3 Boo blast,
   3 of each; missing a day restarts at day 1.

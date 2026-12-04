@@ -22,8 +22,8 @@ function openOverlay({title,text,body,buttons,showHero,onTick}){
 function closeOverlay(){overlay.classList.remove('open');overlayOpen=false;overlayTick=null;}
 function showTitle(){
   if(S.practice){
-    openOverlay({title:'Practice: '+INFO[S.practice][0],showHero:true,
-      text:`A zone full of ${INFO[S.practice][0]}s to try out. Nothing here is saved, and you won’t lose any hearts.`,
+    openOverlay({title:'Practice: '+practiceName(S.practice),showHero:true,
+      text:`A zone full of ${practiceName(S.practice)} to try out. Nothing here is saved, and you won’t lose any hearts.`,
       buttons:[{label:'Start practice',primary:true,fn:()=>{if(!introIfNew())roundIntro();}},{label:'Back to my game',fn:backToGame}]});
     const tag=el('p','build-tag');tag.textContent='Version '+BUILD;ovActions.appendChild(tag);
     return;

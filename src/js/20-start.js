@@ -8,7 +8,7 @@ Promise.all(Object.entries(ASSETS).map(([k,src])=>new Promise(res=>{const i=new 
   const saved=load();
   if(saved)S=saved;else{S=makeZone(1);S.preview=true;}
   const tryType=new URLSearchParams(location.search).get('try');
-  if(tryType&&INFO[tryType])S=makePractice(tryType);
+  if(tryType&&practiceTypes(tryType).length)S=makePractice(practiceTypes(tryType).join(','));
   heroHidden=S.mode==='caught'||(!S.preview&&S.mode==='play');
   if(heroHidden&&S.mode==='play')S.enemies.forEach(e=>hiddenEnemies.add(e));
   paintTitleHero();fit();updHud();computeDanger();showTitle();

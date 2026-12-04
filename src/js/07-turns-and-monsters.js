@@ -195,7 +195,7 @@ function slide(e,taken){
     const here=nx===p.x&&ny===p.y;
     if(taken.has(nx+ny*W)&&!here)break;
     e.x=nx;e.y=ny;e.dir=[dx,dy];dashTiles.add(nx+ny*W);
-    if(here)ranOver=true; // it plows right through him to the end of the hall
+    if(here&&S.vanish===0)ranOver=true; // it plows right through him to the end of the hall (or through his ghost, if vanished)
   }
   e.cool=1;
   e.dashFx={t0:performance.now(),dir:[dx,dy],x0:sx,y0:sy};
@@ -303,7 +303,7 @@ function losDir(e,p){
 function setAims(){
   for(const e of S.enemies){
     if(e.type!=='dasher')continue;
-    if(e.wind>0&&e.aim&&!e.rest&&!e.scared&&S.vanish===0)continue; // already committed to this charge
+    if(e.wind>0&&e.aim&&!e.rest&&!e.scared&&(S.vanish===0||e.wind===2))continue; // already committed to this charge
     e.aim=null;e.wind=0;
     if(e.rest||e.scared||S.vanish>0||e.cool>0)continue;
     e.aim=losDir(e,S.player);if(e.aim){e.wind=1;Snd.play('alert');}
@@ -352,7 +352,7 @@ function moveEnemies(playerMoved){
       shifterStep(e,taken,shifts);
     } else if(e.type==='dasher'){
       // a locked-on Skelerbell waits for everyone else, then charges below
-      if(!(e.aim&&!hidden)&&e.cool>0)e.cool--;
+      if(!(e.aim&&(!hidden||e.wind===2))&&e.cool>0)e.cool--;
     } else if(e.type==='hopper'){
       if(!hidden){
         if(e.charge<3)e.charge++;
@@ -377,7 +377,8 @@ function moveEnemies(playerMoved){
   // Skelerbells charge last, after everyone else has stepped, so any monster in the lane gets hit
   for(const e of S.enemies){
     if(e.type!=='dasher'||e.rest||e.scared)continue;
-    if(e.aim&&!hidden){
+    // (a Skelerbell already red and shaking charges even if he vanished: it's committed)
+    if(e.aim&&(!hidden||e.wind===2)){
       // two warning turns: it notices you (wind 1), then turns red and shakes (wind 2), then charges
       if(e.wind===1){e.wind=2;Snd.play('windup');continue;}
       taken.delete(e.x+e.y*W);slide(e,taken);Snd.play('dash');taken.add(e.x+e.y*W);
@@ -420,10 +421,12 @@ function thump(e){
 }
 function computeDanger(){
   danger=[];
-  if(!S||S.preview||S.mode!=='play'||S.vanish>0||cinematic)return;
+  if(!S||S.preview||S.mode!=='play'||cinematic)return;
+  const ghost=S.vanish>0; // vanished: monsters can't hurt him, so only show what can still hit other monsters
   const p=S.player,nt=S.turn+1;
   for(const e of S.enemies){
     if(e.rest||e.scared)continue;
+    if(ghost&&!isWorm(e)&&!(e.type==='dasher'&&e.wind===2&&e.aim))continue;
     if(isWorm(e)){
       if(!e.next)planWorm(e);
       if(e.next)danger.push([e.next[0],e.next[1],1]);
