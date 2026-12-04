@@ -173,8 +173,8 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 `npx -y wrangler@4 dev --local` in server/ (use a copy of wrangler.jsonc with a dummy database id).
 
 ## Open tasks
-- Shayne to decide on the Fleshworm's look in play (maybe a tail frame or crawl frames), and draw a big
-  sleepy Little Ghost Boy for the Nap time scene (it uses the celebration animation for now).
+- Shayne is drawing a double-size version of the scene's Little Ghost Boy animation (swap it into lgb-big; keep
+  SCENE_SCALE 5). Maybe later: a sleepy one for Nap time, and Fleshworm tail or crawl frames.
 - Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and
   try a spotlight tip and the clear screen on a phone.
 - Shayne to check the Thumper's look in play (`?try=thumper`); maybe a slam frame or listening frame later.
