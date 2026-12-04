@@ -4,7 +4,8 @@
    most players, from the comparison server), a clean-streak milestone (every 5) or a new best clean streak (3+), and
    never within 3 zones of the last one except for a finale. When hearts run out, a cozy nap version shows first
    instead, so waiting feels gentle rather than like a punishment.
-   The hero is the normal sprite scaled up until Shayne draws a big animated one (swap it in drawSceneHero). */
+   The hero is Shayne's big Little Ghost Boy (lgb-big.aseprite, 64x96, one frame for now), shown at exactly 3x;
+   the normal sprite scaled up is only a fallback if it doesn't load. */
 let lastSceneZone=-99;
 const sceneEl=el('div');sceneEl.id='scene';sceneEl.setAttribute('role','dialog');
 sceneEl.innerHTML=`<div class="sc-rays"></div><div class="sc-glow"></div><div class="sc-moon"></div>
@@ -12,9 +13,12 @@ sceneEl.innerHTML=`<div class="sc-rays"></div><div class="sc-glow"></div><div cl
   <h2 class="sc-title"></h2><p class="sc-line"></p><span class="sc-tap">Tap to continue</span>`;
 document.body.appendChild(sceneEl);
 function drawSceneHero(){
-  const c=sceneEl.querySelector('.sc-hero'),x=c.getContext('2d');
-  x.imageSmoothingEnabled=false;x.clearRect(0,0,24,24);
-  if(IMG.lgb)x.drawImage(IMG.lgb,12,12,24,24,0,0,24,24); // frame 1 (facing down), cropped to the ghost
+  const c=sceneEl.querySelector('.sc-hero'),big=IMG.lgb_big,w=big?64:24,h=big?96:24,k=big?3:10;
+  c.width=w;c.height=h;c.style.width=w*k+'px';c.style.height=h*k+'px';
+  sceneEl.querySelector('.sc-stage').style.cssText=`width:${w*k}px;height:${h*k+16}px`;
+  const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,w,h);
+  if(big)x.drawImage(big,0,0);
+  else if(IMG.lgb)x.drawImage(IMG.lgb,12,12,24,24,0,0,24,24); // frame 1 (facing down), cropped to the ghost
 }
 // line: plain text, or [before, highlighted number, after]
 function showScene(kind,title,line,done){

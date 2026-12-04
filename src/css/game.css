@@ -252,14 +252,14 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
   background:radial-gradient(circle,rgba(255,236,170,.75),rgba(255,207,110,0) 70%);animation:sc-pulse 1.6s ease-in-out infinite}
 @keyframes sc-spin{to{transform:rotate(360deg)}}
 @keyframes sc-pulse{50%{transform:scale(1.12);opacity:.8}}
-#scene .sc-stage{position:relative;width:240px;height:260px;margin-top:-4vh}
-#scene .sc-hero{position:absolute;left:0;top:0;width:240px;height:240px;image-rendering:pixelated;transform-origin:50% 100%;
+#scene .sc-stage{position:relative;width:240px;height:260px;margin-top:-2vh}
+#scene .sc-hero{position:absolute;left:0;top:0;width:240px;height:240px;image-rendering:pixelated;transform-origin:50% 100%;z-index:1;
   animation:sc-in .55s cubic-bezier(.3,1.7,.5,1) both,sc-bounce .9s ease-in-out infinite .55s}
-#scene .sc-shadow{position:absolute;left:70px;bottom:6px;width:100px;height:14px;border-radius:50%;background:rgba(0,0,0,.35);animation:sc-shadow .9s ease-in-out infinite .55s}
+#scene .sc-shadow{position:absolute;left:18%;bottom:6px;width:64%;height:16px;border-radius:50%;background:rgba(0,0,0,.35);animation:sc-shadow .9s ease-in-out infinite .55s}
 @keyframes sc-in{from{transform:translateY(60px) scale(.2);opacity:0}to{transform:none;opacity:1}}
 @keyframes sc-bounce{0%,100%{transform:translateY(0) scale(1.06,.94)}15%{transform:translateY(0) scale(1)}50%{transform:translateY(-34px) scale(.96,1.05)}85%{transform:translateY(0) scale(1)}}
 @keyframes sc-shadow{50%{transform:scale(.7);opacity:.6}}
-#scene .sc-title{position:relative;margin:6px 0 0;font-size:46px;line-height:1.05;color:#ffcf6e;text-align:center;
+#scene .sc-title{position:relative;margin:2px 0 0;font-size:44px;line-height:1.05;color:#ffcf6e;text-align:center;
   text-shadow:0 4px 0 #b8741a,0 7px 0 #120d1c;-webkit-text-stroke:2px #fff4d6;paint-order:stroke fill;padding:0 12px}
 #scene .sc-title span{display:inline-block;white-space:pre;animation:cheer-pop .42s cubic-bezier(.3,1.8,.5,1) both calc(250ms + var(--i)*55ms),
   cheer-wave 1.6s ease-in-out infinite calc(1s + var(--i)*90ms)}
