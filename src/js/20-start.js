@@ -12,6 +12,7 @@ Promise.all(Object.entries(ASSETS).map(([k,src])=>new Promise(res=>{const i=new 
   heroHidden=S.mode==='caught'||(!S.preview&&S.mode==='play');
   if(heroHidden&&S.mode==='play')S.enemies.forEach(e=>hiddenEnemies.add(e));
   paintTitleHero();fit();updHud();computeDanger();showTitle();
+  if(!S.practice)Board.init();
   requestAnimationFrame(render);
 });
 })();

@@ -1,6 +1,8 @@
 /* ---------- contextual tips ----------
-   A small banner that explains a monster the first time its trick matters, and suggests a skill
-   when it would really help. Pattern tips show once or twice; skill tips can come back now and then. */
+   Explains a monster the first time its trick matters, and suggests a skill when it would really help.
+   Pattern tips show once or twice; skill tips can come back now and then.
+   A tip pauses the game (it's turn-based, so nothing is missed): the board dims except what the tip is about
+   (its focus: tiles and characters), the skill buttons it mentions light up, and a tap anywhere carries on. */
 const TIPS={
   cornered:{max:3,text:()=>`You’re cornered! ${M.inv.vanish>0?'Vanish lets monsters pass right through you':''}${M.inv.vanish>0&&M.inv.blast>0?', or ':''}${M.inv.blast>0?'Boo blast sends nearby monsters back to their corners':''}.`},
   blast_pair:{max:2,text:()=>'Two monsters are close together. One Boo blast sends both back to where they started.'},
@@ -19,17 +21,74 @@ const TIPS={
   lurker:{max:1,text:()=>'Lurkers only move every other turn. You can outpace them, but they never stop following.'},
   wanderer:{max:1,text:()=>'Wanderers drift around until you get close, then they give chase. Give them a wide berth.'}
 };
+/* what each tip points at: tiles [x,y] and characters ('hero' or a monster), plus the skill buttons it mentions */
+const near=(e,n)=>Math.abs(e.x-S.player.x)+Math.abs(e.y-S.player.y)<=n;
+const liveMons=()=>S.enemies.filter(e=>!e.rest&&!hiddenEnemies.has(e));
+function laneTiles(e){ // a Skelerbell's lane: from it to the first wall along where it's looking
+  const out=[],d=e.aim;if(!d)return out;
+  let x=e.x+d[0],y=e.y+d[1];
+  while(S.g[y]&&S.g[y][x]===0){out.push([x,y]);x+=d[0];y+=d[1];}
+  return out;
+}
+const nearDanger=n=>danger.filter(([x,y])=>Math.abs(x-S.player.x)+Math.abs(y-S.player.y)<=n).map(([x,y])=>[x,y]);
+const TIP_FOCUS={
+  cornered:()=>({mons:liveMons().filter(e=>!e.scared&&near(e,3)),tiles:nearDanger(2),items:['vanish','blast']}),
+  blast_pair:()=>({mons:liveMons().filter(e=>Math.max(Math.abs(e.x-S.player.x),Math.abs(e.y-S.player.y))<=2),items:['blast']}),
+  slash_lane:()=>{const ds=liveMons().filter(e=>e.type==='dasher'&&e.aim);
+    const p=S.player,side=ds[0]&&ds[0].aim[0]?[[0,-1],[0,1]]:[[-1,0],[1,0]];
+    return {mons:ds,tiles:ds.flatMap(laneTiles).concat(side.map(([dx,dy])=>[p.x+dx,p.y+dy])),items:['punch']};},
+  dasher_lock:()=>{const ds=liveMons().filter(e=>e.type==='dasher'&&e.aim);return {mons:ds,tiles:ds.flatMap(laneTiles)};},
+  dasher_kill:()=>({mons:liveMons().filter(e=>e.type==='dasher')}),
+  dasher_cool:()=>({mons:liveMons().filter(e=>e.type==='dasher'&&e.cool>0)}),
+  thumper_hear:()=>{const ts=liveMons().filter(e=>e.type==='thumper'&&e.wind>0);return {mons:ts,tiles:ts.flatMap(thumpArea)};},
+  thumper_kill:()=>({mons:liveMons().filter(e=>e.type==='thumper')}),
+  shifter:()=>{const ss=liveMons().filter(e=>e.type==='shifter'&&e.site);return {mons:ss,tiles:ss.flatMap(e=>[e.site.dig,e.site.fill])};},
+  shifter_shift:()=>{const ss=liveMons().filter(e=>e.type==='shifter');return {mons:ss,tiles:ss.filter(e=>e.site).flatMap(e=>[e.site.dig,e.site.fill])};},
+  hopper_ready:()=>({mons:liveMons().filter(e=>e.type==='hopper'&&e.charge>=3),tiles:nearDanger(4)}),
+  danger_tiles:()=>({tiles:nearDanger(2)}),
+  orb:()=>({mons:liveMons()}),
+  ambusher:()=>({mons:liveMons().filter(e=>e.type==='ambusher')}),
+  lurker:()=>({mons:liveMons().filter(e=>e.type==='lurker')}),
+  wanderer:()=>({mons:liveMons().filter(e=>e.type==='wanderer')})
+};
 let tipQueue=[],lastTipTurn=-99,tipTimer=null;
-const tipEl=el('div');tipEl.id='tip';tipEl.setAttribute('role','status');stage.appendChild(tipEl);
-function hideTip(){tipEl.classList.remove('show');clearTimeout(tipTimer);}
+let spot=null; // the open tip's spotlight: {mons:Set, tiles:Set of x+y*W, t0} (the game is paused while it's set)
+const tipEl=el('div');tipEl.id='tip';tipEl.setAttribute('role','dialog');stage.appendChild(tipEl);
+const tipText=el('p','tip-text'),tipGo=el('span','tip-go');tipGo.textContent='Tap to continue';tipEl.append(tipText,tipGo);
+const tipCatch=el('div');tipCatch.id='tip-catch';document.body.appendChild(tipCatch); // a tap anywhere closes the tip
+tipCatch.addEventListener('pointerdown',e=>{e.preventDefault();closeTip();});
+function hideTip(){
+  clearTimeout(tipTimer);tipEl.classList.remove('show');tipCatch.classList.remove('on');
+  document.body.classList.remove('spotlight');document.querySelectorAll('.item-btn.spot-hi').forEach(b=>b.classList.remove('spot-hi'));
+  spot=null;
+}
+function closeTip(){
+  if(!spot||performance.now()-spot.t0<450)return; // ignore the tail end of the tap that made the move
+  Snd.play('click');hideTip();
+}
 function showTip(id){
   M.tipSeen=M.tipSeen||{};M.tipSeen[id]=(M.tipSeen[id]||0)+1;saveMeta();
-  lastTipTurn=S.turn;
-  tipEl.textContent=TIPS[id].text();
-  const top=S.player.y<S.H/2;tipEl.classList.toggle('low',top); // keep it away from Little Ghost Boy
-  tipEl.classList.add('show');Snd.play('tip');
-  clearTimeout(tipTimer);tipTimer=setTimeout(hideTip,5200);
+  lastTipTurn=S.turn;stopHold();pending=null;
+  const f=(TIP_FOCUS[id]||(()=>({})))();
+  const mons=new Set(f.mons||[]),tiles=new Set();
+  for(const [x,y] of f.tiles||[])if(x>=0&&y>=0&&x<S.W&&y<S.H)tiles.add(x+y*S.W);
+  const items=(f.items||[]).filter(i=>M.inv[i]>0);
+  spot={mons,tiles,t0:performance.now()+1e9,open:false}; // paused right away; shown once this turn's moves finish
+  const open=()=>{
+    if(!spot)return;
+    spot.t0=performance.now();spot.open=true;
+    tipText.textContent=TIPS[id].text();
+    // keep the card on the side of the board away from what it's pointing at
+    const ys=[S.player.y,...[...mons].map(e=>e.y),...[...tiles].map(i=>(i/S.W)|0)];
+    const mid=ys.reduce((a,b)=>a+b,0)/ys.length;
+    tipEl.classList.toggle('low',mid<S.H/2);
+    tipEl.classList.add('show');tipCatch.classList.add('on');document.body.classList.add('spotlight');
+    items.forEach(i=>{const b=document.querySelector(`.item-btn[data-item="${i}"]`);if(b)b.classList.add('spot-hi');});
+    Snd.play('tip');
+  };
+  clearTimeout(tipTimer);tipTimer=setTimeout(open,(anim?anim.dur:0)+120);
 }
+addEventListener('keydown',e=>{if(spot&&spot.open){e.preventDefault();e.stopImmediatePropagation();closeTip();}},true);
 function checkTips(){
   const queued=tipQueue;tipQueue=[];
   if(M.tipsOff||!S||S.preview||S.mode!=='play'||cinematic||overlayOpen)return;

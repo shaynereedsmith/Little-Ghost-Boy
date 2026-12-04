@@ -142,6 +142,7 @@ function render(now){
     if(f>=d.n){effects.splice(i,1);if(fx.done)fx.done();continue;}
     ctx.drawImage(IMG[d.img],f*d.fw,0,d.fw,d.fh,fx.x-d.ax,fx.y-d.ay,d.fw,d.fh);
   }
+  if(spot&&spot.open)drawSpotlight(now);
   // popups
   ctx.font='bold 8px "Pixelify Sans", monospace';ctx.textAlign='center';
   for(let i=popups.length-1;i>=0;i--){
@@ -234,5 +235,31 @@ function drawEnemy(e,x,y,now){
     ctx.fillStyle='#bfe6ff';
     ctx.fillRect(qx,qy,4,1);ctx.fillRect(qx+3,qy+1,1,2);ctx.fillRect(qx+1,qy+3,2,1);ctx.fillRect(qx+1,qy+4,1,1);ctx.fillRect(qx+1,qy+6,1,1);
   }
+}
+let spotCvs=null;
+/* an open tip: dim the whole board except the tiles and characters it's about, and outline those */
+function drawSpotlight(now){
+  const W=S.W,H=S.H,a=Math.min(1,(now-spot.t0)/180),holes=[];
+  for(const i of spot.tiles)holes.push([(i%W)*T,((i/W)|0)*T,T,T]);
+  const who=[...spot.mons];if(!heroHidden)who.push('hero');
+  for(const e of who){
+    const d=drawnAt.get(e);if(!d)continue;
+    const tall=d[3]; // the Windego stands two tiles tall
+    holes.push([d[0]-2,d[1]-(tall?T+2:4),T+4,T+(tall?4:6)]);
+  }
+  // the dim layer is drawn on its own canvas with the holes cut out, so overlapping holes stay lit
+  const pad=8,sw=W*T+pad*2,sh=H*T+pad*2;
+  if(!spotCvs)spotCvs=document.createElement('canvas');
+  if(spotCvs.width!==sw||spotCvs.height!==sh){spotCvs.width=sw;spotCvs.height=sh;}
+  const sc=spotCvs.getContext('2d');
+  sc.globalCompositeOperation='source-over';sc.clearRect(0,0,sw,sh);sc.fillStyle='#120d1c';sc.fillRect(0,0,sw,sh);
+  sc.globalCompositeOperation='destination-out';
+  for(const [x,y,w,h] of holes)sc.fillRect(x+pad,y+pad,w,h);
+  ctx.save();ctx.globalAlpha=0.68*a;ctx.drawImage(spotCvs,-pad,-pad);
+  // a soft pulsing outline around what it's pointing at (not the hero, who's always lit)
+  ctx.globalAlpha=a*(0.55+0.35*Math.sin(now/220));ctx.strokeStyle='#ffcf6e';ctx.lineWidth=1;
+  for(const i of spot.tiles)ctx.strokeRect((i%W)*T+0.5,((i/W)|0)*T+0.5,T-1,T-1);
+  for(const e of spot.mons){const d=drawnAt.get(e);if(d)ctx.strokeRect(d[0]-1.5,d[1]-(d[3]?T+1.5:3.5),T+3,T+(d[3]?3:5));}
+  ctx.restore();
 }
 let settledAt=0,calm=1;

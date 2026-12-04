@@ -53,7 +53,8 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1&&e.cancelable)e.preventDefault();},{passive:false});
 document.querySelectorAll('.item-btn').forEach(b=>{
-  b.addEventListener('pointerdown',e=>{e.preventDefault();useItem(b.dataset.item);});
+  // a skill the open tip suggests can be used straight from the tip: close it, then use the skill
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(spot&&spot.open&&b.classList.contains('spot-hi')){hideTip();Snd.play('click');}useItem(b.dataset.item);});
   b.addEventListener('click',e=>{if(e.detail===0)useItem(b.dataset.item);});
 });
 $('menu').addEventListener('click',openMenu);

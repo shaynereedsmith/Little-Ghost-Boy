@@ -124,7 +124,8 @@ const ICON_ROWS={
   punch:["......bb",".....bwb","....bwb.",".h.bwb..","..hwb...","..hh....",".h..h...","h......."],
   blast:["...y....",".y.y.y..","..yyy...","yyyoyyy.","..yyy...",".y.y.y..","...y....","........"],
   acorn:["...kk...",".cccccc.","cccccccc",".nnnnnn.",".nnnnnn.","..nnnn..","...nn...","........"],
-  heart:[".hh.hh..","hhhhhhh.","hhhhhhh.",".hhhhh..","..hhh...","...h....","........","........"]
+  heart:[".hh.hh..","hhhhhhh.","hhhhhhh.",".hhhhh..","..hhh...","...h....","........","........"],
+  trophy:["yyyyyyy.","yoyyyyy.","yoyyyyy.",".yyyyy..","..yyy...","...y....","..yyy...",".kkkkk.."]
 };
 ICON_ROWS.vanish=["..1111..",".111111.","11111111","11111111","11111111","11111111","11111111","11.11.11"]
   .map((r,y)=>[...r].map((c,x)=>c==='1'&&((x+y)%2===0||y===0||x===0||x===7)?'v':'.').join(''));
@@ -143,7 +144,7 @@ function iconURL(rows,map){
 const ICON={};
 ICON.heart=iconURL(ICON_ROWS.heart,{h:'#ff5d7a'});
 ICON.heartEmpty=iconURL(ICON_ROWS.heart,{h:'#b3a6cc'});
-for(const k of ['punch','vanish','blast','acorn'])ICON[k]=iconURL(ICON_ROWS[k],ICON_MAP);
+for(const k of ['punch','vanish','blast','acorn','trophy'])ICON[k]=iconURL(ICON_ROWS[k],ICON_MAP);
 function iconImg(src){const i=new Image();i.src=src;i.alt='';return i;}
 function hash(x,y,s){
   let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(s|0,982451653);

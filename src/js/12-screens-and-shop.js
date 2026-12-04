@@ -3,7 +3,7 @@ const overlay=$('overlay'),ovTitle=$('ov-title'),ovText=$('ov-text'),ovBody=$('o
 function openOverlay({title,text,body,buttons,showHero,onTick}){
   pending=null;hideTip();
   hero.style.display=showHero?'':'none';
-  ovTitle.textContent=title;
+  ovTitle.textContent=title;ovTitle.className='';
   ovText.textContent=text||'';ovText.hidden=!text;
   ovBody.innerHTML='';if(body)ovBody.appendChild(body);
   ovActions.innerHTML='';
@@ -81,12 +81,75 @@ function showClear(){
       buttons:[{label:'Practice again',primary:true,fn:()=>{S=makePractice(S.practice);startZone();}},{label:'Back to my game',fn:backToGame}]});
     return;
   }
-  const finale=stageOf(S.zone)===SET_LEN;
-  openOverlay({title:finale?`Set ${setOf(S.zone)} complete!`:`Zone ${zoneLabel(S.zone)} cleared`,
-    text:(finale?`+${S.reward} acorns, including a set bonus. Set ${setOf(S.zone)+1} starts gentle again, but every stage is a notch tougher.`
-      :`+${S.reward} acorns${S.swarm?', including a swarm bonus':''}. Next up: stage ${stageOf(S.zone)+1} of ${SET_LEN}.`)
-      +(S.streakMsg?'\n\n'+S.streakMsg:'')+(S.compareMsg?'\n\n'+S.compareMsg:''),
-    buttons:[{label:`Enter zone ${zoneLabel(S.zone+1)}`,primary:true,fn:nextZone}]});
+  const finale=stageOf(S.zone)===SET_LEN,z=S.zone;
+  // the card: a cheer that bounces in letter by letter, which zone you cleared, the reward counting up while
+  // acorns fly into the counter at the top, then what's next and any streak or comparison news
+  const body=el('div','clear-card');
+  const sub=el('div','clear-sub');sub.textContent=finale?`Set ${setOf(z)} complete!`:`Zone ${zoneLabel(z)} cleared`;
+  const row=el('div','reward-row'),ico=iconImg(ICON.acorn),num=el('span','reward-num'),lbl=el('span','reward-lbl');
+  lbl.textContent=CURRENCY;row.append(ico,num,lbl);
+  const note=el('p','clear-note');
+  note.textContent=finale?`Including a set bonus! Set ${setOf(z)+1} starts gentle again, but every stage is a notch tougher.`
+    :(S.swarm?'Including a swarm bonus! ':'')+`Next up: stage ${stageOf(z)+1} of ${SET_LEN}.`;
+  const msgs=el('p','clear-msgs');msgs.id='clear-msgs';msgs.textContent=[S.streakMsg,S.compareMsg].filter(Boolean).join('\n\n');
+  body.append(sub,row,note,msgs);
+  if(Board.on()&&Board.today()>0){const bl=el('p','clear-board');bl.append('Sparks today: ');const b=el('b');b.textContent=Board.today().toLocaleString();bl.append(b);body.appendChild(bl);}
+  openOverlay({title:finale?'Amazing!':CHEERS[z%CHEERS.length],body,
+    buttons:[{label:`Enter zone ${zoneLabel(z+1)}`,primary:true,fn:()=>{finishAcorns();nextZone();}},
+      Board.on()&&{label:'Daily board',fn:()=>{finishAcorns();Board.open();}}].filter(Boolean)});
+  bounceTitle();Snd.play('cheer');
+  if(finale)setTimeout(()=>{if(S.zone===z&&overlayOpen)burstConfetti();},250);
+  const fly=acornHold!=null;num.textContent='+'+(fly?0:S.reward);
+  if(fly)setTimeout(()=>{if(S.zone===z&&S.mode==='clear')rewardRun(S.reward,num,ico);},450);
+}
+const CURRENCY='acorns'; // the currency's name on the clear screen (it's getting a new name and sprite soon)
+const CHEERS=['Great job!','Spook-tacular!','Boo-tiful!','Nice moves!','Ghostly good!','Sparkly!','Wow!','You did it!'];
+// split the card's title into letters that pop in one after another, then keep a gentle wave going
+function bounceTitle(){
+  const t=ovTitle.textContent;ovTitle.textContent='';ovTitle.className='cheer-title';
+  [...t].forEach((ch,i)=>{const s=el('span');s.textContent=ch;s.style.setProperty('--i',i);ovTitle.appendChild(s);});
+}
+// the reward: the card's number counts up with climbing ticks while acorns fly from it to the counter at the top,
+// which goes up as each one lands
+let rewardTimers=[];
+function rewardRun(n,num,from){
+  const hud=$('acorn-ico'),btn=$('acorn-btn'),start=acornHold,flights=Math.min(n,14),dur=1100;
+  btn.classList.add('lift');
+  const t0=performance.now();
+  const tick=()=>{
+    const k=Math.min(1,(performance.now()-t0)/dur),v=Math.round(n*k*(2-k));
+    if('+'+v!==num.textContent){num.textContent='+'+v;Snd.play('count',1+0.8*k);}
+    if(k<1)rewardTimers.push(requestAnimationFrame(tick));
+    else{num.classList.add('done');Snd.play('coin');}
+  };
+  rewardTimers.push(requestAnimationFrame(tick));
+  const a=from.getBoundingClientRect(),b=hud.getBoundingClientRect();
+  let landed=0;
+  for(let i=0;i<flights;i++){
+    rewardTimers.push(setTimeout(()=>{
+      const im=iconImg(ICON.acorn);im.className='flying-acorn';document.body.appendChild(im);
+      const x0=a.left+a.width/2+(Math.random()-.5)*30,y0=a.top+a.height/2,x1=b.left+b.width/2,y1=b.top+b.height/2;
+      const mx=(x0+x1)/2+(Math.random()-.5)*120,my=Math.min(y0,y1)-40-Math.random()*60;
+      const anim_=im.animate([
+        {transform:`translate(${x0}px,${y0}px) scale(.6)`,opacity:0},
+        {transform:`translate(${mx}px,${my}px) scale(1.5)`,opacity:1,offset:.45},
+        {transform:`translate(${x1}px,${y1}px) scale(.9)`,opacity:1}
+      ],{duration:620,easing:'cubic-bezier(.45,0,.6,1)'});
+      anim_.onfinish=()=>{
+        im.remove();landed++;
+        acornHold=landed>=flights?null:start+Math.round(n*landed/flights);updHud();
+        btn.classList.remove('bump');void btn.offsetWidth;btn.classList.add('bump');
+        Snd.play('land',1+landed*0.04);
+        if(landed>=flights)setTimeout(()=>btn.classList.remove('lift'),300);
+      };
+    },120+i*70));
+  }
+}
+// leaving the clear screen early: drop any acorns still in the air and show the full count
+function finishAcorns(){
+  rewardTimers.forEach(t=>{clearTimeout(t);cancelAnimationFrame(t);});rewardTimers=[];
+  document.querySelectorAll('.flying-acorn').forEach(e=>e.remove());
+  acornHold=null;$('acorn-btn').classList.remove('lift','bump');updHud();
 }
 function openMenu(){
   if(overlayOpen||!S||S.preview||cinematic)return;

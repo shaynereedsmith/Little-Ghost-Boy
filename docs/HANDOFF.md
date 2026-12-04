@@ -33,7 +33,8 @@ able to carry on without asking.
   - Test links: `?try=<type>` practice with one monster type (hopper, thumper, shifter, dasher, chaser; no saving,
     no hearts lost, "Back to my game" returns), `?area=<key>` forces an area every zone (woods, frosty, noclip,
     shore, cliffs). Example: https://little-ghost-boy.shaynereedsmith-9f5.workers.dev/?try=shifter
-  - Comparison server: https://little-ghost-boy-api.shaynereedsmith-9f5.workers.dev, stats dashboard at /admin
+  - Comparison server: https://little-ghost-boy-api.shaynereedsmith-9f5.workers.dev, dashboard at /admin (daily
+    board turnout, reported and newest names with Keep/Random/Rename, and zone stats)
     (Shayne has the ADMIN_KEY; never ask for it in chat or store it anywhere).
 - Shayne's other game is ArithmaFish (`shaynereedsmith/arithmafish`), set up the same way; its docs/HANDOFF.md is
   the model for this file.
@@ -51,6 +52,10 @@ able to carry on without asking.
   (rotates: 2-6 Blobfish, 3-8 Skelerbell, 4-6 Shifter, 5-4 Thumper, ...) plus a Windego or two, one more monster than
   usual (not for Skelerbell swarms), a gold "X swarm!" banner and a 15-acorn bonus.
 - **Rewards:** acorns per clear (10 + 2×zone, +25 for a set finale, +15 swarm).
+- **Clear screen:** a cheer that bounces in letter by letter (CHEERS in 12; "Amazing!" + extra confetti for a set
+  finale), the reward counting up with climbing ticks while acorns fly into the HUD counter (acornHold in 14 keeps the
+  counter behind until they land; finishAcorns() if the player leaves early). CURRENCY in 12 names it; acorns are
+  getting a new name and sprite from Shayne (most other strings still say "acorns": find-and-replace then).
 - **Hearts:** 5, each refills in 30 minutes. Heart ads: max 5 a day (resets at local midnight).
 - **Skills:** Slash (cut/build through the wall next to you; wording per area), Vanish (4 turns, monsters pass
   through you), Boo blast (sends monsters within 2 tiles home; Shayne's art). Shop prices 40/60/80 acorns; an ad gives
@@ -61,7 +66,21 @@ able to carry on without asking.
   the clear and caught screens.
 - **Player comparisons:** after each clear the game sends an anonymous tally to the server; once a zone has 20 clears
   the clear screen adds e.g. "You cleared it in fewer moves than 72% of players." Offline it's skipped.
-- **Tips:** 16 contextual tips (10-tips.js), each shown a limited number of times.
+  The server's answer also carries the next zone's stats (`next`), and about one zone in three (never two in a row)
+  the "Entering zone" card shows a challenge line, e.g. "Only 30% of players clear this zone without using a skill.
+  Can you?" (Compare.preview in 13-compare.js; the card stays up 3 s instead of 1.15 s).
+- **Daily sparks board** (13-daily-board.js + server/src/board.js, modeled on ArithmaFish's): every spark collected
+  today counts (not practice), days run midnight to midnight US Eastern, top 20 shown with your row. Trophy button in
+  the HUD (hidden when API_URL is empty); "Sparks today" + a Daily board button on the clear card. Players get an
+  id + token on first use (no sign-in) and type a name (3–16 letters/numbers, ArithmaFish's word filter in
+  server/src/words.js, with a "use a nickname, not your real name" note) or roll a random one. A ⚑ reports a name:
+  it shows as "Ghost 1A2B" until Shayne keeps or renames it on /admin. Prizes (BOARD_PRIZES): 1st 300 acorns + one of
+  every skill, 2nd 150 + Vanish + Boo blast, 3rd 75 + Boo blast, on days with at least MIN_PLAYERS (5) players,
+  collected in the game within 7 days (red dot on the trophy; a popup at launch). Players can delete their board data
+  from the board. Sparks post in batches (8 a second at most, 40,000 a day); offline sparks wait and post later.
+- **Tips:** 16 contextual tips (10-tips.js), each shown a limited number of times. A tip pauses the game: the board
+  dims except what it's about (TIP_FOCUS: tiles and monsters, plus the hero), skill buttons it suggests pulse (tapping
+  one closes the tip and uses it), and any tap or key carries on. The card sits on the side away from the focus.
 - **Sound:** synthesized effects and two music tracks: Hollow Lanterns (default) and Night House.
 - **Title screen** shows the build version (commit + time).
 
@@ -96,7 +115,8 @@ able to carry on without asking.
 ## Saves (never break them)
 localStorage `lgb-save-v1` (the current zone) and `lgb-meta-v1` (acorns, skills, hearts, heart ads today, daily
 streak, clean streak, areas seen, settings). Adding a field with a safe default is fine; renaming a key or changing a
-shape needs a migration. Transient effect fields are cleared on load.
+shape needs a migration. Transient effect fields are cleared on load. The daily board keeps its own keys:
+`lgb-player-v1` (board id, token, name) and `lgb-board-v1` (sparks not yet posted, this device's count today).
 
 ## Phone apps (Capacitor)
 android/ and ios/ wrap dist/ (app id `com.shaynereedsmith.littleghostboy`, permanent once published). The Capacitor
@@ -108,12 +128,16 @@ The workspace can't download the Android SDK, so Android builds happen only on G
 
 ## Comparison server (server/)
 Cloudflare Worker `little-ghost-boy-api` + D1 `little-ghost-boy-db` (id in server/wrangler.jsonc). Anonymous running
-tallies per zone (no ids or names; young players). POST /v1/clear, GET /admin (dashboard), GET /admin/zones (JSON).
-MIN_CLEARS 20. Cloudflare project path `/server`; `keep_vars` keeps dashboard variables; ADMIN_KEY is a Secret.
+tallies per zone (no ids or names). POST /v1/clear, GET /admin (dashboard), GET /admin/zones (JSON).
+MIN_CLEARS 20. The daily board (board.js, endpoints listed at its top) adds players/scores/reports tables (created on
+first use) with names; MIN_PLAYERS 5 and BOARD_TZ America/New_York are vars in wrangler.jsonc. Cloudflare project path `/server`; `keep_vars` keeps dashboard variables; ADMIN_KEY is a Secret.
 The workspace proxy can't reach workers.dev, so Shayne checks live server behavior; test locally with
 `npx -y wrangler@4 dev --local` in server/ (use a copy of wrangler.jsonc with a dummy database id).
 
 ## Open tasks
+- Shayne to send the new currency sprite and name (replacing acorns), then rename it everywhere.
+- Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and
+  try a spotlight tip and the clear screen on a phone.
 - Shayne to check the Thumper's look in play (`?try=thumper`); maybe a slam frame or listening frame later.
 - Decide whether to cut Wanderer, Ambusher, Lurker (they unlock at 31/41/51 for now).
 - Store release: real ads (AdMob) and purchases (RevenueCat or native), app icon and launch screen, store pages,

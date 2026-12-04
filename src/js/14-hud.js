@@ -18,9 +18,10 @@ function updStatus(){
   else t=`${S.sparksLeft} ${S.sparksLeft===1?'spark':'sparks'} left`;
   $('status').textContent=t;
 }
+let acornHold=null; // while a zone's reward flies to the counter, the counter shows this instead of M.acorns
 function updHud(){
   $('zone').textContent=S.practice?'Try':zoneLabel(S.zone);
-  $('acorns').textContent=M.acorns.toLocaleString();
+  $('acorns').textContent=(acornHold??M.acorns).toLocaleString();
   updHearts();
   $('bar').style.width=((S.sparksTotal-S.sparksLeft)/S.sparksTotal*100)+'%';
   updStatus();

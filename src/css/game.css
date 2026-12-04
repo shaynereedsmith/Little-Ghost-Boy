@@ -143,6 +143,11 @@ button:disabled{opacity:.5;cursor:default}
 #zone-card .zc-big{font-size:58px;font-weight:700;line-height:1;margin:8px 0;color:#ffcf6e}
 #zone-card.show .zc-big{animation:zc-pop .5s steps(6) both}
 #zone-card.show .zc-small{animation:zc-fade .4s steps(4) both .15s}
+/* how other players did on this zone: a little speech-bubble-ish card under the zone name */
+#zone-card .zc-stat{margin-top:22px;max-width:min(86vw,330px);padding:10px 14px;border:3px solid #ffcf6e;border-radius:8px;
+  background:#2a2140;color:#efe8fb;font-size:17px;line-height:1.35;box-shadow:0 3px 0 #120d1c}
+#zone-card.show .zc-stat{animation:zc-stat-in .45s steps(5) both .45s}
+@keyframes zc-stat-in{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes zc-pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes zc-fade{from{opacity:0}to{opacity:1}}
 #tip{position:absolute;left:50%;top:8px;transform:translate(-50%,-6px);width:max-content;max-width:min(92%,340px);
@@ -150,9 +155,85 @@ button:disabled{opacity:.5;cursor:default}
   padding:8px 12px;font-size:14px;line-height:1.3;text-align:center;opacity:0;pointer-events:none;z-index:5;
   transition:opacity .2s steps(3),transform .2s steps(3)}
 #tip.low{top:auto;bottom:16px}
-#tip.show{opacity:1;transform:translate(-50%,0)}
+#tip.show{opacity:1;transform:translate(-50%,0);z-index:31}
+#tip .tip-text{margin:0}
+#tip .tip-go{display:block;margin-top:6px;font-size:12px;color:var(--ink-soft);animation:tip-blink 1.2s steps(2) infinite}
+@keyframes tip-blink{50%{opacity:.45}}
+/* while a tip is open: everything outside the board dims too, except the skill buttons the tip mentions */
+#tip-catch{position:fixed;inset:0;z-index:30;display:none}
+#tip-catch.on{display:block}
+body.spotlight header,body.spotlight .progress,body.spotlight .controls .pxbtn:not(.spot-hi){opacity:.35;transition:opacity .2s steps(3)}
+body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pulse .9s steps(4) infinite}
+@keyframes spot-pulse{50%{box-shadow:0 0 0 4px #ffcf6e,0 3px 0 var(--frame)}}
 /* swarm zones: a banner across the board as the zone begins */
 .swarm-banner{position:absolute;left:0;right:0;top:42%;margin:0 auto;width:max-content;max-width:90%;padding:10px 22px;
   background:#1b1428;color:#ffd23f;border:3px solid #ffd23f;border-radius:6px;font-size:28px;font-weight:700;
   text-align:center;pointer-events:none;z-index:5;animation:swarm-in 2.6s ease forwards}
 @keyframes swarm-in{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+
+/* ---------- the zone-clear card ---------- */
+.card h1.cheer-title{font-size:34px;color:#e8a325;text-shadow:2px 2px 0 var(--frame);margin:2px 0 4px}
+.cheer-title span{display:inline-block;white-space:pre;animation:cheer-pop .38s cubic-bezier(.3,1.8,.5,1) both calc(var(--i)*45ms),
+  cheer-wave 1.6s ease-in-out infinite calc(600ms + var(--i)*90ms)}
+@keyframes cheer-pop{from{transform:translateY(-26px) scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes cheer-wave{0%,100%{transform:none}25%{transform:translateY(-4px)}}
+.clear-card{margin:0 0 14px}
+.clear-sub{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:10px;animation:zc-fade .3s steps(3) both .25s}
+.reward-row{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;margin:0 auto 12px;width:max-content;
+  background:#fff4d6;border:3px solid var(--frame);border-radius:8px;box-shadow:0 3px 0 var(--frame);animation:cheer-pop .4s cubic-bezier(.3,1.8,.5,1) both .3s}
+.reward-row img{width:34px;height:34px}
+.reward-num{font-size:34px;font-weight:700;min-width:2.6em;text-align:left;font-variant-numeric:tabular-nums;color:#b8741a}
+.reward-num.done{animation:num-done .35s steps(4)}
+@keyframes num-done{50%{transform:scale(1.25)}}
+.reward-lbl{font-size:17px;color:var(--ink-soft)}
+.clear-note,.clear-msgs{margin:0 0 8px;font-size:16px;line-height:1.4;color:var(--ink-soft);white-space:pre-line}
+.clear-msgs:empty{display:none}
+.flying-acorn{position:fixed;left:-13px;top:-13px;width:26px;height:26px;z-index:60;pointer-events:none}
+/* the counter at the top shows over the scrim while acorns land in it */
+#acorn-btn.lift{position:relative;z-index:50}
+#acorn-btn.bump .acorn-val{animation:acorn-bump .22s steps(3)}
+@keyframes acorn-bump{50%{transform:scale(1.22)}}
+@media (prefers-reduced-motion:reduce){.cheer-title span{animation:none}}
+
+/* ---------- the daily board ---------- */
+#board-btn{position:relative;display:grid;place-items:center;margin-left:-6px}
+#board-btn img{width:22px;height:22px}
+#board-btn .dot{position:absolute;top:-5px;right:-5px;width:13px;height:13px;border-radius:50%;background:#ff5d6c;border:2px solid var(--frame)}
+#board-btn .dot[hidden],#board-btn[hidden]{display:none}
+.lb{text-align:left;margin:0 0 12px}
+.lb-sub{margin:0 0 10px;font-size:14px;color:var(--ink-soft);text-align:center}
+.lb-list{border:3px solid var(--frame);border-radius:8px;overflow:hidden;margin:0 0 10px}
+.lb-row{display:grid;grid-template-columns:30px 1fr auto 26px;gap:6px;align-items:center;padding:6px 8px;font-size:16px;border-top:2px solid #e6ddf3}
+.lb-row:first-child{border-top:0}
+.lb-row .pl{font-weight:700;color:var(--ink-soft);text-align:right}
+.lb-row.p1 .pl{color:#d39a1c}.lb-row.p2 .pl{color:#8d97a8}.lb-row.p3 .pl{color:#b0703a}
+.lb-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-row .sc{font-weight:700;font-variant-numeric:tabular-nums}
+.lb-row.me{background:#fff4d6}
+.lb-row .rp{border:0;background:none;color:var(--ink-soft);font:inherit;font-size:13px;cursor:pointer;padding:2px}
+.lb-gap{text-align:center;color:var(--ink-soft);padding:2px;font-size:14px}
+.lb-note{margin:0 0 6px;font-size:13px;line-height:1.35;color:var(--ink-soft)}
+.lb-name{display:flex;gap:6px;margin:0 0 8px}
+.lb-name input{flex:1;min-width:0;font:inherit;font-size:18px;padding:8px 10px;border:3px solid var(--frame);border-radius:8px;background:#fff;color:var(--ink)}
+.lb-err{color:#c23a48;font-size:14px;margin:0 0 8px;min-height:1em}
+.clear-board{margin:2px 0 0;font-size:15px;color:var(--ink-soft)}
+.clear-board b{color:var(--ink)}
+/* narrow phones: the trophy button made the HUD tight, so everything squeezes a little */
+#zone{white-space:nowrap}
+@media (max-width:389px){
+  .hud{gap:8px}
+  .hud .val{font-size:19px}
+  .hearts-row img{width:14px;height:14px}
+  .heart-timer{font-size:11px}
+  .hud .icon-btn{width:38px;height:38px}
+  #board-btn{margin-left:-3px}
+}
+@media (max-width:345px){
+  .hud{gap:6px}
+  .hud .val{font-size:17px}
+  .acorn-val img{width:15px;height:15px}
+  #acorn-btn .acorn-val::after{display:none}
+  .hearts-row img{width:12px;height:12px}
+  .hud .icon-btn{width:34px;height:34px;font-size:13px}
+  #board-btn img{width:18px;height:18px}
+}

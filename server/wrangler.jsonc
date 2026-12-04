@@ -11,6 +11,8 @@
     }
   ],
   "vars": {
-    "MIN_CLEARS": "20"   // a zone needs this many clears before the game shows comparisons for it
+    "MIN_CLEARS": "20",   // a zone needs this many clears before the game shows comparisons for it
+    "MIN_PLAYERS": "5",   // the daily board gives prizes only on days at least this many people played
+    "BOARD_TZ": "America/New_York"   // the daily board's days run midnight to midnight here
   }
 }

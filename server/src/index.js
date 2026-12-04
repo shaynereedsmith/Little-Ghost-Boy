@@ -1,4 +1,5 @@
-/* Little Ghost Boy API: anonymous "how you did compared to other players" numbers.
+/* (The daily sparks board's endpoints are listed in board.js.)
+   Little Ghost Boy API: anonymous "how you did compared to other players" numbers.
    No players, ids or names: each clear adds to running tallies per zone, and the reply compares this clear
    with the clears before it.
 
@@ -7,6 +8,7 @@
         cleanPct:   % of clears of this zone without getting caught
         noSkillPct: % of clears of this zone without using a skill
         Each is null until the zone has MIN_CLEARS clears.
+        next:       {z, n, cleanPct, noSkillPct} for the zone after this one, or null under MIN_CLEARS
    GET  /admin        the stats dashboard (asks for the ADMIN_KEY)
    GET  /admin/zones  (Authorization: Admin <ADMIN_KEY>)  -> per zone: clears, clean %, no-skill %, median moves per spark
 
@@ -15,11 +17,13 @@
      moves(zone, bucket, n)                    clears per zone by moves per spark, in tenths (10 = 1.0 moves a spark)
    Each clear costs 1 request and 2 row writes. */
 import {ADMIN_PAGE} from './admin-page.js';
+import {board,BOARD_SCHEMA} from './board.js';
 const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization'};
 const json=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'Content-Type':'application/json',...CORS}});
 const SCHEMA=[
   'CREATE TABLE IF NOT EXISTS zones (zone INTEGER PRIMARY KEY, plays INTEGER NOT NULL DEFAULT 0, clean INTEGER NOT NULL DEFAULT 0, noskill INTEGER NOT NULL DEFAULT 0)',
-  'CREATE TABLE IF NOT EXISTS moves (zone INTEGER NOT NULL, bucket INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (zone, bucket))'
+  'CREATE TABLE IF NOT EXISTS moves (zone INTEGER NOT NULL, bucket INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (zone, bucket))',
+  ...BOARD_SCHEMA
 ];
 let ready=false;
 async function setup(db){if(ready)return;await db.batch(SCHEMA.map(s=>db.prepare(s)));ready=true;}
@@ -35,9 +39,10 @@ async function clear(req,env){
   const zone=Math.min(z,1000),bucket=Math.min(300,Math.round(10*moves/sparks)),db=env.DB;
   await setup(db);
   // read the tallies before this clear, then add it
-  const [zr,mr]=await db.batch([
+  const [zr,mr,nr]=await db.batch([
     db.prepare('SELECT plays, clean, noskill FROM zones WHERE zone=?').bind(zone),
-    db.prepare('SELECT bucket, n FROM moves WHERE zone=?').bind(zone)
+    db.prepare('SELECT bucket, n FROM moves WHERE zone=?').bind(zone),
+    db.prepare('SELECT plays, clean, noskill FROM zones WHERE zone=?').bind(zone+1)
   ]);
   await db.batch([
     db.prepare('INSERT INTO zones (zone, plays, clean, noskill) VALUES (?, 1, ?, ?) ON CONFLICT(zone) DO UPDATE SET plays=plays+1, clean=clean+excluded.clean, noskill=noskill+excluded.noskill')
@@ -45,10 +50,12 @@ async function clear(req,env){
     db.prepare('INSERT INTO moves (zone, bucket, n) VALUES (?, ?, 1) ON CONFLICT(zone, bucket) DO UPDATE SET n=n+1').bind(zone,bucket)
   ]);
   const t=zr.results[0]||{plays:0,clean:0,noskill:0},min=+env.MIN_CLEARS||20;
-  if(t.plays<min)return json({n:t.plays,movesPct:null,cleanPct:null,noSkillPct:null});
+  // the zone the player is about to enter, for the line on its "Entering" card (null until it has enough clears)
+  const nt=nr.results[0],next=nt&&nt.plays>=min?{z:zone+1,n:nt.plays,cleanPct:pct(nt.clean,nt.plays),noSkillPct:pct(nt.noskill,nt.plays)}:null;
+  if(t.plays<min)return json({n:t.plays,movesPct:null,cleanPct:null,noSkillPct:null,next});
   let worse=0,same=0,all=0;
   for(const r of mr.results){all+=r.n;if(r.bucket>bucket)worse+=r.n;else if(r.bucket===bucket)same+=r.n;}
-  return json({n:t.plays,movesPct:all?pct(worse+same/2,all):null,cleanPct:pct(t.clean,t.plays),noSkillPct:pct(t.noskill,t.plays)});
+  return json({n:t.plays,movesPct:all?pct(worse+same/2,all):null,cleanPct:pct(t.clean,t.plays),noSkillPct:pct(t.noskill,t.plays),next});
 }
 
 async function adminZones(req,env){
@@ -70,6 +77,8 @@ export default {
     const {pathname}=new URL(req.url);
     try{
       if(pathname==='/v1/clear'&&req.method==='POST')return await clear(req,env);
+      // the daily sparks board (board.js); it answers its own paths and returns null for the rest
+      await setup(env.DB);const b=await board(req,env,pathname,json);if(b)return b;
       if(pathname==='/admin/zones'&&req.method==='GET')return await adminZones(req,env);
       if(pathname==='/admin'||pathname==='/admin/')return new Response(ADMIN_PAGE,{headers:{'Content-Type':'text/html; charset=utf-8'}});
       if(pathname==='/')return json({ok:true,name:'little-ghost-boy-api'});

@@ -128,12 +128,16 @@ const Snd=(()=>{
     hear(r,v){tone({f:520*r,f2:780*r,dur:0.16,vol:0.08*v,wet:0.3});tone({type:'triangle',f:390*r,t:0.12,dur:0.12,vol:0.05*v});},
     thump(r,v){tone({f:90*r,f2:32,dur:0.55,vol:0.55*v});noise({ft:'lowpass',f:700*r,f2:80,dur:0.45,vol:0.32*v,wet:0.3});tone({type:'square',lp:500,f:60*r,f2:40,dur:0.3,vol:0.1*v});},
     shift(r,v){noise({ft:'lowpass',f:1400*r,f2:180,dur:0.35,vol:0.3*v,wet:0.2});tone({type:'square',lp:700,f:180*r,f2:90*r,dur:0.18,vol:0.08*v});tone({type:'triangle',f:330*r,t:0.16,dur:0.12,vol:0.05*v,wet:0.3});},
-    tick(r,v){tone({f:1500*r,dur:0.02,vol:0.04*v});}
+    tick(r,v){tone({f:1500*r,dur:0.02,vol:0.04*v});},
+    count(r,v){tone({type:'square',lp:3400,f:880*r,dur:0.035,vol:0.05*v});},
+    land(r,v){tone({type:'square',lp:3000,f:1175*r,dur:0.05,vol:0.06*v});tone({type:'triangle',f:1760*r,t:0.04,dur:0.12,vol:0.05*v,wet:0.3});},
+    cheer(r,v){[784,988,1175,1568,1976].forEach((f,i)=>tone({type:'square',lp:3200,f:f*r,t:i*0.05,dur:0.12,vol:0.07*v,wet:0.4}));tone({type:'triangle',f:2349*r,t:0.27,dur:0.5,vol:0.06*v,wet:0.6});}
   };
-  function play(name){
+  // pitch: an optional multiplier, so a run of the same sound can climb (the reward counter)
+  function play(name,pitch){
     if(!ac||M.sfx===false||ac.state!=='running'||!FX[name])return;
     const now=performance.now();if(last[name]&&now-last[name]<35)return;last[name]=now;
-    FX[name](R(0.12),R(0.3));
+    FX[name](pitch?pitch*R(0.03):R(0.12),R(0.3));
   }
 
   // ---- music: four-on-the-floor house with a spacey lead, 122 bpm ----

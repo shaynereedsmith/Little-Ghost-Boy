@@ -54,11 +54,12 @@ async function nextZone(){
   await iris(x,y,big,0,550);
   confetti=[];
   const sk=pickSkin(S.skin);$('zc-num').textContent='Zone '+zoneLabel(z);$('zc-sub').textContent=`${SKINS[sk].name}, stage ${stageOf(z)} of ${SET_LEN}`;
+  const stat=Compare.preview(z);$('zc-stat').textContent=stat;$('zc-stat').hidden=!stat;
   const card=$('zone-card');card.style.display='flex';card.classList.remove('show');void card.offsetWidth;card.classList.add('show');
   Snd.play('zone');
   S=makeZone(z);S.skin=sk;M.best=Math.max(M.best||1,z);saveMeta();
   pending=null;hiddenEnemies.clear();S.enemies.forEach(e=>hiddenEnemies.add(e));heroHidden=true;save();fit();updHud();danger=[];
-  await wait(1150);
+  await wait(stat?3000:1150); // a little longer when there's a line to read
   card.style.display='none';
   [x,y]=heroScreen();
   Snd.play('whoosh');

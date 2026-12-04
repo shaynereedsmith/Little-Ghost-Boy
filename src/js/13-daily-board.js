@@ -1,0 +1,171 @@
+/* ---------- the daily sparks board ----------
+   Like ArithmaFish's daily board, on the same comparison server (server/src/board.js): every spark collected
+   today counts (not in practice), days run midnight to midnight US Eastern, and the top 3 on days at least 5 people
+   played win a prize they collect here within 7 days. Players get an id + token on first use (no sign-in) and
+   pick a name, which the server checks; anyone can report a name, which hides it until Shayne reviews it.
+   Sparks are counted locally and posted in small batches, so offline play still counts once back online.
+   Its own localStorage keys (lgb-player-v1, lgb-board-v1): the save and meta keys are untouched. */
+const BOARD_PRIZES=[
+  {acorns:300,inv:{punch:1,vanish:1,blast:1},label:'300 acorns + one of every skill'},
+  {acorns:150,inv:{vanish:1,blast:1},label:'150 acorns + a Vanish and a Boo blast'},
+  {acorns:75,inv:{blast:1},label:'75 acorns + a Boo blast'}
+];
+const PLACE=['1st','2nd','3rd'];
+const Board=(()=>{
+  const PKEY='lgb-player-v1',QKEY='lgb-board-v1',TZ='America/New_York';
+  const load=(k,d)=>{try{return JSON.parse(storeGet(k))||d;}catch(e){return d;}};
+  let player=load(PKEY,null);           // {id, token, name, named}
+  const q=Object.assign({n:0,day:'',today:0},load(QKEY,{})); // n: sparks not yet posted; today: this device's count for the day
+  let timer=0,results=null;
+  const on=()=>!!API_URL;
+  const savePlayer=()=>storeSet(PKEY,JSON.stringify(player)),saveQ=()=>storeSet(QKEY,JSON.stringify(q));
+  const dayNow=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}};
+  async function api(path,body){
+    const headers={'Content-Type':'application/json'};
+    if(player)headers.Authorization='Bearer '+player.token;
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);
+    try{
+      const r=await fetch(API_URL+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,signal:ctl.signal});
+      const j=await r.json();
+      if(r.status===401&&player&&path!=='/v1/register'){player=null;storeSet(PKEY,'null');} // the server forgot us (data deleted): start fresh
+      return j;
+    }finally{clearTimeout(tm);}
+  }
+  async function ensurePlayer(){
+    if(player)return player;
+    const p=await api('/v1/register',{});
+    if(!p.token)throw new Error('no player');
+    player={id:p.id,token:p.token,name:p.name,named:false};savePlayer();return player;
+  }
+  function spark(){
+    if(!on())return;
+    const d=dayNow();if(q.day!==d){q.day=d;q.today=0;}
+    q.n++;q.today++;saveQ();
+    clearTimeout(timer);timer=setTimeout(push,5000);
+  }
+  async function push(){
+    clearTimeout(timer);
+    if(!on()||!q.n||!navigator.onLine)return;
+    const n=Math.min(q.n,600);
+    try{
+      await ensurePlayer();
+      const r=await api('/v1/sparks',{n});
+      if(r.ok||r.reason==='bad'||r.reason==='daily cap'){q.n=Math.max(0,q.n-n);saveQ();if(q.n)timer=setTimeout(push,1500);}
+      else timer=setTimeout(push,15000); // too fast (or the server is unhappy): try again a little later
+    }catch(e){timer=setTimeout(push,30000);} // offline: keep the sparks and retry
+  }
+  const today=()=>q.day===dayNow()?q.today:0;
+
+  /* prizes: asked for once per launch (and whenever the board opens); a red dot on the trophy while one waits */
+  async function checkPrizes(){
+    if(!on()||!player||!navigator.onLine)return null;
+    try{results=await api('/v1/results');}catch(e){return null;}
+    $('board-btn').querySelector('.dot').hidden=!(results&&results.pending&&results.pending.length);
+    return results;
+  }
+  function prizeCard(p,then){
+    const pr=BOARD_PRIZES[p.place],d=new Date(p.day+'T12:00:00Z').toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});
+    openOverlay({title:`You came ${PLACE[p.place]}!`,showHero:true,
+      text:`On ${d} you collected ${p.w.toLocaleString()} sparks, ${PLACE[p.place]} on the daily board. Your prize: ${pr.label}.`,
+      buttons:[{label:'Collect prize',primary:true,fn:async()=>{
+        let r=null;try{r=await api('/v1/claim',{day:p.day});}catch(e){}
+        if(r&&r.ok){
+          M.acorns+=pr.acorns;for(const k in pr.inv)M.inv[k]+=pr.inv[k];saveMeta();updHud();
+          Snd.play('fanfare');burstConfetti();
+          results.pending=results.pending.filter(x=>x!==p);
+          $('board-btn').querySelector('.dot').hidden=!results.pending.length;
+          openOverlay({title:'Prize collected!',text:`+${pr.label}. Nice work!`,buttons:[{label:'Yay!',primary:true,fn:then}]});
+        }else openOverlay({title:'Couldn’t collect it',text:'Check your connection and try again from the daily board.',buttons:[{label:'OK',primary:true,fn:then}]});
+      }},{label:'Later',fn:then}]});
+  }
+
+  /* the board itself */
+  const fmtLeft=ms=>{const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h?`${h}h ${m}m`:`${m}m`;};
+  function row(r,place){
+    const e=el('div','lb-row'+(r.me?' me':'')+(place<3?' p'+(place+1):'')),pl=el('span','pl'),nm=el('span','nm'),sc=el('span','sc');
+    pl.textContent=place+1;nm.textContent=r.name+(r.me?' (you)':'');sc.textContent=r.w.toLocaleString();e.append(pl,nm,sc);
+    if(!r.me&&r.id){
+      const rp=el('button','rp');rp.textContent='⚑';rp.title='Report this name';rp.setAttribute('aria-label','Report '+r.name);
+      rp.onclick=()=>confirmReport(r);e.appendChild(rp);
+    }else e.appendChild(el('span'));
+    return e;
+  }
+  function confirmReport(r){
+    openOverlay({title:'Report this name?',text:`“${r.name}” will be hidden from the board until it’s checked. Report names that are rude, mean, or someone’s real name.`,
+      buttons:[{label:'Report',primary:true,fn:async()=>{try{await api('/v1/report',{id:r.id});}catch(e){}open('Thanks! That name is hidden until it’s checked.');}},
+        {label:'Cancel',fn:()=>open()}]});
+  }
+  function offline(){
+    openOverlay({title:'Daily board',text:'The daily board needs the internet. Your sparks still count: they’re saved and sent once you’re back online.',
+      buttons:[{label:'Close',primary:true,fn:afterOverlay}]});
+  }
+  async function open(msg){
+    if(!on())return;
+    if(!navigator.onLine)return offline();
+    openOverlay({title:'Daily board',text:'Loading…',buttons:[{label:'Close',fn:afterOverlay}]});
+    try{await ensurePlayer();if(q.n)await push();}catch(e){return offline();}
+    if(!player.named)return nameStep(true);
+    let b;try{b=await api('/v1/board');}catch(e){return offline();}
+    if(!b||!b.top)return offline();
+    await checkPrizes();
+    if(results&&results.pending&&results.pending.length)return prizeCard(results.pending[0],()=>open());
+    if(b.me&&b.me.name!==player.name&&!b.me.name.startsWith('Ghost ')){player.name=b.me.name;savePlayer();}
+    const body=el('div','lb');
+    if(msg){const m=el('p','shop-msg');m.textContent=msg;body.appendChild(m);}
+    const sub=el('p','lb-sub');
+    sub.textContent=(b.me.place>=0?`You’re #${b.me.place+1} with ${b.me.w.toLocaleString()} sparks today. `:'Collect sparks to get on today’s board. ')+`New day in ${fmtLeft(b.resetsInMs)}.`;
+    body.appendChild(sub);
+    const list=el('div','lb-list');
+    if(!b.top.length){const g=el('div','lb-gap');g.textContent='Nobody yet today. You could be first!';list.appendChild(g);}
+    b.top.forEach((r,i)=>list.appendChild(row(r,i)));
+    if(b.me.place>=b.top.length){const g=el('div','lb-gap');g.textContent='⋯';list.appendChild(g);list.appendChild(row({name:b.me.name,w:b.me.w,me:true},b.me.place));}
+    body.appendChild(list);
+    const pz=el('p','lb-note');
+    pz.textContent=`Top 3 each day win a prize: ${BOARD_PRIZES.map((p,i)=>PLACE[i]+' '+p.label).join('; ')}. Prizes are given on days at least ${b.minPlayers} people play.`;
+    body.appendChild(pz);
+    const acts=el('div','acts');acts.style.display='flex';acts.style.gap='6px';
+    acts.append(smallBtn('Change name',()=>nameStep(false)),smallBtn('Delete my board data',confirmDelete));
+    body.appendChild(acts);
+    openOverlay({title:'Daily board',body,buttons:[{label:'Close',primary:true,fn:afterOverlay}]});
+  }
+  // choosing a name: typed (checked on the server) or a random one
+  function nameStep(first){
+    const body=el('div','lb'),note=el('p','lb-note'),wrap=el('div','lb-name'),inp=el('input'),err=el('p','lb-err');
+    note.textContent='Other players will see this name. Pick a nickname, not your real name.';
+    inp.maxLength=16;inp.value=player&&player.named?player.name:'';inp.placeholder=player?player.name:'Your name';inp.autocomplete='off';inp.spellcheck=false;
+    inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')save();});
+    const dice=smallBtn('Random',async()=>{try{const r=await api('/v1/random-name');inp.value=r.name;err.textContent='';}catch(e){}});
+    dice.style.flex='0 0 auto';wrap.append(inp,dice);body.append(note,wrap,err);
+    async function save(){
+      const name=inp.value.trim().replace(/\s+/g,' ')||(player&&player.name)||'';
+      let r;try{r=await api('/v1/profile',{name});}catch(e){err.textContent='Couldn’t reach the board. Try again in a moment.';return;}
+      if(r.error){err.textContent=r.error;return;}
+      player.name=r.name||name;player.named=true;savePlayer();open(first?`Welcome to the daily board, ${player.name}!`:'Name saved.');
+    }
+    const ok=smallBtn('Save name',save,true);ok.style.width='100%';body.appendChild(ok);
+    openOverlay({title:first?'Join the daily board':'Change your name',body,buttons:[{label:first?'Not now':'Back',fn:first?afterOverlay:()=>open()}]});
+    setTimeout(()=>inp.focus({preventScroll:true}),60);
+  }
+  function confirmDelete(){
+    openOverlay({title:'Delete your board data?',text:'This removes your name and sparks from the daily board, including any prizes you haven’t collected. Your game, acorns and skills stay.',
+      buttons:[{label:'Delete',primary:true,fn:async()=>{
+        try{await api('/v1/delete',{});}catch(e){}
+        player=null;storeSet(PKEY,'null');q.n=0;saveQ();$('board-btn').querySelector('.dot').hidden=true;
+        openOverlay({title:'Deleted',text:'Your board data is gone. Open the daily board again anytime to rejoin.',buttons:[{label:'OK',primary:true,fn:afterOverlay}]});
+      }},{label:'Cancel',fn:()=>open()}]});
+  }
+  function init(){
+    if(!on())return;
+    $('board-ico').src=ICON.trophy;$('board-btn').hidden=false;
+    $('board-btn').addEventListener('click',()=>{if(!overlayOpen&&!spot&&!cinematic&&S&&!S.preview)open();});
+    addEventListener('online',push);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)push();});
+    push();
+    // a prize waiting from an earlier day: say so once the game is up and nothing else is on screen
+    setTimeout(async()=>{
+      const r=await checkPrizes();
+      if(r&&r.pending&&r.pending.length&&!overlayOpen&&!cinematic&&!spot&&S&&!S.preview&&S.mode==='play')prizeCard(r.pending[0],afterOverlay);
+    },2500);
+  }
+  return {spark,push,open,today,init,on};
+})();

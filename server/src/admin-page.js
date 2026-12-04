@@ -39,11 +39,17 @@ button.ghost{background:transparent;color:var(--ink-2);border:1px solid var(--bo
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 #err{color:var(--warn)}
 </style></head><body><main>
-<div class="row"><div><h1>Little Ghost Boy Stats</h1><p class="sub">Anonymous clears per zone, from every player.</p></div>
+<div class="row"><div><h1>Little Ghost Boy Stats</h1><p class="sub">The daily sparks board, and anonymous clears per zone from every player.</p></div>
 <button class="ghost" id="out" hidden>Forget key</button></div>
 <div class="card" id="login"><form id="f"><input id="k" type="password" placeholder="ADMIN_KEY" autocomplete="current-password"><button>Open</button></form><p id="err"></p></div>
 <div id="dash" hidden>
   <div class="tiles" id="tiles"></div>
+  <h2 style="margin:22px 0 8px">Daily sparks board</h2>
+  <div class="tiles" id="btiles"></div>
+  <div class="card"><h2>Today’s top 10</h2><div id="btop"></div></div>
+  <div class="card"><h2>Reported names</h2><p class="note">A reported name shows as “Ghost 1A2B” on the board until you keep it or change it.</p><div id="flagged"></div></div>
+  <div class="card"><h2>Newest names</h2><p class="note">The latest 100 players, to catch a bad name before anyone reports it.</p><div id="recent"></div></div>
+  <h2 style="margin:22px 0 8px">Zones</h2>
   <div class="card"><h2>Clears per zone</h2><p class="note">How many clears each zone has had. A steep drop shows where players stop.</p><div class="scroll" id="c1"></div></div>
   <div class="card"><h2>Cleared without getting caught</h2><p class="note">% of clears with no catches. Low bars mark the hardest zones.</p><div class="scroll" id="c2"></div></div>
   <div class="card"><h2>Moves per spark</h2><p class="note">Median moves per spark collected. 1.0 would be a perfect path; higher means more backtracking and waiting.</p><div class="scroll" id="c3"></div></div>
@@ -62,7 +68,35 @@ async function load(){
   try{localStorage.setItem('lgb-admin',key);}catch(e){}
   $('login').hidden=true;$('dash').hidden=false;$('out').hidden=false;
   draw(rows);
+  loadBoard();
 }
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function call(path,body){
+  const r=await fetch(path,{method:body?'POST':'GET',headers:{Authorization:'Admin '+key,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  return r.json();
+}
+function nameRow(p,flag){
+  return '<div class="row" style="border-bottom:1px solid var(--grid);padding:7px 0" data-id="'+p.id+'"><span>'+esc(p.name)+(p.flagged?' <span class="flag">hidden</span>':'')+
+    (flag?' <span class="note">'+p.reports+' report'+(p.reports===1?'':'s')+'</span>':'')+'</span><span style="display:flex;gap:6px">'+
+    (flag?'<button data-act="keep">Keep</button>':'')+'<button class="ghost" data-act="random">Random name</button><button class="ghost" data-act="rename">Rename</button></span></div>';
+}
+async function loadBoard(){
+  const b=await call('/admin/board');if(!b||b.error)return;
+  $('btiles').innerHTML=[[b.playersToday,'played today'],[b.playersYesterday,'played yesterday'],[b.playersTotal,'players ever'],[b.flagged.length,'names to review']]
+    .map(([v,l])=>'<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+  $('btop').innerHTML=b.top.length?'<table><tr><th>Place</th><th>Name</th><th>Sparks</th></tr>'+b.top.map((r,i)=>'<tr><td>'+(i+1)+'</td><td style="text-align:left">'+esc(r.name)+'</td><td>'+r.w.toLocaleString()+'</td></tr>').join('')+'</table>'
+    :'<p class="note">Nobody has collected a spark today yet.</p>';
+  $('flagged').innerHTML=b.flagged.length?b.flagged.map(p=>nameRow(p,true)).join(''):'<p class="note">Nothing to review.</p>';
+  $('recent').innerHTML=b.recent.length?b.recent.map(p=>nameRow(p,false)).join(''):'<p class="note">No players yet.</p>';
+}
+document.addEventListener('click',async e=>{
+  const btn=e.target.closest('button[data-act]');if(!btn)return;
+  const id=btn.closest('[data-id]').dataset.id,act=btn.dataset.act;
+  if(act==='keep')await call('/admin/name',{id,clear:true});
+  if(act==='random')await call('/admin/name',{id});
+  if(act==='rename'){const n=prompt('New name (3-16 letters, numbers and spaces):');if(!n)return;await call('/admin/name',{id,name:n});}
+  loadBoard();
+});
 $('f').onsubmit=e=>{e.preventDefault();key=$('k').value.trim();if(key)load();};
 $('out').onclick=()=>{try{localStorage.removeItem('lgb-admin');}catch(e){}location.reload();};
 if(key)load();
