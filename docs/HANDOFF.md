@@ -115,7 +115,9 @@ able to carry on without asking.
 - Wanderer, Ambusher, Lurker: plain placeholders Shayne finds too close to the Windego. New monsters must do
   something substantially different (like the Thumper or Shifter).
 
-- **Fleshworm (worm):** 3 tiles long (head + e.body), crawls one tile every turn, never chases. Follows tunnels, picks a
+- **Fleshworm (worm):** 3 tiles long to start (head + e.body); each monster its head eats adds a segment ("+1",
+  the old tail stays put), up to WORM_MAX 8; knocked out or reset after a catch, it's 3 again. Crawls one tile every
+  turn, never chases. Follows tunnels, picks a
   way at junctions (straight 60%), digs at a dead end (forward, or sideways if forward is the outer wall, which it
   never digs). Its next tile is decided a turn ahead (e.next) and shown red; a chevron on its head shows its heading
   until the sprite's head does. The head eats whatever is on that tile (monsters, other worms, Little Ghost Boy

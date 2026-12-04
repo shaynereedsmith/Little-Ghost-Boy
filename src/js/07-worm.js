@@ -1,5 +1,6 @@
 /* ---------- the Worm (type 'worm') ----------
-   Three tiles long: a head (e.x, e.y) and a body (e.body: the tile behind the head, then the tail). It never chases:
+   Three tiles long to start: a head (e.x, e.y) and a body (e.body: the tiles behind the head, ending with the tail).
+   Each monster its head eats adds a segment, up to WORM_MAX; knocked out (or everyone reset after a catch), it's 3 again. It never chases:
    every turn it crawls one tile, following the tunnel. At a junction it picks a way (straight more often); at a
    dead end it digs one tile forward, or to a side if forward is the outer wall, which it never digs. Where it's
    heading next is decided a turn ahead (e.next) and shown as a red tile.
@@ -10,6 +11,7 @@
    tiles. When it comes back to life itself, anything on its tiles is knocked out, Little Ghost Boy included.
    The orb doesn't scare it: it's a worm. If Vanish runs out while he's inside it, he pops out to the nearest free tile. */
 const isWorm=e=>e.type==='worm';
+const WORM_MAX=8; // the longest a Fleshworm can grow, head included (it starts at 3)
 const wormTiles=e=>[[e.x,e.y],...(e.body||[])];
 // the live worm with a tile at (x,y): any part, or only the body
 function wormAt(x,y,bodyOnly){
@@ -68,13 +70,14 @@ function planWorm(e,again){
   }
   e.next=c?[c[0],c[1]]:null;
 }
-// knock out everything (but the worm) on tile (x,y); returns true if Little Ghost Boy was there
+// knock out everything (but the worm) on tile (x,y); returns true if Little Ghost Boy was there.
+// e.ate counts the monsters knocked out (its head's meals make it grow)
 function wormEats(e,x,y,eatHero){
   for(const o of S.enemies){
     if(o===e||o.rest)continue;
     const hit=(o.x===x&&o.y===y)||(isWorm(o)&&o.body&&o.body.some(b=>b[0]===x&&b[1]===y));
     if(!hit)continue;
-    sendHome(o);setTimeout(()=>playFx('hit',x,y),90);tipQueue.push('worm_eat');
+    sendHome(o);setTimeout(()=>playFx('hit',x,y),90);tipQueue.push('worm_eat');e.ate=(e.ate||0)+1;
   }
   return eatHero&&S.player.x===x&&S.player.y===y&&S.vanish===0;
 }
@@ -88,10 +91,13 @@ function wormStep(e){
     S.g[ny][nx]=0;S.sparks[ny][nx]=0;buildBg();Snd.play('shift');
     effects.push({kind:'ring',x:nx*T+8,y:ny*T+8,t0:performance.now(),hooks:{},fired:new Set(),col:COL.worm,size:12});
   }
+  e.ate=0;
   if(wormEats(e,nx,ny,true))ranOver=true;
-  const t=wormTiles(e);
-  e.dir=[nx-e.x,ny-e.y];e.x=nx;e.y=ny;e.body=[t[0],t[1]];
-  e.next=null;
+  // every monster it eats adds a segment (up to WORM_MAX): the tail stays where it was while the rest moves up
+  const t=wormTiles(e),grow=e.ate>0&&t.length<WORM_MAX;
+  e.dir=[nx-e.x,ny-e.y];e.x=nx;e.y=ny;e.body=t.slice(0,grow?t.length:t.length-1);
+  if(grow){Snd.play('eat');const [tx,ty]=t[t.length-1];popups.push({x:tx,y:ty,text:'+1',t0:performance.now()});}
+  e.ate=0;e.next=null;
 }
 // a creature came back to life on its home tile: if a worm is lying there, the worm is knocked out
 function spawnSquash(e){
