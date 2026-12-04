@@ -17,18 +17,18 @@ const FX={
 const SKINS={
   woods:{name:'Deep Woods',sheet:'tiles',ground:false,rarity:'common',
     spark:{core:'#ffd86e',arm:'#fff4cc'},
-    slash:{desc:'Clear the tree next to you. Tap it, then move toward a tree.',prompt:'Move toward a tree to slash it',edge:'The forest edge is too thick to cut'}},
+    slash:{desc:'Clear the tree next to you, or knock out a monster. Tap it, then move toward a tree or a monster.',prompt:'Move toward a tree or a monster to slash it',edge:'The forest edge is too thick to cut'}},
   frosty:{name:'Frosty',sheet:'frosty',ground:false,rarity:'common',snow:true,winter:true,
     // the plain main ground tile half the time; the other five share the rest evenly (col,row zero-based, weight)
     groundTiles:[[6,0,5],[6,1,1],[7,0,1],[7,1,1],[8,1,1],[8,0,1]],
     spark:{core:'#ff4f86',arm:'#ffb3c8'}, // rose sparks: the opposite of the green ground, and easy to tell apart from snowflakes
-    slash:{desc:'Clear the snowbank next to you. Tap it, then move toward the snow.',prompt:'Move toward a snowbank to clear it',edge:'The snow at the edge is too deep to clear'}},
+    slash:{desc:'Clear the snowbank next to you, or knock out a monster. Tap it, then move toward the snow or a monster.',prompt:'Move toward a snowbank or a monster',edge:'The snow at the edge is too deep to clear'}},
   noclip:{name:'Noclip Zero',sheet:'noclip',ground:false,rarity:'common',
     // the plain carpet about half the time, the two variations to its right about a fifth each, and the stain under
     // the plain carpet now and then (col,row zero-based, weight)
     groundTiles:[[6,0,4],[7,0,2],[8,0,2],[6,1,1]],
     spark:{core:'#3fe8ff',arm:'#c4f8ff'}, // cool cyan sparks, like a flicker of fluorescent light, against the tan carpet and yellow walls
-    slash:{desc:'Break through the wall next to you. Tap it, then move toward a wall.',prompt:'Move toward a wall to break through it',edge:'The outer walls go on forever'}},
+    slash:{desc:'Break through the wall next to you, or knock out a monster. Tap it, then move toward a wall or a monster.',prompt:'Move toward a wall or a monster',edge:'The outer walls go on forever'}},
   shore:{name:'Crashing Shore',sheet:'volcanic',duo:true,rarity:'common',
     // the sea: a dark base with the wave art's translucent water over it, so open water and the
     // bottom of every wave tile come out the exact same color
@@ -36,12 +36,12 @@ const SKINS={
     // the wave plays in every gap tile right under ground; 10 frames, then a short calm before the next one
     waves:{img:'wave',frames:10,ms:100,rest:600},
     spark:{core:'#ffd23f',arm:'#fff0b8'},
-    slash:{desc:'Build ground across the water next to you. Tap it, then move toward the water.',prompt:'Move toward the water to build across it',edge:'The open sea is too far to build across'}},
+    slash:{desc:'Build ground across the water next to you, or knock out a monster. Tap it, then move toward the water or a monster.',prompt:'Move toward the water or a monster',edge:'The open sea is too far to build across'}},
   cliffs:{name:'Craggy Cliffs',sheet:'cliffs',rows:true,rarity:'common',void:'#16122a',clouds:true,
     spark:{core:'#ff4f7b',arm:'#ff9fb6'},
     // far to near, with drift speed in pixels per second; the sky drifts too, just barely
     cloudArt:{sky:['sky',0.6],layers:[['clouds3',1.5],['clouds2',3.5],['clouds1',6.5]]},
-    slash:{desc:'Build ground across the gap next to you. Tap it, then move toward a gap.',prompt:'Move toward a gap to build across it',edge:'That drop is too far to build across'}}
+    slash:{desc:'Build ground across the gap next to you, or knock out a monster. Tap it, then move toward a gap or a monster.',prompt:'Move toward a gap or a monster',edge:'That drop is too far to build across'}}
 };
 /* every zone picks its area at random, weighted by rarity, and never the same area twice in a row.
    rarity is set on each area below: common, uncommon, rare or legendary */

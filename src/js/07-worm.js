@@ -119,8 +119,8 @@ function popOutOfWorm(){
   if(best<0)return;
   p.x=best%S.W;p.y=(best/S.W)|0;Snd.play('wait');
 }
-// swinging into a worm with Slash ready knocks it out (then he steps into the space)
-function slashWorm(w,dx,dy){
+// swinging into a monster (any part of a worm) with Slash ready knocks it out (then he steps into the space)
+function slashMonster(w,dx,dy){
   M.inv.punch--;S.skillsUsed=(S.skillsUsed||0)+1;S.armed=false;saveMeta();updHud();Snd.play('slash');
   cinematic=true;danger=[];
   heroAnim={kind:'swing',dir:[dx,dy],t0:performance.now()};

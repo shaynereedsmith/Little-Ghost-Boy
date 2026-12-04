@@ -14,9 +14,12 @@ function tryMove(dx,dy){
       if(S.armed)flash(SKIN.slash.edge);
       return;
     }
-    // a worm: Slash knocks it out; otherwise its body is a wall (unless he's vanished) and its head is a monster
+    // Slash ready: moving into a monster (or any part of a worm) knocks it out
     const w=wormAt(nx,ny);
-    if(w&&S.armed)return slashWorm(w,dx,dy);
+    if(w&&S.armed)return slashMonster(w,dx,dy);
+    const mon=S.armed&&S.enemies.find(o=>!o.rest&&!hiddenEnemies.has(o)&&o.x===nx&&o.y===ny);
+    if(mon)return slashMonster(mon,dx,dy);
+    // otherwise a worm's body is a wall (unless he's vanished) and its head is a monster
     if(w&&S.vanish===0&&!(w.x===nx&&w.y===ny)){p.face=[dx,dy];bump={t0:performance.now(),dx,dy};Snd.play('bump');return;}
   }
   const from={p:[p.x,p.y],e:S.enemies.map(e=>[e.x,e.y])};

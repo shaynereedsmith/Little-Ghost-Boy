@@ -4,7 +4,9 @@
    A tip pauses the game (it's turn-based, so nothing is missed): the board dims except what the tip is about
    (its focus: tiles and characters), the skill buttons it mentions light up, and a tap anywhere carries on. */
 const TIPS={
-  cornered:{max:3,text:()=>`You’re cornered! ${M.inv.vanish>0?'Vanish lets monsters pass right through you':''}${M.inv.vanish>0&&M.inv.blast>0?', or ':''}${M.inv.blast>0?'Boo blast sends nearby monsters back to their corners':''}.`},
+  cornered:{max:3,text:()=>{
+    const o=[M.inv.vanish>0&&'Vanish lets monsters pass right through you',M.inv.blast>0&&'Boo blast sends nearby monsters back to their corners',M.inv.punch>0&&'Slash knocks out a monster next to you'].filter(Boolean);
+    return `You’re cornered! ${o.length>1?o.slice(0,-1).join(', ')+', or '+o[o.length-1].replace(/^./,c=>c.toLowerCase()):o[0]||''}.`;}},
   blast_pair:{max:2,text:()=>'Two monsters are close together. One Boo blast sends both back to where they started.'},
   slash_lane:{max:2,text:()=>`Stuck in a Skelerbell’s lane? Use Slash on the side to ${SKIN.rows?'build a way out':'cut a way out'} before it charges.`},
   dasher_lock:{max:2,text:()=>'A Skelerbell spotted you! Next turn it turns red and shakes, then it charges down the whole lane. Get out of its line.'},
@@ -34,7 +36,7 @@ function laneTiles(e){ // a Skelerbell's lane: from it to the first wall along w
 }
 const nearDanger=n=>danger.filter(([x,y])=>Math.abs(x-S.player.x)+Math.abs(y-S.player.y)<=n).map(([x,y])=>[x,y]);
 const TIP_FOCUS={
-  cornered:()=>({mons:liveMons().filter(e=>!e.scared&&near(e,3)),tiles:nearDanger(2),items:['vanish','blast']}),
+  cornered:()=>({mons:liveMons().filter(e=>!e.scared&&near(e,3)),tiles:nearDanger(2),items:['vanish','blast','punch']}),
   blast_pair:()=>({mons:liveMons().filter(e=>Math.max(Math.abs(e.x-S.player.x),Math.abs(e.y-S.player.y))<=2),items:['blast']}),
   slash_lane:()=>{const ds=liveMons().filter(e=>e.type==='dasher'&&e.aim);
     const p=S.player,side=ds[0]&&ds[0].aim[0]?[[0,-1],[0,1]]:[[-1,0],[1,0]];
@@ -101,7 +103,7 @@ function checkTips(){
   const md=e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y);
   const c=[];
   // essential first: a skill would get you out of real trouble
-  if(S.vanish===0&&(M.inv.vanish>0||M.inv.blast>0)){
+  if(S.vanish===0&&(M.inv.vanish>0||M.inv.blast>0||M.inv.punch>0)){
     const bad=new Set(danger.map(d=>d[0]+','+d[1]));act.forEach(e=>bad.add(e.x+','+e.y));
     const opts=[[0,0]].concat(DIRS).filter(([dx,dy])=>S.g[p.y+dy][p.x+dx]===0);
     if(act.some(e=>md(e)<=3)&&!opts.some(([dx,dy])=>!bad.has((p.x+dx)+','+(p.y+dy))))c.push('cornered');

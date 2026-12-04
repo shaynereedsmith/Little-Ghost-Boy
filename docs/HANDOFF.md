@@ -61,7 +61,9 @@ able to carry on without asking.
   counter behind until they land; finishAcorns() if the player leaves early). CURRENCY in 12 names it; acorns are
   getting a new name and sprite from Shayne (most other strings still say "acorns": find-and-replace then).
 - **Hearts:** 5, each refills in 30 minutes. Heart ads: max 5 a day (resets at local midnight).
-- **Skills:** Slash (cut/build through the wall next to you; wording per area), Vanish (4 turns, monsters pass
+- **Skills:** Slash (cut/build through the wall next to you, wording per area, or knock out a monster next
+  to you: with Slash ready, moving into a monster or any part of a Fleshworm sends it home and he steps into the
+  space; slashMonster in 07-worm.js), Vanish (4 turns, monsters pass
   through you and lose track of you, except a Skelerbell already red and shaking: it still charges, through his ghost,
   knocking out anything in the lane, so luring a monster into its path then vanishing is a real trap; while vanished
   only charge lanes and worms' next tiles are marked), Boo blast (sends monsters within 2 tiles home; Shayne's art). Shop prices 40/60/80 acorns; an ad gives
