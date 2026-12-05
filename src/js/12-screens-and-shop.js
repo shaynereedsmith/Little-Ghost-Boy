@@ -47,7 +47,8 @@ function showTitle(){
 function monsterThumb(t){
   const c=el('canvas');c.width=32;c.height=32;
   const x=c.getContext('2d');x.imageSmoothingEnabled=false;
-  if(SHEETS[t])x.drawImage(IMG[SHEETS[t]],0,0,48,48,-8,-8,48,48);
+  if(SHEETS[t]&&TALL.has(t)){c.height=40;x.imageSmoothingEnabled=false;x.drawImage(IMG[SHEETS[t]],0,0,48,48,-8,0,48,48);} // tall ones keep their heads
+  else if(SHEETS[t])x.drawImage(IMG[SHEETS[t]],0,0,48,48,-8,-8,48,48);
   else if(t==='worm'){ // a straight three-segment worm, heading right (a wider picture than the others)
     c.width=56;c.height=24;x.imageSmoothingEnabled=false;
     const chain=[[38,4],[22,4],[6,4]];
@@ -56,10 +57,10 @@ function monsterThumb(t){
   else drawPlaceholder(x,t,8,8,'normal',[0,1],0,false);
   return c;
 }
-// each new monster big and centred (about twice its size on the board), its name, then a line or two
+// each new monster big and centred (4x), its name, then a line or two
 function introBody(types){
   const wrap=el('div','intro'+(types.length>1?' several':''));
-  const k=(typeof tileCss==='number'&&tileCss>0?tileCss:22)/16*2; // css px per art pixel, at twice the board's size
+  const k=4; // css px per art pixel: a fixed size (the board's tile size can be tiny while the zone is still being set up)
   types.forEach(t=>{
     const row=el('div','intro-row'),c=monsterThumb(t),h=el('div','intro-name'),p=el('p');
     const f=k*(types.length>2?0.75:1);c.style.width=Math.round(c.width*f)+'px';c.style.height=Math.round(c.height*f)+'px';

@@ -50,7 +50,8 @@ able to carry on without asking.
 - **Sets of 10:** set 1 is gentle; difficulty grows with stage and set (maze size, monster count, unlocks).
   Monster unlocks (UNLOCK in 06-maze-and-difficulty.js): Windego 1, Skelerbell 4, Blobfish 11, Thumper 16,
   Shifter 21, Fleshworm 31 (took the Wanderer's slot), Slyclops 41 (took the Ambusher's), Lurker 51 (lurker.aseprite, tall like the Windego: TALL in 02). A new monster gets
-  an intro card the first time it appears.
+  an intro card the first time it appears (introBody: each sprite at a fixed 4x, 3x with three or more; tall ones are
+  cropped 32x40 so their heads show).
 - **Swarm zones:** from set 2, one stage per set (4–9, fixed per set) is packed with one already-met monster type
   (rotates: 2-6 Blobfish, 3-8 Skelerbell, 4-6 Shifter, 5-4 Thumper, ...) plus a Windego or two, one more monster than
   usual (not for Skelerbell swarms), a gold "X swarm!" banner and a 15-spirit bonus.
