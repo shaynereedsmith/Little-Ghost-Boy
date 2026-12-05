@@ -145,7 +145,7 @@ able to carry on without asking.
   parts read as connected; Shayne's sprite should be drawn without its own outline. The braided mazes have few dead
   ends, so it digs mostly where Shifters have made them.
 
-- **New monster card** (introBody in 12): each new monster big and centred at twice its board size (from tileCss)
+- **New monster card** (introBody in 12): each new monster big and centred at a fixed 4x (3x with three or more)
   on a soft glow, its name, then INFO's short line (keep those to a line or two); several at once stack as rows.
 
 - **Slyclops (slyclops):** chases like a Windego, but anything that would knock him out (Skelerbell charge, Thumper
@@ -207,8 +207,10 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 `npx -y wrangler@4 dev --local` in server/ (use a copy of wrangler.jsonc with a dummy database id).
 
 ## Open tasks
-- Shayne is drawing a double-size version of the scene's Little Ghost Boy animation (swap it into lgb-big; keep
-  SCENE_SCALE 5). Maybe later: a sleepy one for Nap time, and Fleshworm tail or crawl frames.
+- Shayne is drawing more Little Ghost Boy animations (64x64 frames like lgb-big, tags idle + victory):
+  - three celebration animations for the "well done" scene, cycled between (Meowdoku-style "Brilliant" moments);
+  - a sleepy one for Nap time;
+  - maybe a double-size version of the current one, and Fleshworm tail or crawl frames.
 - Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and
   try a spotlight tip and the clear screen on a phone.
 - Shayne to check the Thumper's look in play (`?try=thumper`); maybe a slam frame or listening frame later.
