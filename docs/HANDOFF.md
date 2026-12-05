@@ -89,7 +89,8 @@ able to carry on without asking.
   lgb-big.aseprite → assets/img/lgb_big.png, 64x64 frames: "idle" 1-5 loops; "victory" 6-27 is a spin slash, a rising
   slash, then one line straight down; LGB_MS holds each frame's time). On a tap the victory plays, then lgbCut opens a
   cyan (#55ffd2) band from that line to fill the screen, sets up the next screen behind it, and fades. Shown at 5x
-  (less on narrow phones), the full frame (the slashes reach the edges). The title card shows him too (3x, idling), and
+  (less on narrow phones), the full frame (the slashes reach the edges). The title and practice-start splash fills the whole screen (overlay class 'splash') and shows him at 6x (up to
+  the screen width), idling, and
   its Start/Continue button plays the same victory and cut (victory:true on an overlay button). Nap time only idles.
 - **Daily sparks board** (13-daily-board.js + server/src/board.js, modeled on ArithmaFish's): every spark collected
   today counts (not practice), days run midnight to midnight US Eastern, top 20 shown with your row. Trophy button in

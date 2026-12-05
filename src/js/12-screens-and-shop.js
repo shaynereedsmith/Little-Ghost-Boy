@@ -2,7 +2,7 @@
 const overlay=$('overlay'),ovTitle=$('ov-title'),ovText=$('ov-text'),ovBody=$('ov-body'),ovActions=$('ov-actions'),hero=$('hero');
 function openOverlay({title,text,body,buttons,showHero,onTick}){
   pending=null;hideTip();
-  hero.style.display=showHero?'':'none';
+  hero.style.display=showHero?'':'none';overlay.classList.toggle('splash',!!showHero);
   if(typeof titlePlayer!=='undefined'&&titlePlayer){if(showHero)titlePlayer.idle();else titlePlayer.stop();}
   ovTitle.textContent=title;ovTitle.className='';
   ovText.textContent=text||'';ovText.hidden=!text;

@@ -310,7 +310,14 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 
 /* the big animated Little Ghost Boy on the title card: 3x, no bob, trimmed of the frame's empty top and bottom
    (his slashes are allowed to sweep over the title) */
-#hero.big{width:192px;height:192px;animation:none;filter:none;margin:-60px auto -44px;position:relative;z-index:1}
+#hero.big{--hs:min(384px,100vw - 8px);width:var(--hs);height:var(--hs);animation:none;filter:none;
+  margin:calc(var(--hs) * -.28) auto calc(var(--hs) * -.2);position:relative;z-index:1;pointer-events:none}
+/* splash (title and practice start): the card fills the whole screen */
+.overlay.splash{padding:0;background:var(--panel)}
+.overlay.splash .card{max-width:none;height:100%;border:0;border-radius:0;box-shadow:none;overflow-x:hidden;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:max(20px,env(safe-area-inset-top,0px)) 24px max(20px,env(safe-area-inset-bottom,0px))}
+.overlay.splash .card>*:not(#hero){width:100%;max-width:340px}
 /* the cut at the end of his victory animation (12-scene.js) */
 #cut{position:fixed;inset:0;z-index:95;background:#55ffd2;pointer-events:all}
 #cut.open{transition:clip-path .17s cubic-bezier(.6,0,.9,.4)}
