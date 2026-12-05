@@ -24,7 +24,7 @@ function showNap(){
   tickHearts();
   if(M.hearts>0){hideNap();return showCaught();}
   if(!napOpen()){
-    Notify.ask();napAds=-1;napEl.classList.add('show');Snd.play('tip');
+    Notify.ask();napAds=-1;napEl.classList.add('show');Snd.play('tip');Snd.sleep(true);
     if(IMG.lgb_big){if(!napPlayer)napPlayer=lgbPlayer(napEl.querySelector('.nap-hero'));napPlayer.idle();}
   }
   placeNap();napRefresh();
@@ -32,7 +32,7 @@ function showNap(){
 }
 function hideNap(){
   if(!napOpen())return;
-  napEl.classList.remove('show');clearInterval(napTick);if(napPlayer)napPlayer.stop();
+  napEl.classList.remove('show');clearInterval(napTick);if(napPlayer)napPlayer.stop();Snd.sleep(false);
 }
 function napRefresh(){
   tickHearts();updHud();

@@ -149,7 +149,7 @@ const Snd=(()=>{
     {root:40,pad:[52,55,59,62]}     // Em7
   ];
   const PENT=[69,72,74,76,79,81,84,86,88];
-  let nextT=0,step=0,phrases=null;
+  let nextT=0,step=0,phrases=null,sleeping=false; // sleeping: the nap is showing, so the lullaby plays
   function newPhrase(){
     const p=[],slots=[0,2,3,6,8,10,11,14];let idx=2+rnd(3);
     for(let b=0;b<2;b++)for(const s of slots){
@@ -226,7 +226,8 @@ const Snd=(()=>{
     if(!ac||ac.state!=='running')return;
     if(nextT<ac.currentTime)nextT=ac.currentTime+0.05;
     while(nextT<ac.currentTime+0.15){
-      if((M.track||'lanterns')==='lanterns')nextT+=Lanterns.play(nextT);
+      if(sleeping)nextT+=Lullaby.play(nextT);
+      else if((M.track||'lanterns')==='lanterns')nextT+=Lanterns.play(nextT);
       else{playStep(step,nextT);nextT+=STEP;step++;}
     }
   }
@@ -235,7 +236,11 @@ const Snd=(()=>{
     started=true;step=0;nextT=ac.currentTime+0.1;phrases=null;
     if(!Lanterns.ready)Lanterns.setup(ac,musBus,verb);
     Lanterns.reset();
-    musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(0.3,ac.currentTime);
+    if(!Lullaby.ready)Lullaby.setup(ac,musBus,verb);
+    Lullaby.reset();
+    musBus.gain.cancelScheduledValues(ac.currentTime);
+    if(sleeping){musBus.gain.setValueAtTime(0.0001,ac.currentTime);musBus.gain.setTargetAtTime(0.3,ac.currentTime,0.8);} // the lullaby drifts in
+    else musBus.gain.setValueAtTime(0.3,ac.currentTime);
     timer=setInterval(sched,25);
   }
   function stopMusic(){
@@ -254,6 +259,15 @@ const Snd=(()=>{
     M.music=true;M.track=next;saveMeta();
     if(ac)setTimeout(startMusic,120);
   }
+  // nap time: fade the current track out and the lullaby in (and back when the nap ends); music off stays off
+  let sleepT=null;
+  function sleep(on){
+    on=!!on;if(on===sleeping)return;sleeping=on;
+    if(!ac||M.music===false)return;
+    clearTimeout(sleepT);
+    if(started){musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setTargetAtTime(0.0001,ac.currentTime,0.25);}
+    sleepT=setTimeout(()=>{if(started){started=false;clearInterval(timer);}startMusic();},started?900:0);
+  }
   function setSfx(on){M.sfx=on;saveMeta();if(sfxBus)sfxBus.gain.value=on?0.6:0;}
   function hidden(h){
     if(!ac)return;
@@ -265,6 +279,6 @@ const Snd=(()=>{
     if(!ac||!started)return;const t=ac.currentTime;
     musBus.gain.cancelScheduledValues(t);musBus.gain.setTargetAtTime(0.07,t,0.05);musBus.gain.setTargetAtTime(0.3,t+sec,0.4);
   }
-  return {play,setMusic,setSfx,hidden,duck,cycleMusic,trackName};
+  return {play,setMusic,setSfx,hidden,duck,cycleMusic,trackName,sleep};
 })();
 

@@ -115,7 +115,9 @@ able to carry on without asking.
   (M.tipAt). A tip pauses the game: the board
   dims except what it's about (TIP_FOCUS: tiles and monsters, plus the hero), skill buttons it suggests pulse (tapping
   one closes the tip and uses it), and any tap or key carries on. The card sits on the side away from the focus.
-- **Sound:** synthesized effects and two music tracks: Hollow Lanterns (default) and Night House.
+- **Sound:** synthesized effects and two music tracks: Hollow Lanterns (default) and Night House. While the nap shows,
+  Snd.sleep(true) fades to Moth Lullaby (04-music-lullaby.js: a lo-fi 3/4 waltz in F at 66 bpm, music box with tape
+  wobble, soft pad, sine bass, brushes, crackle; 16 bars, ~44 s loop) and back when it ends; music off stays off.
 - **Title screen** shows the build version (commit + time).
 
 ## Monsters (behavior in 07-turns-and-monsters.js; type ids in parentheses)
