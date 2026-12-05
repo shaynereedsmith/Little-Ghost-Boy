@@ -217,7 +217,10 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 ## Open tasks
 - Shayne is drawing more Little Ghost Boy animations (64x64 frames like lgb-big, tags idle + victory):
   - three celebration animations for the "well done" scene, cycled between (Meowdoku-style "Brilliant" moments);
-  - a sleepy one for Nap time;
+  - an illustrated Nap time scene (12-nap.js): him asleep against a tree or rock, moon top right, twinkling stars,
+    parallax clouds. Drawn ~112x210 at 4x (safe area the middle 96x160, anchored bottom centre), one .aseprite with
+    layers sky / stars / moon / clouds-far / clouds-near (loop sideways) / ground / lgb-sleep (tag "sleep");
+    calm bands at the top (title, timer) and bottom (ad button);
   - maybe a double-size version of the current one, and Fleshworm tail or crawl frames.
 - Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and
   try a spotlight tip and the clear screen on a phone.
