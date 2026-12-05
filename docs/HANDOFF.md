@@ -89,14 +89,18 @@ able to carry on without asking.
   "Superb!", "Beat 87% of today's players!" or "You're #7 on today's board!"), at most every other zone but always on
   reaching the top 3 or #1: while the clear's confetti plays, Board.rankCheck posts the sparks and fetches the board
   (gives up after 3.5 s, offline skips it), comparing with the last place seen today (q.place in lgb-board-v1, also
-  set when the board opens). Any scene after a climb gets a gold chip: "▲5 · #7 today · passed Moonbeam +4". When the last heart goes, a "Nap time" version (night sky, moon,
-  floating z's) shows before the out-of-hearts card. The hero is Shayne's animated Little Ghost Boy (art/characters/
+  set when the board opens). Any scene after a climb gets a gold chip: "▲5 · #7 today · passed Moonbeam +4". Out of hearts is the **nap** (12-nap.js): while the hearts are empty, a night
+  scene (moon, stars, Little Ghost Boy idling with a sway and floating z's) covers the play area from the board down,
+  with "Next heart in m:ss" and the heart-ad button (or a note when the day's 5 are used). The top bar stays usable
+  (shop, hearts, board, pause; the pause menu drops "Start over" while napping) and its cards open above the nap.
+  showCaught() opens it (after the last heart, Continue at launch, after any card closes); when a heart arrives it
+  hides and the Caught card offers Keep going. Practice never naps. The hero is Shayne's animated Little Ghost Boy (art/characters/
   lgb-big.aseprite → assets/img/lgb_big.png, 64x64 frames: "idle" 1-5 loops; "victory" 6-27 is a spin slash, a rising
   slash, then one line straight down; LGB_MS holds each frame's time). On a tap the victory plays, then lgbCut opens a
   cyan (#55ffd2) band from that line to fill the screen, sets up the next screen behind it, and fades. Shown at 5x
   (less on narrow phones), the full frame (the slashes reach the edges). The title and practice-start splash fills the whole screen (overlay class 'splash') and shows him at 6x (up to
   the screen width), idling, and
-  its Start/Continue button plays the same victory and cut (victory:true on an overlay button). Nap time only idles.
+  its Start/Continue button plays the same victory and cut (victory:true on an overlay button). 
 - **Daily sparks board** (13-daily-board.js + server/src/board.js, modeled on ArithmaFish's): every spark collected
   today counts (not practice), days run midnight to midnight US Eastern, top 20 shown with your row. Trophy button in
   the HUD (hidden when API_URL is empty); "Sparks today" + a Daily board button on the clear card. Players get an

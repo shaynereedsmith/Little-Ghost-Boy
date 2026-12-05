@@ -93,8 +93,8 @@ function caught(from){
   if(!S.practice){loseHeart();S.streakLost=streakOnCaught();}S.mode='caught';S.armed=false;danger=[];save();updHud();
   startAnim(from,()=>{
     shake=1;heroHidden=true;playFx('hit',S.player.x,S.player.y);Snd.play('caught');
-    // the last heart: a cozy nap scene first, then the out-of-hearts card
-    setTimeout(()=>{tickHearts();if(M.hearts<=0&&!S.practice)showScene('nap','Nap time',`Little Ghost Boy is resting while your hearts refill. Back soon!`,showCaught);else showCaught();},650);
+    // showCaught: the Caught card, or with the last heart gone, the nap scene over the play area (12-nap.js)
+    setTimeout(showCaught,650);
   });
 }
 function options(e){return DIRS.map(([dx,dy])=>[e.x+dx,e.y+dy,dx,dy]).filter(o=>S.g[o[1]][o[0]]===0);}

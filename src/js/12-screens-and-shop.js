@@ -80,18 +80,12 @@ function introIfNew(){
 }
 function showCaught(){
   tickHearts();
-  if(M.hearts<=0)return showNoHearts();
+  if(M.hearts<=0&&!S.practice)return showNap();
+  hideNap();
   openOverlay({title:'Caught!',
     text:`${M.hearts} ${M.hearts===1?'heart':'hearts'} left. Everyone goes back to their starting spots, and the sparks you’ve collected stay collected.`
       +(S.streakLost>=2?` Your clean streak of ${S.streakLost} zones ended.`:''),
     buttons:[{label:'Keep going',primary:true,fn:respawn}]});
-}
-function showNoHearts(){
-  Notify.ask();
-  const txt=()=>`Your next heart arrives in ${fmt(nextHeartMs())}. Your zone and skills are safe while you wait.`+heartAdNote();
-  openOverlay({title:'Out of hearts',text:txt(),
-    buttons:[heartAdButton(showCaught),{label:'Close'}].filter(Boolean),
-    onTick:()=>{tickHearts();if(M.hearts>0)showCaught();else ovText.textContent=txt();}});
 }
 function showClear(){
   if(!S||S.mode!=='clear')return; // the zone already moved on (a late timer or a stray tap)
@@ -177,13 +171,13 @@ function finishAcorns(){
 }
 function openMenu(){
   if(overlayOpen||!S||S.preview||cinematic)return;
-  if(S.mode!=='play'){resume();return;}
+  if(S.mode!=='play'&&!napOpen()){resume();return;} // napping: the menu still opens over the nap
   openOverlay({title:'Paused',text:`Zone ${zoneLabel(S.zone)}, ${S.sparksLeft} sparks left. Your game saves after every move, so you can close this anytime.`,
-    buttons:[{label:'Resume',primary:true},{label:'Shop',fn:openShop},
+    buttons:[{label:napOpen()?'Close':'Resume',primary:true},{label:'Shop',fn:openShop},
       {label:`Music: ${Snd.trackName()}`,fn:()=>{Snd.cycleMusic();openMenu();}},
       {label:`Sound effects: ${M.sfx===false?'off':'on'}`,fn:()=>{Snd.setSfx(M.sfx===false);openMenu();}},
       {label:`Tips: ${M.tipsOff?'off':'on'}`,fn:()=>{M.tipsOff=!M.tipsOff;saveMeta();if(M.tipsOff)hideTip();openMenu();}},
-      S.practice?{label:'Back to my game',fn:backToGame}:{label:'Start over from zone 1',fn:newGame}]});
+      S.practice?{label:'Back to my game',fn:backToGame}:napOpen()?null:{label:'Start over from zone 1',fn:newGame}].filter(Boolean)}); // no fresh start while napping (it would skip the wait)
 }
 function openHearts(){
   if(overlayOpen)return;

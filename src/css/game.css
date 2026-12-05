@@ -327,3 +327,22 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 #scene .sc-rank{position:relative;margin:14px 20px 0;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.35);
   border:2px solid #ffcf6e;color:#ffcf6e;font-size:15px;text-align:center;max-width:340px;overflow-wrap:anywhere;animation:zc-fade .4s both .9s}
 #scene .sc-rank[hidden]{display:none}
+/* nap time (12-nap.js): over the play area while the hearts are empty, under the top bar's cards */
+#nap{position:fixed;bottom:0;z-index:12;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  overflow:hidden;border-radius:14px 14px 0 0;background:radial-gradient(circle at 50% 38%,#2c3a6e 0,#141026 70%);color:#e9efff;
+  padding:12px 20px max(16px,env(safe-area-inset-bottom));text-align:center}
+#nap.show{display:flex;animation:nap-in .5s ease-out both}
+#nap .nap-stars{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.18) 0 1px,transparent 2px) 0 0/34px 34px;animation:sc-twinkle 3s steps(3) infinite;pointer-events:none}
+#nap .nap-moon{position:absolute;top:22px;right:14%;width:46px;height:46px;border-radius:50%;box-shadow:-12px 5px 0 0 #ffe9a8;pointer-events:none}
+#nap .nap-stage{position:relative;flex:none}
+#nap .nap-hero{display:block;image-rendering:pixelated;transform-origin:50% 72%;animation:sc-sway 3.2s ease-in-out infinite;translate:2% 0}
+#nap .nap-zzz{position:absolute;right:30%;top:30%;z-index:2;color:#cfe0ff;font-weight:700;font-size:26px}
+#nap .nap-zzz i{position:absolute;font-style:normal;opacity:0;animation:sc-z 2.4s ease-out infinite}
+#nap .nap-zzz i:nth-child(2){animation-delay:.8s}#nap .nap-zzz i:nth-child(3){animation-delay:1.6s;font-size:32px}
+#nap .nap-title{position:relative;margin:4px 0 0;font-size:38px;color:#cfe0ff;text-shadow:0 4px 0 #4a5a9c,0 7px 0 #120d1c}
+#nap .nap-line{position:relative;margin:6px 0 0;max-width:330px;font-size:16px;line-height:1.4;color:#c9d3f2}
+#nap .nap-timer{position:relative;margin:10px 0 4px;font-size:18px;color:#e9efff}
+#nap .nap-timer b{color:#ffe9a8;font-size:1.3em}
+#nap .nap-actions{position:relative;display:flex;flex-direction:column;gap:10px;width:100%;max-width:330px;margin-top:6px}
+#nap .nap-note{margin:0;font-size:14px;line-height:1.4;color:#aab4d6}
+@keyframes nap-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
