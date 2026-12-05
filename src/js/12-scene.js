@@ -60,7 +60,7 @@ function drawSceneHero(){
     const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,24,24);if(IMG.lgb)x.drawImage(IMG.lgb,12,12,24,24,0,0,24,24);return;
   }
   const k=Math.max(3,Math.min(5,Math.floor((innerWidth-16)/64))); // 5x, or less on narrow phones
-  c.width=c.height=64;c.style.width=c.style.height=64*k+'px';
+  c.width=c.height=64;c.style.width=c.style.height=64*k+'px';c.style.translate=1.5*k+'px 0';
   sceneEl.querySelector('.sc-stage').style.cssText=`width:${64*k}px;height:${64*k}px;margin-top:${-18*k}px;margin-bottom:${-14*k}px`;
   if(!scenePlayer)scenePlayer=lgbPlayer(c);
   scenePlayer.draw(0);
