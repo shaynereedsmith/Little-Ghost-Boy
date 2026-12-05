@@ -325,7 +325,8 @@ function moveEnemies(playerMoved){
   for(const e of S.enemies)if(isWorm(e)&&!e.rest)for(const [x,y] of wormTiles(e)){taken.add(x+y*W);still.add(x+y*W);}
   for(const e of S.enemies){
     if(e.rest||e.scared)continue;
-    if(e.type==='dasher'||(e.type==='hopper'&&(e.charge<3||hidden))||(e.type==='thumper'&&(e.wind>0||e.cool>0||S.turn%2===1))){taken.add(e.x+e.y*W);still.add(e.x+e.y*W);}
+    if(e.type==='dasher'||(e.type==='hopper'&&(e.charge<3||hidden))||(e.type==='thumper'&&(e.wind>0||e.cool>0||S.turn%2===1))
+      ||(e.type==='lurker'&&S.turn%2===1&&!hidden)||e.daze){taken.add(e.x+e.y*W);still.add(e.x+e.y*W);}
   }
   const dS=still.size?bfsAvoid(still):dP;
   const mapFor=e=>{
@@ -384,6 +385,25 @@ function moveEnemies(playerMoved){
       if(c)stepTo(e,c);
     }
     taken.add(e.x+e.y*W);
+  }
+  // nobody shares a tile: if a monster stepped onto one whose owner then couldn't move away, it steps back
+  for(let pass=0;pass<3;pass++){
+    let fixed=false;
+    const at=new Map();
+    S.enemies.forEach((e,i)=>{
+      if(e.rest)return;
+      for(const [x,y] of isWorm(e)?wormTiles(e):[[e.x,e.y]]){const k=x+y*W;(at.get(k)||at.set(k,[]).get(k)).push(i);}
+    });
+    for(const [,ids] of at){
+      if(ids.length<2)continue;
+      for(const i of ids){
+        const e=S.enemies[i],[sx,sy]=startPos[i];
+        if(isWorm(e)||(e.x===sx&&e.y===sy))continue; // the one that moved goes back
+        if(at.has(sx+sy*W)&&at.get(sx+sy*W).some(j=>j!==i))continue;
+        e.x=sx;e.y=sy;e.dir=[0,0];fixed=true;break;
+      }
+    }
+    if(!fixed)break;
   }
   // Skelerbells charge last, after everyone else has stepped, so any monster in the lane gets hit
   for(const e of S.enemies){

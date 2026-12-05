@@ -160,6 +160,10 @@ able to carry on without asking.
 - **Respawn markers:** a knocked-out monster's home tile (all three for a Fleshworm) shows a red X with the turns left
   until it's back (drawRespawnMarks in 16); on its last turn the X pulses and the tile is a danger tile too.
 
+- **Monsters never share a tile:** ones holding still this turn (Skelerbells, charging Blobfish, idle Thumpers and
+  Lurkers, dazed Slyclopses, Fleshworms) claim their tiles before anyone moves, and after moving, any monster that
+  ended up on another's tile steps back to where it started (moveEnemies).
+
 ## Areas (SKINS in 02-sprites-and-areas.js; picked at random per zone, never the same twice; a new area shows up first)
 - **Deep Woods** (woods), **Frosty** (frosty: snow, footprints, breath), **Noclip Zero** (noclip: backrooms-style
   wallpaper and carpet, cyan sparks; 4 carpet tiles: plain, two variations and a rare stain; two-tone wall shading with a wavy edge): 9x6 autotile format.
