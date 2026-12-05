@@ -13,7 +13,7 @@ let lastSceneZone=-99;
 const sceneEl=el('div');sceneEl.id='scene';sceneEl.setAttribute('role','dialog');
 sceneEl.innerHTML=`<div class="sc-rays"></div><div class="sc-glow"></div><div class="sc-moon"></div>
   <div class="sc-stage"><div class="sc-zzz"><i>z</i><i>z</i><i>Z</i></div><canvas class="sc-hero" width="64" height="64"></canvas><div class="sc-shadow"></div></div>
-  <h2 class="sc-title"></h2><p class="sc-line"></p><span class="sc-tap">Tap to continue</span>`;
+  <h2 class="sc-title"></h2><p class="sc-line"></p><p class="sc-rank"></p><span class="sc-tap">Tap to continue</span>`;
 document.body.appendChild(sceneEl);
 const LGB_IDLE=[0,4],LGB_WIN=[5,26],CUT_COL='#55ffd2';
 // each frame's time in ms, from the .aseprite file (frames 11-12 and 15-19 are quick, 22-23 linger)
@@ -66,13 +66,14 @@ function drawSceneHero(){
   scenePlayer.draw(0);
 }
 // line: plain text, or [before, highlighted number, after]
-function showScene(kind,title,line,done){
+function showScene(kind,title,line,done,chip){
   drawSceneHero();
   sceneEl.className=kind;
   const t=sceneEl.querySelector('.sc-title');t.textContent='';
   [...title].forEach((ch,i)=>{const s=el('span');s.textContent=ch;s.style.setProperty('--i',i);t.appendChild(s);});
   const l=sceneEl.querySelector('.sc-line');l.textContent='';
   if(Array.isArray(line)){const b=el('b');b.textContent=line[1];l.append(line[0],b,line[2]);}else l.textContent=line;
+  const rc=sceneEl.querySelector('.sc-rank');rc.textContent=chip||'';rc.hidden=!chip;
   cinematic=true;void sceneEl.offsetWidth;sceneEl.classList.add('show');
   if(scenePlayer)scenePlayer.idle();
   if(kind==='cheer'){Snd.play('cheer');setTimeout(burstConfetti,350);}
@@ -94,16 +95,34 @@ function showScene(kind,title,line,done){
   const key=e=>{e.preventDefault();e.stopImmediatePropagation();close();};
   sceneEl.addEventListener('pointerdown',close);addEventListener('keydown',key,true);
 }
-// after a clear: is this one worth the big scene? Returns [title, line] or null
-function sceneForClear(){
+// after a clear: is this one worth the big scene? Returns [title, line, rank chip] or null.
+// rank (from Board.rankCheck) is {prev, now, players, passed} or null; climbing the daily board earns a scene too
+// (Meowdoku-style "Beat 92% of players!"), every other zone at most, but always on reaching the top 3 or #1.
+const RANK_TITLES=['Brilliant!','Awesome!','Superb!'];let rankTitleI=0;
+function sceneForClear(rank){
   if(S.practice)return null;
   const z=S.zone,finale=stageOf(z)===SET_LEN;
-  if(!finale&&z-lastSceneZone<3)return null;
+  const up=!!rank&&rank.now>=0&&(rank.prev<0||rank.now<rank.prev);
+  const big=up&&rank.prev!==-1&&(rank.now===0||(rank.now<3&&rank.prev>=3));
+  if(!finale&&!big&&z-lastSceneZone<(up?2:3))return null;
   let s=null;
   if(finale)s=[`Set ${setOf(z)} done!`,`Every stage of set ${setOf(z)} cleared. You’re amazing!`];
   else if(S.movesPct>=80)s=['Speedy!',['Fewer moves than ',S.movesPct+'%',' of players!']];
   else if(!S.hit&&M.clean>=5&&M.clean%5===0)s=['Clean streak!',['',M.clean+' zones',' in a row without getting caught!']];
   else if(S.newBest)s=['New best!',['',M.clean+' zones',' in a row without getting caught!']];
+  else if(up)s=[rank.now===0?'Number one!':RANK_TITLES[rankTitleI++%RANK_TITLES.length],rankLine(rank)];
+  if(s&&up)s[2]=rankChip(rank);
   if(s)lastSceneZone=z;
   return s;
+}
+function rankLine(r){
+  if(r.now===0)return ['You’re ','#1',' on today’s board!'];
+  const beat=r.players>=5?Math.floor(100*(r.players-r.now-1)/r.players):0;
+  if(beat>=50)return ['Beat ',beat+'%',' of today’s players!'];
+  return ['You’re ','#'+(r.now+1),' on today’s board!'];
+}
+function rankChip(r){
+  if(r.prev<0)return `New on today’s board at #${r.now+1}`;
+  const n=r.passed.length;
+  return `▲${r.prev-r.now}  ·  #${r.now+1} today`+(n?`  ·  passed ${r.passed[0]}${n>1?` +${n-1}`:''}`:'');
 }

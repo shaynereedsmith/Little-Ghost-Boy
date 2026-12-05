@@ -85,7 +85,11 @@ able to carry on without asking.
 - **Big Little Ghost Boy scene** (12-scene.js): full screen, golden rays, confetti, the hero scaled up and bouncing, a
   bouncing title and one line, tap to continue. After a clear only now and then: a set finale ("Set 2 done!"),
   fewer moves than 80%+ of players ("Speedy!"), a clean streak of 5, 10, ... or a new best clean streak of 3+; never
-  within 3 zones of the last (finales excepted). When the last heart goes, a "Nap time" version (night sky, moon,
+  within 3 zones of the last (finales excepted). Climbing the daily board also earns one ("Brilliant!"/"Awesome!"/
+  "Superb!", "Beat 87% of today's players!" or "You're #7 on today's board!"), at most every other zone but always on
+  reaching the top 3 or #1: while the clear's confetti plays, Board.rankCheck posts the sparks and fetches the board
+  (gives up after 3.5 s, offline skips it), comparing with the last place seen today (q.place in lgb-board-v1, also
+  set when the board opens). Any scene after a climb gets a gold chip: "▲5 · #7 today · passed Moonbeam +4". When the last heart goes, a "Nap time" version (night sky, moon,
   floating z's) shows before the out-of-hearts card. The hero is Shayne's animated Little Ghost Boy (art/characters/
   lgb-big.aseprite → assets/img/lgb_big.png, 64x64 frames: "idle" 1-5 loops; "victory" 6-27 is a spin slash, a rising
   slash, then one line straight down; LGB_MS holds each frame's time). On a tap the victory plays, then lgbCut opens a

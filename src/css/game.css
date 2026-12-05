@@ -324,3 +324,6 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 #cut.open{transition:clip-path .17s cubic-bezier(.6,0,.9,.4)}
 #cut.fade{transition:opacity .4s ease-out;opacity:0}
 #scene.playing{cursor:default}
+#scene .sc-rank{position:relative;margin:14px 20px 0;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.35);
+  border:2px solid #ffcf6e;color:#ffcf6e;font-size:15px;text-align:center;max-width:340px;overflow-wrap:anywhere;animation:zc-fade .4s both .9s}
+#scene .sc-rank[hidden]{display:none}

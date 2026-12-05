@@ -107,6 +107,7 @@ const Board=(()=>{
     if(!player.named)return nameStep(true);
     let b;try{b=await api('/v1/board');}catch(e){return offline();}
     if(!b||!b.top)return offline();
+    if(b.me){q.pday=dayNow();q.place=b.me.place;saveQ();}
     await checkPrizes();
     if(results&&results.pending&&results.pending.length)return prizeCard(results.pending[0],()=>open());
     if(b.me&&b.me.name!==player.name&&!b.me.name.startsWith('Ghost ')){player.name=b.me.name;savePlayer();}
@@ -167,5 +168,20 @@ const Board=(()=>{
       if(r&&r.pending&&r.pending.length&&!overlayOpen&&!cinematic&&!spot&&S&&!S.preview&&S.mode==='play')prizeCard(r.pending[0],afterOverlay);
     },2500);
   }
-  return {spark,push,open,today,init,on};
+  /* after a clear: post this zone's sparks, then see where we stand and how far we climbed since the last look
+     (q.place/q.pday remember the last place seen today, from here or from opening the board) */
+  async function rankCheck(){
+    if(!on()||!navigator.onLine)return null;
+    try{
+      if(q.n)await push();
+      if(!player)return null;
+      const b=await api('/v1/board');if(!b||!b.me||!b.top)return null;
+      const d=dayNow(),prev=q.pday===d?q.place:-1,now=b.me.place;
+      q.pday=d;q.place=now;saveQ();
+      if(now<0)return null;
+      const passed=prev<0?[]:b.top.slice(now+1,prev+1).filter(r=>!r.me).map(r=>r.name);
+      return {prev,now,players:b.players||0,passed};
+    }catch(e){return null;}
+  }
+  return {spark,push,open,today,init,on,rankCheck};
 })();

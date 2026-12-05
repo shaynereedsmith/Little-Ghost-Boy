@@ -7,10 +7,13 @@ function celebrate(){
     playFx('hit',e.x,e.y);hiddenEnemies.add(e);
   },250+i*110));
   const z=S.zone;
-  setTimeout(()=>{
+  // meanwhile, post the sparks and see how far up the daily board this zone took us (gives up after 3.5 s)
+  const rank=S.practice||!Board.on()?Promise.resolve(null):Promise.race([Board.rankCheck(),new Promise(r=>setTimeout(()=>r(null),3500))]);
+  setTimeout(async()=>{
+    const rk=await rank;
     if(S.zone!==z||S.mode!=='clear')return;cinematic=false;
-    const sc=sceneForClear();
-    if(sc)showScene('cheer',sc[0],sc[1],()=>{if(S.zone===z&&S.mode==='clear')showClear();});else showClear();
+    const sc=sceneForClear(rk);
+    if(sc)showScene('cheer',sc[0],sc[1],()=>{if(S.zone===z&&S.mode==='clear')showClear();},sc[2]);else showClear();
   },1900);
 }
 /* confetti on a full-screen layer */
