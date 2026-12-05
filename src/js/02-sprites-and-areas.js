@@ -1,5 +1,7 @@
 /* the artist's sprite sheets: 48x48 frames, body sits in the middle 16x16 */
-const SHEETS={chaser:'windego',dasher:'skelerbell',hopper:'blobfish',shifter:'shifter',thumper:'thumper',slyclops:'slyclops'};
+const SHEETS={chaser:'windego',dasher:'skelerbell',hopper:'blobfish',shifter:'shifter',thumper:'thumper',slyclops:'slyclops',lurker:'lurker'};
+// monsters whose sprite stands about two tiles tall (the tip spotlight and the "?" marker allow for it)
+const TALL=new Set(['chaser','lurker']);
 // frames per direction in a sheet (down, side, up), when not 3: the Slyclops floats, so it just rocks between 2
 const SHEET_FPD={slyclops:2};
 const THUMPER_MAD=9; // the Thumper's 10th frame: angry, shown while it winds up to slam

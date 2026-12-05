@@ -117,7 +117,7 @@ function render(now){
     const f=anim?anim.from.e[i]:[e.x,e.y];
     const x=Math.round(L(f[0],e.x)*T);let y=Math.round(L(f[1],e.y)*T);
     if(anim&&e.hopped)y-=Math.round(Math.sin(Math.PI*ease)*12);
-    drawnAt.set(e,[x,y,enemyFace(e),e.type==='chaser']);
+    drawnAt.set(e,[x,y,enemyFace(e),TALL.has(e.type)]);
     if(isWorm(e)&&e.body){
       // the body slides along behind the head: each segment moves from where it was to the tile ahead of it
       const pts=e.body.map((b,j)=>{const f0=anim&&e.pbody&&e.pbody[j]?e.pbody[j]:b;return [Math.round(L(f0[0],b[0])*T),Math.round(L(f0[1],b[1])*T)];});
@@ -323,7 +323,7 @@ function drawEnemy(e,x,y,now){
   }
   if(S.vanish>0){
     // a little "?" over each monster while it can't see him
-    const qx=x+6,qy=y+(e.type==='chaser'?-22:-10)+(Math.floor(now/300)%2);
+    const qx=x+6,qy=y+(TALL.has(e.type)?-22:-10)+(Math.floor(now/300)%2);
     ctx.fillStyle='#1b1428';ctx.fillRect(qx-1,qy-1,6,9);
     ctx.fillStyle='#bfe6ff';
     ctx.fillRect(qx,qy,4,1);ctx.fillRect(qx+3,qy+1,1,2);ctx.fillRect(qx+1,qy+3,2,1);ctx.fillRect(qx+1,qy+4,1,1);ctx.fillRect(qx+1,qy+6,1,1);
@@ -355,7 +355,7 @@ function drawSpotlight(now){
   const who=[...spot.mons];if(!heroHidden)who.push('hero');
   for(const e of who){
     const d=drawnAt.get(e);if(!d)continue;
-    const tall=d[3]; // the Windego stands two tiles tall
+    const tall=d[3]; // the Windego and the Lurker stand two tiles tall
     holes.push([d[0]-2,d[1]-(tall?T+2:4),T+4,T+(tall?4:6)]);
   }
   // the dim layer is drawn on its own canvas with the holes cut out, so overlapping holes stay lit
