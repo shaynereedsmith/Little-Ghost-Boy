@@ -164,6 +164,10 @@ able to carry on without asking.
   Lurkers, dazed Slyclopses, Fleshworms) claim their tiles before anyone moves, and after moving, any monster that
   ended up on another's tile steps back to where it started (moveEnemies).
 
+- **Light and dark mode:** colours come from CSS variables in game.css (:root, and the dark-mode block). Highlight
+  boxes (your daily board row, the clear screen's reward box), text fields and dividers use --hi, --hi-ink, --field
+  and --rule, so text stays readable in both; don't hard-code light backgrounds behind var(--ink) text.
+
 ## Areas (SKINS in 02-sprites-and-areas.js; picked at random per zone, never the same twice; a new area shows up first)
 - **Deep Woods** (woods), **Frosty** (frosty: snow, footprints, breath), **Noclip Zero** (noclip: backrooms-style
   wallpaper and carpet, cyan sparks; 4 carpet tiles: plain, two variations and a rare stain; two-tone wall shading with a wavy edge): 9x6 autotile format.
