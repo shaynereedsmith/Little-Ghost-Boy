@@ -307,3 +307,12 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 .dev-lbl{text-align:left;font-weight:700;color:var(--ink-soft)}
 .dev-val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .dev-note{font-size:13px;line-height:1.35;color:var(--ink-soft);margin:6px 0 0}
+
+/* the big animated Little Ghost Boy on the title card: 3x, no bob, trimmed of the frame's empty top and bottom
+   (his slashes are allowed to sweep over the title) */
+#hero.big{width:192px;height:192px;animation:none;filter:none;margin:-60px auto -44px;position:relative;z-index:1}
+/* the cut at the end of his victory animation (12-scene.js) */
+#cut{position:fixed;inset:0;z-index:95;background:#55ffd2;pointer-events:all}
+#cut.open{transition:clip-path .17s cubic-bezier(.6,0,.9,.4)}
+#cut.fade{transition:opacity .4s ease-out;opacity:0}
+#scene.playing{cursor:default}

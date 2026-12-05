@@ -3,6 +3,7 @@ const overlay=$('overlay'),ovTitle=$('ov-title'),ovText=$('ov-text'),ovBody=$('o
 function openOverlay({title,text,body,buttons,showHero,onTick}){
   pending=null;hideTip();
   hero.style.display=showHero?'':'none';
+  if(typeof titlePlayer!=='undefined'&&titlePlayer){if(showHero)titlePlayer.idle();else titlePlayer.stop();}
   ovTitle.textContent=title;ovTitle.className='';
   ovText.textContent=text||'';ovText.hidden=!text;
   ovBody.innerHTML='';if(body)ovBody.appendChild(body);
@@ -10,7 +11,16 @@ function openOverlay({title,text,body,buttons,showHero,onTick}){
   (buttons||[]).forEach(b=>{
     const e=el('button','pxbtn btn'+(b.primary?' primary':''));
     e.textContent=b.label;e.disabled=!!b.disabled;
-    e.onclick=()=>{Snd.play('click');closeOverlay();if(b.fn)b.fn();};
+    e.onclick=()=>{
+      Snd.play('click');
+      // victory: Little Ghost Boy's victory animation, then the screen is cut open onto what comes next
+      if(b.victory&&titlePlayer&&hero.style.display!=='none'){
+        ovActions.querySelectorAll('button').forEach(x=>x.disabled=true);
+        titlePlayer.victory(()=>lgbCut(lgbCutX(hero),()=>{titlePlayer.stop();closeOverlay();if(b.fn)b.fn();}));
+        return;
+      }
+      closeOverlay();if(b.fn)b.fn();
+    };
     ovActions.appendChild(e);
   });
   overlayTick=onTick||null;
@@ -24,13 +34,13 @@ function showTitle(){
   if(S.practice){
     openOverlay({title:'Practice: '+practiceName(S.practice),showHero:true,
       text:`A zone full of ${practiceName(S.practice)} to try out. Nothing here is saved, and you won’t lose any hearts.`,
-      buttons:[{label:'Start practice',primary:true,fn:()=>{if(!introIfNew())roundIntro();}},{label:'Back to my game',fn:backToGame}]});
+      buttons:[{label:'Start practice',primary:true,victory:true,fn:()=>{if(!introIfNew())roundIntro();}},{label:'Back to my game',fn:backToGame}]});
     const tag=el('p','build-tag');tag.textContent='Version '+BUILD;ovActions.appendChild(tag);
     return;
   }
   const text='Collect every spark to open the next zone. Monsters only move when you do. Your zone, skills and spirits are always saved.';
   openOverlay({title:'Little Ghost Boy',text,showHero:true,
-    buttons:[S.preview?{label:'Start',primary:true,fn:()=>maybeDaily(newGame)}:{label:`Continue zone ${zoneLabel(S.zone)}`,primary:true,fn:()=>maybeDaily(()=>S.mode==='play'?roundIntro():resume())}]});
+    buttons:[S.preview?{label:'Start',primary:true,victory:true,fn:()=>maybeDaily(newGame)}:{label:`Continue zone ${zoneLabel(S.zone)}`,primary:true,victory:true,fn:()=>maybeDaily(()=>S.mode==='play'?roundIntro():resume())}]});
   // which build this is, so playtesters (and Shayne) can tell whether an update has arrived
   const tag=el('p','build-tag');tag.textContent='Version '+BUILD;ovActions.appendChild(tag);
 }

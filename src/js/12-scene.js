@@ -4,44 +4,66 @@
    most players, from the comparison server), a clean-streak milestone (every 5) or a new best clean streak (3+), and
    never within 3 zones of the last one except for a finale. When hearts run out, a cozy nap version shows first
    instead, so waiting feels gentle rather than like a punishment.
-   The hero is Shayne's animated Little Ghost Boy (lgb-big.aseprite: 64x64 frames, frame 1 the resting pose, frames
-   2-5 a cape flourish at 100 ms each). Cropped to the area the frames use and scaled up SCENE_SCALE times; it rests on
-   frame 1 and plays the flourish now and then at random (no bounce, no shadow). The normal sprite is a fallback. */
-const SCENE_SCALE=5,SCENE_FRAME_MS=100; // 5 until Shayne's double-size version arrives (then that art at 5 is the same size as now)
-let sceneCrop=null,sceneTimer=0;
+   The hero is Shayne's animated Little Ghost Boy (lgb-big.aseprite, 64x64 frames): an "idle" loop (frames 1-5) plays
+   while the scene is up; a tap plays "victory" (frames 6-27: a spin slash, a rising slash, then one line straight down
+   through him), and on its last frame the screen is cut along that line: a cyan band opens from it to fill the screen,
+   the next screen is set up behind, and the cyan fades away (lgbCut). The title screen does the same (18-anim-helpers.js).
+   The Nap time version only idles. The normal sprite is a fallback if the art doesn't load. */
 let lastSceneZone=-99;
 const sceneEl=el('div');sceneEl.id='scene';sceneEl.setAttribute('role','dialog');
 sceneEl.innerHTML=`<div class="sc-rays"></div><div class="sc-glow"></div><div class="sc-moon"></div>
-  <div class="sc-stage"><div class="sc-zzz"><i>z</i><i>z</i><i>Z</i></div><canvas class="sc-hero" width="24" height="24"></canvas><div class="sc-shadow"></div></div>
+  <div class="sc-stage"><div class="sc-zzz"><i>z</i><i>z</i><i>Z</i></div><canvas class="sc-hero" width="64" height="64"></canvas><div class="sc-shadow"></div></div>
   <h2 class="sc-title"></h2><p class="sc-line"></p><span class="sc-tap">Tap to continue</span>`;
 document.body.appendChild(sceneEl);
-// the box every frame fits in (found once from the pixels), plus a pixel of room
-function sceneBox(img){
-  if(sceneCrop)return sceneCrop;
-  const n=Math.max(1,Math.round(img.width/64)),t=document.createElement('canvas');t.width=img.width;t.height=64;
-  const x=t.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,img.width,64).data;
-  let x0=64,y0=64,x1=0,y1=0;
-  for(let y=0;y<64;y++)for(let px=0;px<img.width;px++)if(d[(y*img.width+px)*4+3]){const fx=px%64;x0=Math.min(x0,fx);x1=Math.max(x1,fx);y0=Math.min(y0,y);y1=Math.max(y1,y);}
-  return sceneCrop={n,x:Math.max(0,x0-1),y:Math.max(0,y0-1),w:Math.min(64,x1+2)-Math.max(0,x0-1),h:Math.min(64,y1+2)-Math.max(0,y0-1)};
+const LGB_IDLE=[0,4],LGB_WIN=[5,26],CUT_COL='#55ffd2';
+// each frame's time in ms, from the .aseprite file (frames 11-12 and 15-19 are quick, 22-23 linger)
+const LGB_MS=[100,100,100,100,100,100,100,100,100,100,50,50,100,100,50,50,50,50,50,100,100,150,150,100,100,50,100];
+// a player for one canvas: idle() loops, victory(done) plays once then calls done (sounds on the two big slashes)
+function lgbPlayer(canvas){
+  let t=0;
+  const draw=f=>{const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,64,64);if(IMG.lgb_big)c.drawImage(IMG.lgb_big,f*64,0,64,64,0,0,64,64);};
+  const stop=()=>clearTimeout(t);
+  const idle=()=>{stop();let f=LGB_IDLE[0];const step=()=>{draw(f);t=setTimeout(()=>{f=f>=LGB_IDLE[1]?LGB_IDLE[0]:f+1;step();},LGB_MS[f]||100);};step();};
+  const victory=done=>{stop();let f=LGB_WIN[0];
+    const step=()=>{draw(f);if(f===10||f===17)Snd.play('slash');
+      if(f>=LGB_WIN[1]){t=setTimeout(done,LGB_MS[f]||100);return;}
+      t=setTimeout(()=>{f++;step();},LGB_MS[f]||100);};
+    step();};
+  return {draw,idle,victory,stop};
 }
-function drawSceneHero(frame=0){
-  const c=sceneEl.querySelector('.sc-hero'),big=IMG.lgb_big;
-  const b=big?sceneBox(big):{x:12,y:12,w:24,h:24},k=big?SCENE_SCALE:10;
-  if(c.width!==b.w||c.height!==b.h){c.width=b.w;c.height=b.h;}
-  c.style.width=b.w*k+'px';c.style.height=b.h*k+'px';
-  sceneEl.querySelector('.sc-stage').style.cssText=`width:${b.w*k}px;height:${b.h*k}px`;
-  const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,b.w,b.h);
-  if(big)x.drawImage(big,frame*64+b.x,b.y,b.w,b.h,0,0,b.w,b.h);
-  else if(IMG.lgb)x.drawImage(IMG.lgb,12,12,24,24,0,0,24,24); // frame 1 (facing down), cropped to the ghost
+// where the final slash line is on screen (the column of the last victory frame with the most cyan)
+let lgbLineCol=null;
+function lgbCutX(canvas){
+  if(lgbLineCol===null&&IMG.lgb_big){
+    const t=document.createElement('canvas');t.width=64;t.height=64;const x=t.getContext('2d');
+    x.drawImage(IMG.lgb_big,LGB_WIN[1]*64,0,64,64,0,0,64,64);const d=x.getImageData(0,0,64,64).data;
+    let best=32,bn=-1;
+    for(let c=0;c<64;c++){let n=0;for(let r=0;r<64;r++){const i=(r*64+c)*4;if(d[i+3]&&d[i+1]>200&&d[i+2]>170&&d[i]<150)n++;}if(n>bn){bn=n;best=c;}}
+    lgbLineCol=best;
+  }
+  const r=canvas.getBoundingClientRect();return r.left+((lgbLineCol??32)+0.5)*r.width/64;
 }
-// rest on frame 1, and every 1.2–3.5 s play the flourish (frames 2..n) once
-function heroCycle(on){
-  clearTimeout(sceneTimer);
-  if(!on||!IMG.lgb_big)return;
-  const n=sceneBox(IMG.lgb_big).n;
-  const play=f=>{drawSceneHero(f<n?f:0);if(f<n)sceneTimer=setTimeout(()=>play(f+1),SCENE_FRAME_MS);else wait();};
-  const wait=()=>{sceneTimer=setTimeout(()=>play(1),1200+Math.random()*2300);};
-  sceneTimer=setTimeout(()=>play(1),700); // the first flourish soon after it appears
+// the cut: a cyan band opens from x to fill the screen, then mid() sets up the next screen behind it, then it fades
+function lgbCut(x,mid){
+  const c=el('div');c.id='cut';document.body.appendChild(c);
+  c.style.clipPath=`inset(0 ${Math.max(0,innerWidth-x-1)}px 0 ${Math.max(0,x-1)}px)`;
+  void c.offsetWidth;c.classList.add('open');c.style.clipPath='inset(0 0 0 0)';
+  Snd.play('slash');Snd.play('blast');
+  setTimeout(()=>{mid();setTimeout(()=>{c.classList.add('fade');setTimeout(()=>c.remove(),420);},160);},200);
+}
+const sceneHero=()=>sceneEl.querySelector('.sc-hero');
+let scenePlayer=null;
+function drawSceneHero(){
+  const c=sceneHero();
+  if(!IMG.lgb_big){ // fallback: the normal sprite, cropped to the ghost
+    c.width=c.height=24;c.style.width=c.style.height='240px';
+    const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,24,24);if(IMG.lgb)x.drawImage(IMG.lgb,12,12,24,24,0,0,24,24);return;
+  }
+  const k=Math.max(3,Math.min(5,Math.floor((innerWidth-16)/64))); // 5x, or less on narrow phones
+  c.width=c.height=64;c.style.width=c.style.height=64*k+'px';
+  sceneEl.querySelector('.sc-stage').style.cssText=`width:${64*k}px;height:${64*k}px;margin-top:${-18*k}px;margin-bottom:${-14*k}px`;
+  if(!scenePlayer)scenePlayer=lgbPlayer(c);
+  scenePlayer.draw(0);
 }
 // line: plain text, or [before, highlighted number, after]
 function showScene(kind,title,line,done){
@@ -51,16 +73,23 @@ function showScene(kind,title,line,done){
   [...title].forEach((ch,i)=>{const s=el('span');s.textContent=ch;s.style.setProperty('--i',i);t.appendChild(s);});
   const l=sceneEl.querySelector('.sc-line');l.textContent='';
   if(Array.isArray(line)){const b=el('b');b.textContent=line[1];l.append(line[0],b,line[2]);}else l.textContent=line;
-  cinematic=true;void sceneEl.offsetWidth;sceneEl.classList.add('show');heroCycle(true);
+  cinematic=true;void sceneEl.offsetWidth;sceneEl.classList.add('show');
+  if(scenePlayer)scenePlayer.idle();
   if(kind==='cheer'){Snd.play('cheer');setTimeout(burstConfetti,350);}
   else Snd.play('tip');
   const t0=performance.now();
+  const finish=()=>{sceneEl.classList.remove('show','playing');cinematic=false;if(scenePlayer)scenePlayer.stop();};
   const close=e=>{
     if(e)e.preventDefault();
     if(performance.now()-t0<900)return; // let it land before a tap can skip it
     sceneEl.removeEventListener('pointerdown',close);removeEventListener('keydown',key,true);
-    sceneEl.classList.remove('show');cinematic=false;Snd.play('click');heroCycle(false);
-    setTimeout(done,250);
+    if(kind==='cheer'&&scenePlayer){
+      // the victory: his slash, then the screen is cut along the line and the next screen appears behind it
+      sceneEl.classList.add('playing');Snd.play('click');
+      scenePlayer.victory(()=>lgbCut(lgbCutX(sceneHero()),()=>{sceneEl.style.transition='none';finish();done();requestAnimationFrame(()=>sceneEl.style.transition='');}));
+      return;
+    }
+    finish();Snd.play('click');setTimeout(done,250);
   };
   const key=e=>{e.preventDefault();e.stopImmediatePropagation();close();};
   sceneEl.addEventListener('pointerdown',close);addEventListener('keydown',key,true);

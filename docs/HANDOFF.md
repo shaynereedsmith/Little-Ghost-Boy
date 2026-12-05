@@ -86,9 +86,11 @@ able to carry on without asking.
   fewer moves than 80%+ of players ("Speedy!"), a clean streak of 5, 10, ... or a new best clean streak of 3+; never
   within 3 zones of the last (finales excepted). When the last heart goes, a "Nap time" version (night sky, moon,
   floating z's) shows before the out-of-hearts card. The hero is Shayne's animated Little Ghost Boy (art/characters/
-  lgb-big.aseprite → assets/img/lgb_big.png, 64x64 frames: frame 1 rests, 2–5 a cape flourish at 100 ms), cropped to
-  the area the frames use and shown at SCENE_SCALE 5 (Shayne is drawing a double-size version; keep 5 for it); it plays the flourish at random every 1.2–3.5 s (heroCycle).
-  No bounce or shadow. A sleepy one for Nap time could come later.
+  lgb-big.aseprite → assets/img/lgb_big.png, 64x64 frames: "idle" 1-5 loops; "victory" 6-27 is a spin slash, a rising
+  slash, then one line straight down; LGB_MS holds each frame's time). On a tap the victory plays, then lgbCut opens a
+  cyan (#55ffd2) band from that line to fill the screen, sets up the next screen behind it, and fades. Shown at 5x
+  (less on narrow phones), the full frame (the slashes reach the edges). The title card shows him too (3x, idling), and
+  its Start/Continue button plays the same victory and cut (victory:true on an overlay button). Nap time only idles.
 - **Daily sparks board** (13-daily-board.js + server/src/board.js, modeled on ArithmaFish's): every spark collected
   today counts (not practice), days run midnight to midnight US Eastern, top 20 shown with your row. Trophy button in
   the HUD (hidden when API_URL is empty); "Sparks today" + a Daily board button on the clear card. Players get an
