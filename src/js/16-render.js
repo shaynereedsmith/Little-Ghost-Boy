@@ -67,6 +67,7 @@ function render(now){
   if(SKIN.winter)drawGround(now);
   const p=S.player;
   if(calm>0){ctx.globalAlpha=calm;for(const [x,y,hi] of danger){ctx.fillStyle=hi?PAL.dangerHi:PAL.danger;ctx.fillRect(x*T,y*T,T,T);}ctx.globalAlpha=1;}
+  drawRespawnMarks(now);
   // the tiles each Shifter is about to change: a dashed outline where it will open the maze, a hatched block where it will close it
   for(const e of S.enemies){
     if(e.type!=='shifter'||!e.site||e.rest)continue;
@@ -327,6 +328,24 @@ function drawEnemy(e,x,y,now){
     ctx.fillStyle='#bfe6ff';
     ctx.fillRect(qx,qy,4,1);ctx.fillRect(qx+3,qy+1,1,2);ctx.fillRect(qx+1,qy+3,2,1);ctx.fillRect(qx+1,qy+4,1,1);ctx.fillRect(qx+1,qy+6,1,1);
   }
+}
+/* where a knocked-out monster will come back: a red X on its home tile (all three tiles for a Fleshworm) with the
+   turns left until it's back; on the last turn it pulses harder and the tile is a danger tile too (computeDanger) */
+function respawnTiles(e){return isWorm(e)&&e.hbody?[[e.hx,e.hy],...e.hbody]:[[e.hx,e.hy]];}
+function drawRespawnMarks(now){
+  if(!S||S.preview)return;
+  ctx.save();ctx.font='bold 7px "Pixelify Sans", monospace';ctx.textAlign='right';ctx.textBaseline='top';
+  for(const e of S.enemies){
+    if(!e.rest||e.rest>4||e.dodged||hiddenEnemies.has(e))continue;
+    const soon=e.rest===1,a=soon?0.75+0.25*Math.sin(now/90):0.55;
+    respawnTiles(e).forEach(([tx,ty],i)=>{
+      const x=tx*T,y=ty*T;ctx.globalAlpha=a;
+      for(let k=0;k<9;k++){ctx.fillStyle='#120d1c';ctx.fillRect(x+3+k,y+4+k,3,2);ctx.fillRect(x+12-k,y+4+k,3,2);}
+      for(let k=0;k<9;k++){ctx.fillStyle=soon?'#ff3b4e':'#e8475a';ctx.fillRect(x+3+k,y+3+k,2,2);ctx.fillRect(x+12-k,y+3+k,2,2);}
+      if(i===0){ctx.globalAlpha=1;ctx.fillStyle='#120d1c';ctx.fillText(e.rest,x+16,y+1);ctx.fillStyle='#ffffff';ctx.fillText(e.rest,x+15,y);}
+    });
+  }
+  ctx.restore();
 }
 let spotCvs=null;
 /* an open tip: dim the whole board except the tiles and characters it's about, and outline those */

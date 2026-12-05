@@ -436,6 +436,8 @@ function computeDanger(){
   if(!S||S.preview||S.mode!=='play'||cinematic)return;
   const ghost=S.vanish>0; // vanished: monsters can't hurt him, so only show what can still hit other monsters
   const p=S.player,nt=S.turn+1;
+  // a monster coming back next turn: its home tile(s) are dangerous (it knocks out whatever is standing there)
+  if(!ghost)for(const e of S.enemies)if(e.rest===1&&!e.dodged)for(const [x,y] of respawnTiles(e))danger.push([x,y,1]);
   for(const e of S.enemies){
     if(e.rest||e.scared)continue;
     if(ghost&&!isWorm(e)&&!(e.type==='dasher'&&e.wind===2&&e.aim))continue;

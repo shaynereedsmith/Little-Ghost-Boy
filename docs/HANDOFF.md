@@ -157,6 +157,9 @@ able to carry on without asking.
   and Crashing Shore and Craggy Cliffs have empty rows for these shapes. The 6 rare ones (walled on all four sides
   with 3 or 2 opposite open corners) are still stitched everywhere.
 
+- **Respawn markers:** a knocked-out monster's home tile (all three for a Fleshworm) shows a red X with the turns left
+  until it's back (drawRespawnMarks in 16); on its last turn the X pulses and the tile is a danger tile too.
+
 ## Areas (SKINS in 02-sprites-and-areas.js; picked at random per zone, never the same twice; a new area shows up first)
 - **Deep Woods** (woods), **Frosty** (frosty: snow, footprints, breath), **Noclip Zero** (noclip: backrooms-style
   wallpaper and carpet, cyan sparks; 4 carpet tiles: plain, two variations and a rare stain; two-tone wall shading with a wavy edge): 9x6 autotile format.
