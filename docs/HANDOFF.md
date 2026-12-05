@@ -101,7 +101,9 @@ able to carry on without asking.
   every skill, 2nd 150 + Vanish + Boo blast, 3rd 75 + Boo blast, on days with at least MIN_PLAYERS (5) players,
   collected in the game within 7 days (red dot on the trophy; a popup at launch). Players can delete their board data
   from the board. Sparks post in batches (8 a second at most, 40,000 a day); offline sparks wait and post later.
-- **Tips:** 16 contextual tips (10-tips.js), each shown a limited number of times. A tip pauses the game: the board
+- **Tips:** 16 contextual tips (10-tips.js), each shown a limited number of times (TIPS[id].max), at
+  most 2 per try at a zone, never the same one twice in a zone, and a repeat only 5+ zones after the last showing
+  (M.tipAt). A tip pauses the game: the board
   dims except what it's about (TIP_FOCUS: tiles and monsters, plus the hero), skill buttons it suggests pulse (tapping
   one closes the tip and uses it), and any tap or key carries on. The card sits on the side away from the focus.
 - **Sound:** synthesized effects and two music tracks: Hollow Lanterns (default) and Night House.

@@ -62,6 +62,8 @@ const TIP_FOCUS={
   worm_eat:()=>({mons:liveMons().filter(isWorm)})
 };
 let tipQueue=[],lastTipTurn=-99,tipTimer=null;
+// at most TIPS_PER_ZONE tips per try at a zone, never the same one twice in a zone, and a repeat only TIP_GAP zones later
+const TIPS_PER_ZONE=2,TIP_GAP=5;let tipZone=null,tipZoneShown=[];
 let spot=null; // the open tip's spotlight: {mons:Set, tiles:Set of x+y*W, t0} (the game is paused while it's set)
 const tipEl=el('div');tipEl.id='tip';tipEl.setAttribute('role','dialog');stage.appendChild(tipEl);
 const tipText=el('p','tip-text'),tipGo=el('span','tip-go');tipGo.textContent='Tap to continue';tipEl.append(tipText,tipGo);
@@ -77,7 +79,7 @@ function closeTip(){
   Snd.play('click');hideTip();
 }
 function showTip(id){
-  M.tipSeen=M.tipSeen||{};M.tipSeen[id]=(M.tipSeen[id]||0)+1;saveMeta();
+  M.tipSeen=M.tipSeen||{};M.tipSeen[id]=(M.tipSeen[id]||0)+1;M.tipAt=M.tipAt||{};M.tipAt[id]=S.zone;saveMeta();tipZoneShown.push(id);
   lastTipTurn=S.turn;stopHold();pending=null;
   const f=(TIP_FOCUS[id]||(()=>({})))();
   const mons=new Set(f.mons||[]),tiles=new Set();
@@ -103,6 +105,8 @@ function checkTips(){
   const queued=tipQueue;tipQueue=[];
   if(M.tipsOff||!S||S.preview||S.mode!=='play'||cinematic||overlayOpen)return;
   if(S.turn<lastTipTurn)lastTipTurn=-99; // a new zone restarts the turn count
+  if(tipZone!==S){tipZone=S;tipZoneShown=[];}
+  if(tipZoneShown.length>=TIPS_PER_ZONE)return;
   const p=S.player,act=S.enemies.filter(e=>!e.rest&&!e.scared&&!hiddenEnemies.has(e));
   const md=e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y);
   const c=[];
@@ -136,7 +140,8 @@ function checkTips(){
   const urgent=new Set(['cornered','slash_lane','dasher_lock','hopper_ready','orb','dasher_kill','thumper_hear','thumper_kill']);
   for(const id of c){
     const seen=(M.tipSeen&&M.tipSeen[id])||0;
-    if(seen>=TIPS[id].max)continue;
+    if(seen>=TIPS[id].max||tipZoneShown.includes(id))continue;
+    if(seen&&M.tipAt&&M.tipAt[id]!=null&&Math.abs(S.zone-M.tipAt[id])<TIP_GAP)continue;
     if(!urgent.has(id)&&S.turn-lastTipTurn<6)continue;
     if(urgent.has(id)&&S.turn-lastTipTurn<2)continue;
     showTip(id);break;
