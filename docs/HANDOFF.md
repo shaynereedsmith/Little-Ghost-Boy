@@ -222,7 +222,8 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
   --layer-rows` (rows sky, sun, clouds1, clouds2, background_rocks, background, bushes, ground, label). Drawn behind the card at a
   whole scale covering the width, placed so the path (SPLASH_FEET_Y 90) is under the animated Little Ghost Boy, who
   stays centred (SPLASH_HERO_MATCH: at the scene's pixel size, 64k px, instead of his own 6x); sky top colour fills up, ground bottom row fills down; clouds drift right (SPLASH_CLOUD_SPEED 0.4 and
-  0.8), the sky's bands drift left (SPLASH_SKY_SPEED 0.2). The label layer (Shayne's title graphic) is drawn SPLASH_LABEL_TOP art px from the top on the main title
+  0.8), the sky's bands drift left (SPLASH_SKY_SPEED 0.2),
+  and SPLASH_PETALS (22) code-drawn cherry blossom petals blow in from the right, tumbling (behind him and the title). The label layer (Shayne's title graphic) is drawn SPLASH_LABEL_TOP art px from the top on the main title
   screen only (the text title is visually hidden there; practice and tests keep text). Words and Start at the bottom
   on a dark band. Shayne is still deciding what to change.
 - Shayne is drawing more Little Ghost Boy animations (64x64 frames like lgb-big, tags idle + victory):

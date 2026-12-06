@@ -2,12 +2,17 @@
    Shayne's art/scenes/splash.aseprite, exported with --layer-rows to assets/img/splash_layers.png (one 112x120 row
    per layer, SPLASH_LAYERS order). Drawn behind the splash card at a whole scale k covering the width (the sides crop
    evenly), placed so the path at SPLASH_FEET_Y sits under the animated Little Ghost Boy, who stays centred on the
-   screen. Above the art the sky's top colour fills up, below it the ground's bottom row fills down. The clouds drift
+   screen. Above the art the sky's top colour fills up, below it the ground's bottom row fills down. Cherry blossom petals (SPLASH_PETALS, code-drawn) blow in from the right. The clouds drift
    right and wrap (SPLASH_CLOUD_SPEED), the lower layer faster; the sky's bands drift left (SPLASH_SKY_SPEED). The title graphic (label layer) sits at the top on the main title screen (the text title elsewhere), the words and buttons at
    the bottom on a dark band. Same drawing approach as the nap scene (12-nap.js). */
 const SPLASH_LAYERS=['sky','sun','clouds1','clouds2','background_rocks','background','bushes','ground','label'];
 const SPLASH_HERO_MATCH=true; // Little Ghost Boy drawn at the scene's pixel size (off: his own bigger 6x)
-const SPLASH_LABEL_TOP=4; // the title graphic (label layer) sits this many art px from the top of the screen
+const SPLASH_LABEL_TOP=4;
+// cherry blossom petals blowing in from the right (drawn in code): how many, and their colours
+const SPLASH_PETALS=22,SPLASH_PETAL_COLS=['#ff8fbf','#ff6fae','#ffb3d4','#ff9dc8'];
+// a tumbling petal: four little pixel shapes it turns through (offsets in art pixels)
+const SPLASH_PETAL_FRAMES=[[[0,0],[1,0],[1,1]],[[0,0],[1,0],[2,0]],[[1,0],[0,1],[1,1]],[[0,1],[1,1]]]; // face on, edge on, face on, edge on
+let splashPetals=[],splashPetalT=0; // the title graphic (label layer) sits this many art px from the top of the screen
 const SPLASH_W=112,SPLASH_H=120,SPLASH_FEET_Y=90;
 const SPLASH_CLOUD_SPEED={clouds1:0.4,clouds2:0.8}; // art pixels per second, to the right
 const SPLASH_SKY_SPEED=0.2;                         // the sky's bands drift the other way, to the left
@@ -36,6 +41,21 @@ function splashLayout(){
   const r=hero.getBoundingClientRect(),o=overlay.getBoundingClientRect();
   const feet=r.height?r.top-o.top+r.height*48/64:h*0.58;
   splashSY=Math.round(feet/splashK-SPLASH_FEET_Y);
+  if(!splashPetals.length)for(let i=0;i<SPLASH_PETALS;i++)splashPetals.push(newPetal(Math.random()*splashCW));
+}
+function newPetal(x){
+  return {x:x??splashCW+2+Math.random()*20,y:Math.random()*splashCH*0.75,vx:7+Math.random()*9,vy:1.5+Math.random()*3,
+    amp:2+Math.random()*4,wf:0.6+Math.random()*1.2,ph:Math.random()*7,spin:3+Math.random()*5,col:SPLASH_PETAL_COLS[Math.random()*4|0]};
+}
+function splashDrawPetals(x,t){
+  const dt=Math.min(0.1,t-(splashPetalT||t));splashPetalT=t;
+  for(let i=0;i<splashPetals.length;i++){
+    const p=splashPetals[i];
+    p.x-=p.vx*dt;p.y+=p.vy*dt;
+    if(p.x<-3||p.y>splashCH+3){splashPetals[i]=newPetal();continue;}
+    const py=p.y+p.amp*Math.sin(t*p.wf+p.ph),fr=SPLASH_PETAL_FRAMES[Math.floor(t*p.spin+p.ph)%4];
+    x.fillStyle=p.col;for(const [dx,dy] of fr)x.fillRect(p.x+dx,py+dy,1,1);
+  }
 }
 function splashDraw(){
   const x=splashCv.getContext('2d'),img=IMG.splash_layers,W=splashCW,H=splashCH,ox=(SPLASH_W-W)/2|0,sy=splashSY,t=performance.now()/1000;
@@ -57,6 +77,7 @@ function splashDraw(){
   layer('background_rocks');layer('background');layer('bushes');layer('ground');
   // the ground's bottom row filling down below the art
   const g=row('ground');if(ok(g)&&sy+SPLASH_H<H)x.drawImage(img,ox,g*SPLASH_H+SPLASH_H-1,W,1,0,sy+SPLASH_H,W,H-sy-SPLASH_H);
+  splashDrawPetals(x,t);
   // the title graphic, at the top of the screen whatever the scene's height
   if(splashLabel){const r=row('label');x.drawImage(img,ox,r*SPLASH_H,W,SPLASH_H,0,SPLASH_LABEL_TOP-splashLabelY0(),W,SPLASH_H);}
 }
