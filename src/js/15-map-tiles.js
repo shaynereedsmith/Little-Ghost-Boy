@@ -3,10 +3,15 @@ function fit(){
   if(S)SKIN=skinOf(S);
   if(!S||!IMG.tiles)return;
   const r=stage.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1);
-  scale=Math.max(1,Math.floor(Math.min((r.width-6)*dpr/(S.W*T),(r.height-11)*dpr/(S.H*T))));
+  // the board fills the space it has: drawn at the next whole scale up, then shown at the exact size that fits
+  // (pixelated, so an art pixel is at most one device pixel off: invisible on a phone screen). Rounding down to a
+  // whole scale used to leave a lot of empty space around the maze.
+  const fitD=Math.max(1,Math.min((r.width-6)*dpr/(S.W*T),(r.height-11)*dpr/(S.H*T))); // device px per art px
+  scale=Math.ceil(fitD-0.001);
   cvs.width=S.W*T*scale;cvs.height=S.H*T*scale;
-  cvs.style.width=(cvs.width/dpr)+'px';cvs.style.height=(cvs.height/dpr)+'px';
-  tileCss=T*scale/dpr;
+  const cssW=Math.floor(S.W*T*fitD/dpr),cssH=Math.floor(S.H*T*fitD/dpr);
+  cvs.style.width=cssW+'px';cvs.style.height=cssH+'px';
+  tileCss=cssW/S.W;
   buildBg();
 }
 function tileSig(x,y){

@@ -195,6 +195,9 @@ able to carry on without asking.
 - Art workflow: save the .aseprite under art/, export with `python3 tools/ase2png.py <file> assets/img/<key>.png`
   (hidden layers like `autotile` are skipped; key columns ignored), reference as `asset:img/<key>.png` in ASSETS.
   Frame timings live in the code (FX in 02, LAND_MS and DUST in 16-render.js, waves in SKINS).
+- **Board size** (fit() in 15-map-tiles.js): the board fills its space. It is drawn at the next whole scale up and
+  shown at the exact size that fits (pixelated; an art pixel is at most a device pixel off). tileCss is the real
+  on-screen tile size.
 
 ## Saves (never break them)
 localStorage `lgb-save-v1` (the current zone) and `lgb-meta-v1` (spirits, skills, hearts, heart ads today, daily
