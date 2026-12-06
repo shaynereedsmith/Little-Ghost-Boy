@@ -312,7 +312,7 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
    (his slashes are allowed to sweep over the title) */
 #hero.big{--hs:min(384px,100vw - 8px);width:var(--hs);height:var(--hs);animation:none;filter:none;
   margin:calc(var(--hs) * -.28) calc(50% - var(--hs) / 2) calc(var(--hs) * -.2);
-  translate:calc(var(--hs) * 1.5 / 64) 0; /* he stands 1.5 art pixels left of the frame's middle */position:relative;z-index:1;pointer-events:none}
+  translate:calc(var(--hs) / 64) 0; /* he stands 1 art pixel left of the frame's middle */position:relative;z-index:1;pointer-events:none}
 /* splash (title and practice start): the card fills the whole screen */
 .overlay.splash{padding:0;background:var(--panel)}
 .overlay.splash .card{max-width:none;height:100%;border:0;border-radius:0;box-shadow:none;overflow-x:hidden;
@@ -378,7 +378,7 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 .overlay.splash.scened #splash-bg{display:block}
 .overlay.splash.scened .card{background:transparent;justify-content:flex-end;position:relative;padding:0}
 .overlay.splash.scened #hero.big{position:absolute;left:50%;top:50%;margin:0;
-  translate:calc(-50% + var(--hs) * 1.5 / 64) calc(var(--hs) * -38 / 64)} /* his figure's middle on the screen's middle */
+  translate:calc(-50% + var(--hs) / 64) calc(var(--hs) * -38 / 64)} /* his figure's middle on the screen's middle */
 .overlay.splash.scened #ov-title{position:absolute;top:max(28px,env(safe-area-inset-top,0px));left:0;right:0;margin:0 auto;
   max-width:none;font-size:clamp(26px,8.6vw,40px);white-space:nowrap;color:#fff;text-shadow:0 4px 0 #1f6f8c,0 7px 0 #123c4c}
 .overlay.splash.scened #ov-text,.overlay.splash.scened #ov-actions{position:relative}
