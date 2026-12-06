@@ -17,6 +17,9 @@ const SPLASH_W=112,SPLASH_H=120,SPLASH_FEET_Y=90;
 const SPLASH_CLOUD_SPEED={clouds1:0.4,clouds2:0.8}; // art pixels per second, to the right
 const SPLASH_SKY_SPEED=0.2;                         // the sky's bands drift the other way, to the left
 const splashCv=document.createElement('canvas');splashCv.id='splash-bg';overlay.insertBefore(splashCv,overlay.firstChild);
+// the petals get their own canvas just after Little Ghost Boy in the card, so they blow past in front of him
+// (the words and buttons, later in the card, stay on top)
+const splashFx=document.createElement('canvas');splashFx.id='splash-fx';hero.after(splashFx);
 let splashK=4,splashS=4,splashCW=SPLASH_W,splashCH=SPLASH_H,splashSY=0,splashRaf=0,splashLast=0;
 const splashOn=()=>overlay.classList.contains('scened');
 let splashLabel=false; // the drawn title replaces the text title (main title screen only: practice and tests keep text)
@@ -36,6 +39,7 @@ function splashLayout(){
   splashCW=Math.min(SPLASH_W,Math.ceil(w/splashK));splashCH=Math.ceil(h/splashK);
   splashCv.width=splashCW*splashS;splashCv.height=splashCH*splashS;
   Object.assign(splashCv.style,{width:splashCW*splashK+'px',height:splashCH*splashK+'px'});
+  splashFx.width=splashCv.width;splashFx.height=splashCv.height;Object.assign(splashFx.style,{width:splashCv.style.width,height:splashCv.style.height});
   if(SPLASH_HERO_MATCH)hero.style.setProperty('--hs',64*splashK+'px');else hero.style.removeProperty('--hs');
   // where his feet are: the big animation's figure stands on row 48 of its 64-pixel frame
   const r=hero.getBoundingClientRect(),o=overlay.getBoundingClientRect();
@@ -77,7 +81,7 @@ function splashDraw(){
   layer('background_rocks');layer('background');layer('bushes');layer('ground');
   // the ground's bottom row filling down below the art
   const g=row('ground');if(ok(g)&&sy+SPLASH_H<H)x.drawImage(img,ox,g*SPLASH_H+SPLASH_H-1,W,1,0,sy+SPLASH_H,W,H-sy-SPLASH_H);
-  splashDrawPetals(x,t);
+  { const f=splashFx.getContext('2d');f.setTransform(splashS,0,0,splashS,0,0);f.clearRect(0,0,W,H);splashDrawPetals(f,t); }
   // the title graphic, at the top of the screen whatever the scene's height
   if(splashLabel){const r=row('label');x.drawImage(img,ox,r*SPLASH_H,W,SPLASH_H,0,SPLASH_LABEL_TOP-splashLabelY0(),W,SPLASH_H);}
 }

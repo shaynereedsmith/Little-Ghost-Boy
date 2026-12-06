@@ -389,3 +389,5 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 .overlay.splash.scened #ov-actions{padding-bottom:max(18px,env(safe-area-inset-bottom,0px));margin-top:14px}
 .overlay.splash.scened .build-tag{color:#c9d3e0}
 .overlay.splash.scened.labelled #ov-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* the drawn title shows instead; kept for screen readers */
+#splash-fx{display:none;position:absolute;left:50%;top:0;translate:-50% 0;z-index:1;image-rendering:pixelated;pointer-events:none}
+.overlay.splash.scened #splash-fx{display:block}
