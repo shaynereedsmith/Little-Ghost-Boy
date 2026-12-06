@@ -230,7 +230,7 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
     sky, moon, clouds_far, clouds_close, ground_far, ground, mushroom, lgb, cape; a missing last layer is skipped). 12-nap.js draws it layer by layer
     at a whole scale covering the width: Little Ghost Boy in the middle of the panel (nudged up if the bottom block
     needs room), the ground's colour below the art, sky bands at the top, twinkling code stars, moon at its distance
-    from the top with "Nap time" beside it, clouds scrolling and wrapping (NAP_CLOUD_SPEED far 0.5, close 1 art px/s;
+    from the top with "Nap time" centred level with it, clouds scrolling and wrapping (NAP_CLOUD_SPEED far 0.5, close 1 art px/s;
     draw them tileable; the canvas is at device resolution so they glide in sub-art-pixel steps), NAP_FIREFLIES (8)
     code fireflies drifting and blinking over the hill, NAP_LGB_DX nudges him (0: the art has him where Shayne wants),
     NAP_WAKE_FLIP mirrors the wake-up stand and slash (on, Shayne is trying it; lgbCutX(canvas, flipped) mirrors the cut). Under him, on a dark fading band: the line, timer, heart-ad button and a grey banner-ad

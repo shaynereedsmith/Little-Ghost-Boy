@@ -42,7 +42,12 @@ function napLayout(w,h){
   napSY=Math.min(mid,room);
   // the title beside the moon
   const moon=napLayerBox(1),t=napEl.querySelector('.nap-title');
-  if(moon){t.style.top=(((moon.y0+moon.y1)/2)*k-t.offsetHeight/2)+'px';t.style.right=((napCW-(moon.x0-ox)+3)*k)+'px';}
+  // centred across the screen, level with the moon; only if it would run into the moon does it shift left of it
+  if(moon){
+    t.style.top=(((moon.y0+moon.y1)/2)*k-t.offsetHeight/2)+'px';
+    const pw=napEl.clientWidth,tw=t.offsetWidth,moonLeft=(moon.x0-ox)*k-(napCW*k-pw)/2;
+    t.style.left=Math.max(4,Math.min((pw-tw)/2,moonLeft-6-tw))+'px';t.style.right='auto';
+  }
   // stars: a fixed scatter over the sky above the clouds, clear of the moon
   let seed=11;const r=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
   napStars=[];const skyH=Math.max(10,napSY+62),n=Math.round(napCW*skyH/80);
