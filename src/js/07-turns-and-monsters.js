@@ -148,12 +148,15 @@ function detour(e,taken){
   for(const o of shuffle(options(e))){const k=o[0]+o[1]*W;if(d[k]>=0&&d[k]<here&&!taken.has(k))return o;}
   return null;
 }
+// a wanderer (and the Thumper's shuffle) keeps going forward, but if a monster blocks every way forward
+// (a Skelerbell holding still, say) it bumps into it and turns around instead of waiting there forever
 function wander(e,taken){
-  const W=S.W,all=shuffle(options(e)),fwd=all.filter(o=>!isReverse(e,o)),list=fwd.length?fwd:all;
+  const W=S.W,free=shuffle(options(e)).filter(o=>!taken.has(o[0]+o[1]*W));
+  if(!free.length)return null;
+  const fwd=free.filter(o=>!isReverse(e,o)),list=fwd.length?fwd:free;
   const straight=list.find(o=>o[2]===e.dir[0]&&o[3]===e.dir[1]);
-  if(straight&&Math.random()<0.5&&!taken.has(straight[0]+straight[1]*W))return straight;
-  for(const o of list)if(!taken.has(o[0]+o[1]*W))return o;
-  return null;
+  if(straight&&Math.random()<0.5)return straight;
+  return list[0];
 }
 // while Little Ghost Boy is vanished, monsters have lost him: they never step closer, and
 // would rather stand still than drift his way down a corridor

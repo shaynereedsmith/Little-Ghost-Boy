@@ -131,6 +131,8 @@ able to carry on without asking.
 - **Thumper** (thumper): blind; hears anything moving within 2 steps (monsters too), winds up a turn, then slams
   everything within 2 walking steps (uses the Boo blast art). Art: thumper.aseprite: frames 1–9 in the Windego layout
   (down, side, up), frame 10 is "mad", shown with a shake on the wind-up turn (THUMPER_MAD in 02, drawEnemy in 16).
+  Its shuffle (wander(), shared with the Wanderer) turns around when a monster blocks every way forward (a still
+  Skelerbell used to leave it stuck).
 - **Shifter** (shifter): ignores you. Walks to a spot 5–12 steps away and in one move opens a wall/gap next to it and
   closes an open tile next to it; never closes the hero, a monster, an item, a start or home tile; keeps the maze in
   one piece; a spark on the closed tile moves to the opening; reroutes every turn, re-picks if blocked 2 turns or the
