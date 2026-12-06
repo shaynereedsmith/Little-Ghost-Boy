@@ -47,7 +47,7 @@ function showTitle(){
   }
   const text='Collect every spark to open the next zone. Monsters only move when you do. Your zone, skills and spirits are always saved.';
   openOverlay({title:'Little Ghost Boy',text,showHero:true,
-    buttons:[S.preview?{label:'Start',primary:true,victory:true,fn:()=>maybeDaily(newGame)}:{label:`Continue zone ${zoneLabel(S.zone)}`,primary:true,victory:true,fn:()=>maybeDaily(()=>S.mode==='play'?roundIntro():resume())}]});
+    buttons:[S.preview?{label:'Start',primary:true,victory:true,fn:()=>maybeDaily(newGame)}:{label:`Continue zone ${zoneLabel(S.zone)}`,primary:true,victory:true,fn:()=>maybeDaily(()=>S.mode==='play'?roundIntro():S.mode==='caught'&&(tickHearts(),M.hearts>0)?respawn():resume())}]});
   // which build this is, so playtesters (and Shayne) can tell whether an update has arrived
   const tag=el('p','build-tag');tag.textContent='Version '+BUILD;ovActions.appendChild(tag);
 }
@@ -88,6 +88,8 @@ function introIfNew(){
 function showCaught(){
   tickHearts();
   if(M.hearts<=0&&(!S.practice||napTest))return showNap();
+  // a heart came while napping (on its own, or while a card was open over the nap): he wakes up and slashes back in
+  if(napOpen()&&IMG.nap_layers){if(!napWaking)napWake();return;}
   hideNap();
   openOverlay({title:'Caught!',
     text:`${M.hearts} ${M.hearts===1?'heart':'hearts'} left. Everyone goes back to their starting spots, and the sparks you’ve collected stay collected.`

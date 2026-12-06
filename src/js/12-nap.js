@@ -174,7 +174,7 @@ function placeNap(){
 function showNap(){
   if(napTest&&!napTest.started){napTest.started=true;M.hearts=0;M.heartTs=Date.now()-HEART_MS+20000;} // ?try=nap: 20 s to go
   tickHearts();
-  if(M.hearts>0){hideNap();return showCaught();}
+  if(M.hearts>0){if(napOpen()&&IMG.nap_layers){if(!napWaking)napWake();return;}hideNap();return showCaught();} // (a heart from the ad wakes him too)
   if(!napOpen()){
     Notify.ask();napAds=-1;napTapped=false;napEl.classList.add('show');Snd.play('tip');Snd.sleep(true);
     if(IMG.lgb_big){if(!napPlayer)napPlayer=lgbPlayer(napEl.querySelector('.nap-hero'));napPlayer.idle();}
@@ -193,8 +193,9 @@ function hideNap(){
 function napRefresh(){
   tickHearts();updHud();
   if(napWaking)return;
-  // the heart arrived between taps (the last fraction of a second runs out on its own): still a tapped-awake wake-up
-  if(M.hearts>0&&napTapped&&!overlayOpen&&IMG.nap_layers){saveMeta();napWake();return;}
+  // a heart arrived (poked down, or the timer ran out on its own): he wakes up, slashes and cuts back to the game
+  // (with a card open over the nap, that waits until it closes: showCaught does it then)
+  if(M.hearts>0&&IMG.nap_layers){if(!overlayOpen){saveMeta();napWake();}return;}
   if(M.hearts>0){hideNap();if(!overlayOpen&&S&&S.mode==='caught')showCaught();return;}
   const t=napEl.querySelector('.nap-timer');t.textContent='Next heart in ';
   const b=el('b');b.textContent=fmt(nextHeartMs());t.appendChild(b);

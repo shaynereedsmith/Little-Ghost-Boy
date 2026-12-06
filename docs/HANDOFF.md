@@ -94,7 +94,7 @@ able to carry on without asking.
   with "Next heart in m:ss" and the heart-ad button (or a note when the day's 5 are used). The top bar stays usable
   (shop, hearts, board, pause; the pause menu drops "Start over" while napping) and its cards open above the nap.
   showCaught() opens it (after the last heart, Continue at launch, after any card closes); when a heart arrives it
-  hides and the Caught card offers Keep going. Practice never naps. The hero is Shayne's animated Little Ghost Boy (art/characters/
+  hides and the Caught card offers Keep going. Practice never naps. Continue on the title with a heart back skips the Caught card and goes straight in. The hero is Shayne's animated Little Ghost Boy (art/characters/
   lgb-big.aseprite → assets/img/lgb_big.png, 64x64 frames: "idle" 1-5 loops; "victory" 6-27 is a spin slash, a rising
   slash, then one line straight down; LGB_MS holds each frame's time). On a tap the victory plays, then lgbCut opens a
   cyan (#55ffd2) band from that line to fill the screen, sets up the next screen behind it, and fades. Shown at 5x
@@ -235,7 +235,8 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
     code fireflies drifting and blinking over the hill, NAP_LGB_DX nudges him (0: the art has him where Shayne wants),
     NAP_WAKE_FLIP mirrors the wake-up stand and slash (on, Shayne is trying it; lgbCutX(canvas, flipped) mirrors the cut). Under him, on a dark fading band: the line, timer, heart-ad button and a grey banner-ad
     stand-in (NAP_AD_PREVIEW, a layout preview only). Poking him (napTap) shakes him and takes NAP_TAP_MS (1 s) off
-    the heart timer with a floating "−1s" and a timer bump; tapping it to zero (napWake) stands him up with the big
+    the heart timer with a floating "−1s" and a timer bump; any heart arriving while the nap shows (poked down, run
+    out on its own, or from the ad; with a card open, once it closes) wakes him (napWake): he stands up with the big
     idle (cape flap), plays the victory slash and the cyan cut, then respawn() straight back into the game (also
     when the last fraction of a second runs out between taps: napTapped).
     Test it with ?try=nap: a practice zone whose nap starts with 20 s left (napTest keeps the real hearts and blocks
