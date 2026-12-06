@@ -217,6 +217,7 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 `npx -y wrangler@4 dev --local` in server/ (use a copy of wrangler.jsonc with a dummy database id).
 
 ## Open tasks
+- Shayne is drawing an illustrated title screen in the nap scene's style (layers, parallax).
 - Shayne is drawing more Little Ghost Boy animations (64x64 frames like lgb-big, tags idle + victory):
   - three celebration animations for the "well done" scene, cycled between (Meowdoku-style "Brilliant" moments);
   - the Nap time scene is in (art/scenes/nap.aseprite → `python3 tools/ase2png.py art/scenes/nap.aseprite
@@ -226,8 +227,8 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
     needs room), the ground's colour below the art, sky bands at the top, twinkling code stars, moon at its distance
     from the top with "Nap time" beside it, clouds scrolling and wrapping (NAP_CLOUD_SPEED far 0.5, close 1 art px/s;
     draw them tileable; the canvas is at device resolution so they glide in sub-art-pixel steps), NAP_FIREFLIES (8)
-    code fireflies drifting and blinking over the hill, NAP_LGB_DX nudges him (-2 for now: set it to 0 when Shayne's
-    art moves him itself). Under him, on a dark fading band: the line, timer, heart-ad button and a grey banner-ad
+    code fireflies drifting and blinking over the hill, NAP_LGB_DX nudges him (0: the art has him where Shayne wants),
+    NAP_WAKE_FLIP mirrors the wake-up stand and slash (on, Shayne is trying it; lgbCutX(canvas, flipped) mirrors the cut). Under him, on a dark fading band: the line, timer, heart-ad button and a grey banner-ad
     stand-in (NAP_AD_PREVIEW, a layout preview only). Poking him (napTap) shakes him and takes NAP_TAP_MS (1 s) off
     the heart timer with a floating "−1s" and a timer bump; tapping it to zero (napWake) stands him up with the big
     idle (cape flap), plays the victory slash and the cyan cut, then respawn() straight back into the game (also

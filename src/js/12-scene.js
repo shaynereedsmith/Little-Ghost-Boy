@@ -33,7 +33,7 @@ function lgbPlayer(canvas){
 }
 // where the final slash line is on screen (the column of the last victory frame with the most cyan)
 let lgbLineCol=null;
-function lgbCutX(canvas){
+function lgbCutX(canvas,flipped){
   if(lgbLineCol===null&&IMG.lgb_big){
     const t=document.createElement('canvas');t.width=64;t.height=64;const x=t.getContext('2d');
     x.drawImage(IMG.lgb_big,LGB_WIN[1]*64,0,64,64,0,0,64,64);const d=x.getImageData(0,0,64,64).data;
@@ -41,7 +41,7 @@ function lgbCutX(canvas){
     for(let c=0;c<64;c++){let n=0;for(let r=0;r<64;r++){const i=(r*64+c)*4;if(d[i+3]&&d[i+1]>200&&d[i+2]>170&&d[i]<150)n++;}if(n>bn){bn=n;best=c;}}
     lgbLineCol=best;
   }
-  const r=canvas.getBoundingClientRect();return r.left+((lgbLineCol??32)+0.5)*r.width/64;
+  const r=canvas.getBoundingClientRect(),c=(lgbLineCol??32)+0.5;return r.left+(flipped?64-c:c)*r.width/64; // flipped: mirrored (scaleX(-1))
 }
 // the cut: a cyan band opens from x to fill the screen, then mid() sets up the next screen behind it, then it fades
 function lgbCut(x,mid){

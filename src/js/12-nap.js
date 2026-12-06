@@ -12,7 +12,8 @@
 const NAP_LAYERS=['sky','moon','clouds_far','clouds_close','ground_far','ground','mushroom','lgb','cape']; // rows past the sheet's end (cape in the current file) are skipped
 const NAP_W=112,NAP_H=120,NAP_SKY_BANDS=30;
 const NAP_CLOUD_SPEED={clouds_far:0.5,clouds_close:1}; // art pixels per second
-const NAP_LGB_DX=-2;            // nudge Little Ghost Boy sideways (art px); set to 0 once the art itself has him there
+const NAP_LGB_DX=0;             // nudge Little Ghost Boy sideways (art px) if the art ever needs it
+const NAP_WAKE_FLIP=true;       // wake-up stand and slash mirrored left-right (Shayne is trying it out)
 const NAP_FIREFLIES=8;          // drifting, blinking fireflies over the hill (drawn in code)
 const NAP_TAP_MS=1000;          // what each tap takes off the heart timer
 const NAP_AD_PREVIEW=true;      // a grey stand-in for a banner ad under the button, to judge the layout
@@ -133,10 +134,11 @@ function napWake(){
   sc.querySelector('.nap-zzz').style.display='none';
   const hero=sc.querySelector('.nap-up');
   // the big animation's figure stands on row 48 of its 64x64 frame, centred on column 31
-  Object.assign(hero.style,{display:'block',width:64*k+'px',height:64*k+'px',
-    left:(((lg.x0+lg.x1)/2-31-ox)*k)+'px',top:((napSY+lg.y1-48)*k)+'px'});
+  // (mirrored, column 31 lands on column 32)
+  Object.assign(hero.style,{display:'block',width:64*k+'px',height:64*k+'px',transform:NAP_WAKE_FLIP?'scaleX(-1)':'',
+    left:(((lg.x0+lg.x1)/2-(NAP_WAKE_FLIP?32:31)-ox)*k)+'px',top:((napSY+lg.y1-48)*k)+'px'});
   const pl=lgbPlayer(hero);pl.idle();napDraw();
-  setTimeout(()=>{pl.victory(()=>lgbCut(lgbCutX(hero),()=>{pl.stop();hero.style.display='none';napWaking=false;hideNap();respawn();}));},1100);
+  setTimeout(()=>{pl.victory(()=>lgbCut(lgbCutX(hero,NAP_WAKE_FLIP),()=>{pl.stop();hero.style.display='none';napWaking=false;hideNap();respawn();}));},1100);
 }
 /* ---------- nap time: out of hearts ----------
    While the hearts are empty, the play area (from the board down to the controls) is covered by a cozy night
