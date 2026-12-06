@@ -222,10 +222,14 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
   - the Nap time scene is in (art/scenes/nap.aseprite → `python3 tools/ase2png.py art/scenes/nap.aseprite
     assets/img/nap_layers.png --layer-rows`: one 112x120 row per layer, hidden ones included, in NAP_LAYERS order
     sky, moon, clouds_far, clouds_close, ground_far, ground, mushroom, lgb, cape). 12-nap.js draws it layer by layer
-    at a whole scale covering the width: sky bands at the top with its plain colour filled down, twinkling code stars
-    between sky and clouds, moon at its distance from the top (the words start below it), clouds' tops at the art's
-    fraction of the height and scrolling (NAP_CLOUD_SPEED far 0.5, close 1 art px/s; they wrap, so draw them
-    tileable), the rest pinned to the bottom. Shayne is still adding art and animation to it.
+    at a whole scale covering the width: Little Ghost Boy in the middle of the panel (nudged up if the bottom block
+    needs room), the ground's colour below the art, sky bands at the top, twinkling code stars, moon at its distance
+    from the top with "Nap time" beside it, clouds scrolling and wrapping (NAP_CLOUD_SPEED far 0.5, close 1 art px/s;
+    draw them tileable). Under him, on a dark fading band: the line, timer, heart-ad button and a grey banner-ad
+    stand-in (NAP_AD_PREVIEW, a layout preview only). Tapping him (napTap) shakes him and takes NAP_TAP_MS (1 s) off
+    the heart timer with a floating "−1s" and a timer bump; tapping it to zero (napWake) stands him up with the big
+    idle (cape flap), plays the victory slash and the cyan cut, then respawn() straight back into the game. Shayne is
+    still adding art and animation to it.
   - maybe a double-size version of the current one, and Fleshworm tail or crawl frames.
 - Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and
   try a spotlight tip and the clear screen on a phone.
