@@ -3,10 +3,13 @@
 guide layers named "autotile" are always skipped. No Aseprite needed; uses Pillow.
 
     python3 tools/ase2png.py art.aseprite assets/img/name.png
+    python3 tools/ase2png.py art.aseprite assets/img/name.png --layer-rows
+        one row per layer (top of the sheet = bottom layer), every frame across, hidden layers included;
+        prints the layer names in row order (for scenes the game draws layer by layer)
 """
 import struct, zlib, sys
 from PIL import Image
-def load(path):
+def load(path,only=None):
     d=open(path,'rb').read()
     size,magic,nf,W,H,depth=struct.unpack_from('<IHHHHH',d,0)
     assert magic==0xA5E0
@@ -68,6 +71,7 @@ def load(path):
         im.putdata(px); return im
     # visibility includes parents
     def visible(i):
+        if only is not None: return i==only
         lvl=layers[i]['child']
         if not layers[i]['flags']&1 or layers[i]['name'].lower()=='autotile': return False
         for j in range(i-1,-1,-1):
@@ -91,6 +95,14 @@ def load(path):
         out.append((dur,canvas))
     return W,H,layers,out
 if __name__=='__main__':
+    if '--layer-rows' in sys.argv:
+        W,H,layers,_=load(sys.argv[1])
+        rows=[i for i,l in enumerate(layers) if l['type'] in (0,2) and l['name'].lower()!='autotile']
+        sheets=[load(sys.argv[1],only=i)[3] for i in rows]
+        n=len(sheets[0]);sheet=Image.new('RGBA',(W*n,H*len(rows)))
+        for r,fr in enumerate(sheets):
+            for f,(_,im) in enumerate(fr): sheet.paste(im,(f*W,r*H))
+        sheet.save(sys.argv[2]);print(W,H,n,[layers[i]['name'] for i in rows],[d for d,_ in sheets[0]]);sys.exit()
     W,H,layers,fr=load(sys.argv[1])
     print(W,H,len(fr),[ (l['name'],l['flags']&1,l['op']) for l in layers],[d for d,_ in fr])
     sheet=Image.new('RGBA',(W*len(fr),H))

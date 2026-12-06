@@ -346,3 +346,12 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 #nap .nap-actions{position:relative;display:flex;flex-direction:column;gap:10px;width:100%;max-width:330px;margin-top:6px}
 #nap .nap-note{margin:0;font-size:14px;line-height:1.4;color:#aab4d6}
 @keyframes nap-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+#nap .nap-scene{display:none;position:absolute;left:50%;bottom:0;translate:-50% 0;pointer-events:none}
+#nap .nap-scene canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#nap.scened{background:#0a2629;justify-content:flex-start;padding-top:18px}
+#nap.scened .nap-scene{display:block}
+#nap.scened .nap-stars,#nap.scened .nap-moon,#nap.scened .nap-stage{display:none}
+#nap.scened .nap-scene .nap-zzz{left:56%;top:46%;right:auto}
+#nap.scened .nap-title,#nap.scened .nap-line,#nap.scened .nap-timer{text-shadow:0 2px 0 #06191b,0 0 8px #06191b}
+#nap.scened .nap-title{text-shadow:0 4px 0 #2c5a5e,0 7px 0 #06191b}
+#nap.scened .nap-actions{margin-top:auto}
