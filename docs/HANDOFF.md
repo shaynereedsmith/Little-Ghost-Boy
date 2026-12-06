@@ -222,7 +222,7 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
   --layer-rows` (rows sky, sun, clouds1, clouds2, background_rocks, background, ground). Drawn behind the card at a
   whole scale covering the width, placed so the path (SPLASH_FEET_Y 90) is under the animated Little Ghost Boy, who
   stays centred; sky top colour fills up, ground bottom row fills down; clouds drift right (SPLASH_CLOUD_SPEED 0.4 and
-  0.8). Title at the top, words and Start at the bottom on a dark band. Shayne is still deciding what to change.
+  0.8), the sky's bands drift left (SPLASH_SKY_SPEED 0.2). Title at the top, words and Start at the bottom on a dark band. Shayne is still deciding what to change.
 - Shayne is drawing more Little Ghost Boy animations (64x64 frames like lgb-big, tags idle + victory):
   - three celebration animations for the "well done" scene, cycled between (Meowdoku-style "Brilliant" moments);
   - the Nap time scene is in (art/scenes/nap.aseprite → `python3 tools/ase2png.py art/scenes/nap.aseprite

@@ -3,11 +3,12 @@
    per layer, SPLASH_LAYERS order). Drawn behind the splash card at a whole scale k covering the width (the sides crop
    evenly), placed so the path at SPLASH_FEET_Y sits under the animated Little Ghost Boy, who stays centred on the
    screen. Above the art the sky's top colour fills up, below it the ground's bottom row fills down. The clouds drift
-   right and wrap (SPLASH_CLOUD_SPEED), the lower layer faster. The title sits at the top, the words and buttons at
+   right and wrap (SPLASH_CLOUD_SPEED), the lower layer faster; the sky's bands drift left (SPLASH_SKY_SPEED). The title sits at the top, the words and buttons at
    the bottom on a dark band. Same drawing approach as the nap scene (12-nap.js). */
 const SPLASH_LAYERS=['sky','sun','clouds1','clouds2','background_rocks','background','ground'];
 const SPLASH_W=112,SPLASH_H=120,SPLASH_FEET_Y=90;
 const SPLASH_CLOUD_SPEED={clouds1:0.4,clouds2:0.8}; // art pixels per second, to the right
+const SPLASH_SKY_SPEED=0.2;                         // the sky's bands drift the other way, to the left
 const splashCv=document.createElement('canvas');splashCv.id='splash-bg';overlay.insertBefore(splashCv,overlay.firstChild);
 let splashK=4,splashS=4,splashCW=SPLASH_W,splashCH=SPLASH_H,splashSY=0,splashRaf=0,splashLast=0;
 const splashOn=()=>overlay.classList.contains('scened');
@@ -36,7 +37,11 @@ function splashDraw(){
   x.setTransform(splashS,0,0,splashS,0,0);x.imageSmoothingEnabled=false;x.clearRect(0,0,W,H);
   // sky, with its top colour filling up above the art
   if(sy>0)x.drawImage(img,ox,0,W,1,0,0,W,sy);
-  layer('sky');layer('sun');
+  { // the sky, drifting left and wrapping
+    const r=row('sky'),off=(Math.floor(t*SPLASH_SKY_SPEED*splashS)/splashS)%SPLASH_W;
+    if(ok(r))for(const sx of [-off,SPLASH_W-off])x.drawImage(img,0,r*SPLASH_H,SPLASH_W,SPLASH_H,sx-ox,sy,SPLASH_W,SPLASH_H);
+  }
+  layer('sun');
   for(const n of ['clouds1','clouds2']){
     const r=row(n);if(!ok(r))continue;
     const off=(Math.floor(t*SPLASH_CLOUD_SPEED[n]*splashS)/splashS)%SPLASH_W;
