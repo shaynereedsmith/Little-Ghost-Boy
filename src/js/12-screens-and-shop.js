@@ -26,6 +26,7 @@ function openOverlay({title,text,body,buttons,showHero,onTick}){
   overlayTick=onTick||null;
   if(!overlayOpen)Snd.play('open');
   overlay.classList.add('open');overlayOpen=true;
+  splashScene(!!showHero); // the illustrated splash scene behind the title card (12-splash-scene.js)
   const first=ovActions.querySelector('button:not(:disabled)')||ovBody.querySelector('button:not(:disabled)');
   setTimeout(()=>first&&first.focus({preventScroll:true}),30);
 }

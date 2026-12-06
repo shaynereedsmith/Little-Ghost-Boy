@@ -217,7 +217,12 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 `npx -y wrangler@4 dev --local` in server/ (use a copy of wrangler.jsonc with a dummy database id).
 
 ## Open tasks
-- Shayne is drawing an illustrated title screen in the nap scene's style (layers, parallax).
+- The splash (title, practice and nap-test start cards) has Shayne's illustrated scene (12-splash-scene.js):
+  art/scenes/splash.aseprite → `python3 tools/ase2png.py art/scenes/splash.aseprite assets/img/splash_layers.png
+  --layer-rows` (rows sky, sun, clouds1, clouds2, background_rocks, background, ground). Drawn behind the card at a
+  whole scale covering the width, placed so the path (SPLASH_FEET_Y 90) is under the animated Little Ghost Boy, who
+  stays centred; sky top colour fills up, ground bottom row fills down; clouds drift right (SPLASH_CLOUD_SPEED 0.4 and
+  0.8). Title at the top, words and Start at the bottom on a dark band. Shayne is still deciding what to change.
 - Shayne is drawing more Little Ghost Boy animations (64x64 frames like lgb-big, tags idle + victory):
   - three celebration animations for the "well done" scene, cycled between (Meowdoku-style "Brilliant" moments);
   - the Nap time scene is in (art/scenes/nap.aseprite → `python3 tools/ase2png.py art/scenes/nap.aseprite

@@ -371,3 +371,20 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 #nap .nap-timer b{display:inline-block}
 #nap .nap-timer b.bump{animation:nap-bump .3s ease-out}
 @keyframes nap-bump{0%{transform:scale(1)}35%{transform:scale(1.35);color:#fff}100%{transform:scale(1)}}
+/* the illustrated splash scene (12-splash-scene.js): Little Ghost Boy centred, the title at the top, the words and
+   buttons at the bottom on a dark band */
+#splash-bg{display:none;position:absolute;left:50%;top:0;translate:-50% 0;image-rendering:pixelated;pointer-events:none}
+.overlay.splash.scened{background:#2fdaff}
+.overlay.splash.scened #splash-bg{display:block}
+.overlay.splash.scened .card{background:transparent;justify-content:flex-end;position:relative;padding:0}
+.overlay.splash.scened #hero.big{position:absolute;left:50%;top:50%;margin:0;
+  translate:calc(-50% + var(--hs) * 1.5 / 64) calc(var(--hs) * -38 / 64)} /* his figure's middle on the screen's middle */
+.overlay.splash.scened #ov-title{position:absolute;top:max(28px,env(safe-area-inset-top,0px));left:0;right:0;margin:0 auto;
+  max-width:none;font-size:clamp(26px,8.6vw,40px);white-space:nowrap;color:#fff;text-shadow:0 4px 0 #1f6f8c,0 7px 0 #123c4c}
+.overlay.splash.scened #ov-text,.overlay.splash.scened #ov-actions{position:relative}
+.overlay.splash.scened #ov-text{margin:0;color:#eef6ff;text-shadow:0 2px 0 #1b1f24}
+.overlay.splash.scened .card::after{content:'';position:absolute;left:0;right:0;bottom:0;height:min(340px,46%);z-index:0;
+  background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6) 38%);pointer-events:none}
+.overlay.splash.scened #ov-text,.overlay.splash.scened #ov-body,.overlay.splash.scened #ov-actions{z-index:1}
+.overlay.splash.scened #ov-actions{padding-bottom:max(18px,env(safe-area-inset-bottom,0px));margin-top:14px}
+.overlay.splash.scened .build-tag{color:#c9d3e0}
