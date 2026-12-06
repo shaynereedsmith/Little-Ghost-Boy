@@ -226,7 +226,7 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
     needs room), the ground's colour below the art, sky bands at the top, twinkling code stars, moon at its distance
     from the top with "Nap time" beside it, clouds scrolling and wrapping (NAP_CLOUD_SPEED far 0.5, close 1 art px/s;
     draw them tileable). Under him, on a dark fading band: the line, timer, heart-ad button and a grey banner-ad
-    stand-in (NAP_AD_PREVIEW, a layout preview only). Tapping him (napTap) shakes him and takes NAP_TAP_MS (1 s) off
+    stand-in (NAP_AD_PREVIEW, a layout preview only). Poking him (napTap) shakes him and takes NAP_TAP_MS (1 s) off
     the heart timer with a floating "−1s" and a timer bump; tapping it to zero (napWake) stands him up with the big
     idle (cape flap), plays the victory slash and the cyan cut, then respawn() straight back into the game (also
     when the last fraction of a second runs out between taps: napTapped).

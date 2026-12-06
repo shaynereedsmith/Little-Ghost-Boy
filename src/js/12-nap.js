@@ -125,11 +125,11 @@ function napWake(){
    goes, on Continue at launch, and after any card closes). */
 const napEl=el('div');napEl.id='nap';napEl.setAttribute('role','region');napEl.setAttribute('aria-label','Out of hearts');
 napEl.innerHTML=`<div class="nap-scene"><canvas></canvas><div class="nap-zzz"><i>z</i><i>z</i><i>Z</i></div>
-    <canvas class="nap-up" width="64" height="64"></canvas><button class="nap-tap" aria-label="Tap Little Ghost Boy to wake him sooner"></button></div>
+    <canvas class="nap-up" width="64" height="64"></canvas><button class="nap-tap" aria-label="Poke Little Ghost Boy to wake him sooner"></button></div>
   <div class="nap-stars"></div><div class="nap-moon"></div>
   <div class="nap-stage"><div class="nap-zzz"><i>z</i><i>z</i><i>Z</i></div><canvas class="nap-hero" width="64" height="64"></canvas></div>
   <h2 class="nap-title">Nap time</h2>
-  <div class="nap-bottom"><p class="nap-line">Little Ghost Boy is resting while your hearts refill. Tap him to wake him sooner!</p>
+  <div class="nap-bottom"><p class="nap-line">Little Ghost Boy is resting while your hearts refill. Poke him to wake him sooner!</p>
     <p class="nap-timer"></p><div class="nap-actions"></div><div class="nap-ad" hidden>Banner ad (preview)</div></div>`;
 document.body.appendChild(napEl);
 let napPlayer=null,napTick=0,napAds=-1;

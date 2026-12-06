@@ -33,7 +33,7 @@ function closeOverlay(){overlay.classList.remove('open');overlayOpen=false;overl
 function showTitle(){
   if(napTest){ // ?try=nap
     openOverlay({title:'Nap screen test',showHero:true,
-      text:'The nap screen with 20 seconds on the heart timer. Tap Little Ghost Boy to wake him sooner. Your real hearts and game aren’t touched.',
+      text:'The nap screen with 20 seconds on the heart timer. Poke Little Ghost Boy to wake him sooner. Your real hearts and game aren’t touched.',
       buttons:[{label:'Start test',primary:true,victory:true,fn:showCaught},{label:'Back to my game',fn:backToGame}]});
     return;
   }
