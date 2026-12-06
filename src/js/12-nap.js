@@ -12,9 +12,11 @@
 const NAP_LAYERS=['sky','moon','clouds_far','clouds_close','ground_far','ground','mushroom','lgb','cape']; // rows past the sheet's end (cape in the current file) are skipped
 const NAP_W=112,NAP_H=120,NAP_SKY_BANDS=30;
 const NAP_CLOUD_SPEED={clouds_far:0.5,clouds_close:1}; // art pixels per second
+const NAP_LGB_DX=-2;            // nudge Little Ghost Boy sideways (art px); set to 0 once the art itself has him there
+const NAP_FIREFLIES=8;          // drifting, blinking fireflies over the hill (drawn in code)
 const NAP_TAP_MS=1000;          // what each tap takes off the heart timer
 const NAP_AD_PREVIEW=true;      // a grey stand-in for a banner ad under the button, to judge the layout
-let napTapped=false,napK=4,napCW=NAP_W,napCH=NAP_H,napSY=0,napStars=[],napRaf=0,napLast=0,napShakeT=-1e9,napWaking=false,napSaveT=0;
+let napS=4,napFlies=[],napTapped=false,napK=4,napCW=NAP_W,napCH=NAP_H,napSY=0,napStars=[],napRaf=0,napLast=0,napShakeT=-1e9,napWaking=false,napSaveT=0;
 const napInfo={}; // per layer: its bounding box in the art (null when empty)
 function napLayerBox(i){
   if(napInfo[i]!==undefined)return napInfo[i];
@@ -25,13 +27,16 @@ function napLayerBox(i){
   return napInfo[i]=x1<0?null:{x0,y0,x1,y1};
 }
 const napOX=()=>(NAP_W-napCW)/2|0;
+// his box in the art, with the nudge
+function napLg(){const b=napLayerBox(7)||{x0:50,y0:70,x1:66,y1:92};return {x0:b.x0+NAP_LGB_DX,x1:b.x1+NAP_LGB_DX,y0:b.y0,y1:b.y1};}
 function napLayout(w,h){
   napK=Math.max(3,Math.ceil(w/NAP_W));napCW=Math.min(NAP_W,Math.ceil(w/napK));napCH=Math.ceil(h/napK);
   const sc=napEl.querySelector('.nap-scene'),cv=sc.querySelector('canvas'),k=napK,ox=napOX();
-  cv.width=napCW;cv.height=napCH;Object.assign(sc.style,{width:napCW*k+'px',height:napCH*k+'px'});
+  napS=k*Math.max(1,Math.round(devicePixelRatio||1)); // canvas pixels per art pixel: device resolution, so things can glide
+  cv.width=napCW*napS;cv.height=napCH*napS;Object.assign(sc.style,{width:napCW*k+'px',height:napCH*k+'px'});
   napEl.querySelector('.nap-ad').hidden=!NAP_AD_PREVIEW;
   // him in the middle, unless the words, button and banner underneath need the room
-  const lg=napLayerBox(7)||{x0:50,y0:70,x1:66,y1:92},below=napEl.querySelector('.nap-bottom').offsetHeight;
+  const lg=napLg(),below=napEl.querySelector('.nap-bottom').offsetHeight;
   const mid=Math.round(napCH/2-(lg.y0+lg.y1)/2),room=Math.floor((h-below-10)/k)-lg.y1;
   napSY=Math.min(mid,room);
   // the title beside the moon
@@ -49,12 +54,16 @@ function napLayout(w,h){
   const z=sc.querySelector('.nap-zzz');z.style.left=((lg.x1-3-ox)*k)+'px';z.style.top=((napSY+lg.y0-3)*k)+'px';
   Object.assign(sc.querySelector('.nap-tap').style,{left:((lg.x0-ox-5)*k)+'px',top:((napSY+lg.y0-6)*k)+'px',
     width:((lg.x1-lg.x0+11)*k)+'px',height:((lg.y1-lg.y0+10)*k)+'px'});
+  // fireflies: each drifts around its own spot low over the hill and blinks; some behind the mushroom, some in front
+  napFlies=[];
+  for(let i=0;i<NAP_FIREFLIES;i++)napFlies.push({x:4+r()*(napCW-8),y:Math.min(napCH-4,napSY+76+r()*38),ax:5+r()*10,ay:2+r()*4,
+    fx:0.08+r()*0.15,fy:0.2+r()*0.3,px:r()*7,py:r()*7,bs:0.5+r()*0.9,bp:r()*7,front:i%2===0});
 }
 function napDraw(){
   const cv=napEl.querySelector('.nap-scene canvas'),x=cv.getContext('2d'),img=IMG.nap_layers;
   const W=napCW,H=napCH,ox=napOX(),now=performance.now(),t=now/1000,sy=napSY;
   const row=name=>NAP_LAYERS.indexOf(name),layer=(name,dx=0)=>{const r=row(name);if(r>=0&&(r+1)*NAP_H<=img.height)x.drawImage(img,ox,r*NAP_H,W,NAP_H,dx,sy,W,NAP_H);};
-  x.imageSmoothingEnabled=false;x.clearRect(0,0,W,H);
+  x.setTransform(napS,0,0,napS,0,0);x.imageSmoothingEnabled=false;x.clearRect(0,0,W,H); // drawn in art pixels
   // sky
   x.drawImage(img,ox,0,W,NAP_SKY_BANDS,0,0,W,NAP_SKY_BANDS);
   x.drawImage(img,ox,NAP_H-1,W,1,0,NAP_SKY_BANDS,W,Math.max(0,H-NAP_SKY_BANDS));
@@ -70,7 +79,7 @@ function napDraw(){
   // clouds: scrolling and wrapping, their bottom colour filled down
   for(const name of ['clouds_far','clouds_close']){
     const i=row(name),box=napLayerBox(i);if(!box)continue;
-    const off=Math.floor(t*NAP_CLOUD_SPEED[name])%NAP_W;
+    const off=(Math.floor(t*NAP_CLOUD_SPEED[name]*napS)/napS)%NAP_W; // in canvas-pixel steps: a smooth glide
     for(const sx of [-off,NAP_W-off]){
       x.drawImage(img,0,i*NAP_H,NAP_W,NAP_H,sx-ox,sy,NAP_W,NAP_H);
       x.drawImage(img,0,i*NAP_H+box.y1,NAP_W,1,sx-ox,sy+box.y1+1,NAP_W,Math.max(0,H-(sy+box.y1+1)));
@@ -79,13 +88,25 @@ function napDraw(){
   layer('ground_far');layer('ground');
   // below the art, the ground's own colour
   x.drawImage(img,ox,row('ground')*NAP_H+NAP_H-1,W,1,0,sy+NAP_H,W,Math.max(0,H-sy-NAP_H));
+  napFireflies(x,t,false);
   layer('mushroom');
   // Little Ghost Boy (shaking for a moment after a tap), until he wakes and the big animation takes over
-  if(!napWaking){const st=(now-napShakeT)/45|0,dx=st<6?[1,-1,1,-1,1,0][st]:0;layer('lgb',dx);layer('cape',dx);}
+  if(!napWaking){const st=(now-napShakeT)/45|0,dx=st<6?[1,-1,1,-1,1,0][st]:0;layer('lgb',dx+NAP_LGB_DX);layer('cape',dx+NAP_LGB_DX);}
+  napFireflies(x,t,true);
+}
+function napFireflies(x,t,front){
+  for(const f of napFlies){
+    if(f.front!==front)continue;
+    const b=Math.sin(t*f.bs+f.bp),a=b>0.1?Math.min(1,(b-0.1)/0.5):0;if(!a)continue;
+    const px=f.x+f.ax*Math.sin(t*f.fx*6.283+f.px),py=f.y+f.ay*Math.sin(t*f.fy*6.283+f.py);
+    x.fillStyle='#d9ff7a';x.globalAlpha=a*0.22;x.fillRect(px-1,py-1,3,3);
+    x.fillStyle='#f6ffc2';x.globalAlpha=a;x.fillRect(px,py,1,1);
+  }
+  x.globalAlpha=1;
 }
 function napLoop(now){
   if(!napOpen()||!IMG.nap_layers){napRaf=0;return;}
-  if(now-napLast>=50||now-napShakeT<400){napLast=now;napDraw();}
+  if(now-napLast>=33||now-napShakeT<400){napLast=now;napDraw();} // ~30 frames a second, for the gliding clouds and fireflies
   napRaf=requestAnimationFrame(napLoop);
 }
 // a tap on him: a shake, a second off the timer, a "-1s" that floats up to the timer
@@ -108,7 +129,7 @@ function napWake(){
   const t=napEl.querySelector('.nap-timer');t.textContent='';const b=el('b');b.textContent='Heart ready!';t.appendChild(b);
   napEl.querySelector('.nap-actions').style.visibility='hidden';
   Snd.play('heart');
-  const sc=napEl.querySelector('.nap-scene'),k=napK,ox=napOX(),lg=napLayerBox(7)||{x0:50,y0:70,x1:66,y1:92};
+  const sc=napEl.querySelector('.nap-scene'),k=napK,ox=napOX(),lg=napLg();
   sc.querySelector('.nap-zzz').style.display='none';
   const hero=sc.querySelector('.nap-up');
   // the big animation's figure stands on row 48 of its 64x64 frame, centred on column 31
