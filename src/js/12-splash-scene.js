@@ -6,6 +6,7 @@
    right and wrap (SPLASH_CLOUD_SPEED), the lower layer faster; the sky's bands drift left (SPLASH_SKY_SPEED). The title graphic (label layer) sits at the top on the main title screen (the text title elsewhere), the words and buttons at
    the bottom on a dark band. Same drawing approach as the nap scene (12-nap.js). */
 const SPLASH_LAYERS=['sky','sun','clouds1','clouds2','background_rocks','background','bushes','ground','label'];
+const SPLASH_HERO_MATCH=true; // Little Ghost Boy drawn at the scene's pixel size (off: his own bigger 6x)
 const SPLASH_LABEL_TOP=4; // the title graphic (label layer) sits this many art px from the top of the screen
 const SPLASH_W=112,SPLASH_H=120,SPLASH_FEET_Y=90;
 const SPLASH_CLOUD_SPEED={clouds1:0.4,clouds2:0.8}; // art pixels per second, to the right
@@ -20,7 +21,7 @@ function splashScene(on){
   const lr=SPLASH_LAYERS.indexOf('label');
   splashLabel=on&&ovTitle.textContent==='Little Ghost Boy'&&(lr+1)*SPLASH_H<=IMG.splash_layers.height;
   overlay.classList.toggle('labelled',splashLabel);
-  if(!on){if(splashRaf)cancelAnimationFrame(splashRaf);splashRaf=0;return;}
+  if(!on){hero.style.removeProperty('--hs');if(splashRaf)cancelAnimationFrame(splashRaf);splashRaf=0;return;}
   splashLayout();splashDraw();
   if(!splashRaf)splashRaf=requestAnimationFrame(splashLoop);
 }
@@ -30,6 +31,7 @@ function splashLayout(){
   splashCW=Math.min(SPLASH_W,Math.ceil(w/splashK));splashCH=Math.ceil(h/splashK);
   splashCv.width=splashCW*splashS;splashCv.height=splashCH*splashS;
   Object.assign(splashCv.style,{width:splashCW*splashK+'px',height:splashCH*splashK+'px'});
+  if(SPLASH_HERO_MATCH)hero.style.setProperty('--hs',64*splashK+'px');else hero.style.removeProperty('--hs');
   // where his feet are: the big animation's figure stands on row 48 of its 64-pixel frame
   const r=hero.getBoundingClientRect(),o=overlay.getBoundingClientRect();
   const feet=r.height?r.top-o.top+r.height*48/64:h*0.58;
