@@ -4,7 +4,10 @@ function loadMeta(){
   try{const m=JSON.parse(storeGet(META_KEY));if(m&&m.inv)return m;}catch(e){}
   return {hearts:MAX_HEARTS,heartTs:Date.now(),acorns:50,inv:{punch:1,vanish:1,blast:1},best:1,seen:[]};
 }
-function saveMeta(){storeSet(META_KEY,JSON.stringify(M));}
+// ?try=nap: a test of the nap screen with 20 s on the timer (12-nap.js). While it runs the real hearts are kept in
+// napTest and nothing is saved, so the player's real save is untouched
+let napTest=null;
+function saveMeta(){if(napTest)return;storeSet(META_KEY,JSON.stringify(M));}
 function tickHearts(){
   const now=Date.now();
   if(M.hearts>=MAX_HEARTS){M.heartTs=now;return;}

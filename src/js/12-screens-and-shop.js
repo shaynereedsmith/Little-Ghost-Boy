@@ -31,6 +31,12 @@ function openOverlay({title,text,body,buttons,showHero,onTick}){
 }
 function closeOverlay(){overlay.classList.remove('open');overlayOpen=false;overlayTick=null;}
 function showTitle(){
+  if(napTest){ // ?try=nap
+    openOverlay({title:'Nap screen test',showHero:true,
+      text:'The nap screen with 20 seconds on the heart timer. Tap Little Ghost Boy to wake him sooner. Your real hearts and game aren’t touched.',
+      buttons:[{label:'Start test',primary:true,victory:true,fn:showCaught},{label:'Back to my game',fn:backToGame}]});
+    return;
+  }
   if(S.practice){
     openOverlay({title:'Practice: '+practiceName(S.practice),showHero:true,
       text:`A zone full of ${practiceName(S.practice)} to try out. Nothing here is saved, and you won’t lose any hearts.`,
@@ -80,7 +86,7 @@ function introIfNew(){
 }
 function showCaught(){
   tickHearts();
-  if(M.hearts<=0&&!S.practice)return showNap();
+  if(M.hearts<=0&&(!S.practice||napTest))return showNap();
   hideNap();
   openOverlay({title:'Caught!',
     text:`${M.hearts} ${M.hearts===1?'heart':'hearts'} left. Everyone goes back to their starting spots, and the sparks you’ve collected stay collected.`

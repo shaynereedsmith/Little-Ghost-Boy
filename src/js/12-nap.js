@@ -144,6 +144,7 @@ function placeNap(){
   napEl.querySelector('.nap-stage').style.margin=`${-18*k}px 0 ${-14*k}px`; // the frame has room for his slashes: trim it
 }
 function showNap(){
+  if(napTest&&!napTest.started){napTest.started=true;M.hearts=0;M.heartTs=Date.now()-HEART_MS+20000;} // ?try=nap: 20 s to go
   tickHearts();
   if(M.hearts>0){hideNap();return showCaught();}
   if(!napOpen()){
@@ -156,7 +157,9 @@ function showNap(){
 }
 function hideNap(){
   if(!napOpen())return;
-  napEl.classList.remove('show');clearInterval(napTick);napEl.querySelector('.nap-actions').style.visibility='';
+  napEl.classList.remove('show');clearInterval(napTick);
+  if(napTest){M.hearts=napTest.hearts;M.heartTs=napTest.heartTs;napTest=null;updHud();} /* the test is over: the real hearts are back */
+  napEl.querySelector('.nap-actions').style.visibility='';
   napEl.querySelector('.nap-scene .nap-zzz').style.display='';if(napPlayer)napPlayer.stop();Snd.sleep(false);
 }
 function napRefresh(){
