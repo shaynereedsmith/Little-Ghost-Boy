@@ -3,18 +3,23 @@
    per layer, SPLASH_LAYERS order). Drawn behind the splash card at a whole scale k covering the width (the sides crop
    evenly), placed so the path at SPLASH_FEET_Y sits under the animated Little Ghost Boy, who stays centred on the
    screen. Above the art the sky's top colour fills up, below it the ground's bottom row fills down. The clouds drift
-   right and wrap (SPLASH_CLOUD_SPEED), the lower layer faster; the sky's bands drift left (SPLASH_SKY_SPEED). The title sits at the top, the words and buttons at
+   right and wrap (SPLASH_CLOUD_SPEED), the lower layer faster; the sky's bands drift left (SPLASH_SKY_SPEED). The title graphic (label layer) sits at the top on the main title screen (the text title elsewhere), the words and buttons at
    the bottom on a dark band. Same drawing approach as the nap scene (12-nap.js). */
-const SPLASH_LAYERS=['sky','sun','clouds1','clouds2','background_rocks','background','bushes','ground'];
+const SPLASH_LAYERS=['sky','sun','clouds1','clouds2','background_rocks','background','bushes','ground','label'];
+const SPLASH_LABEL_TOP=4; // the title graphic (label layer) sits this many art px from the top of the screen
 const SPLASH_W=112,SPLASH_H=120,SPLASH_FEET_Y=90;
 const SPLASH_CLOUD_SPEED={clouds1:0.4,clouds2:0.8}; // art pixels per second, to the right
 const SPLASH_SKY_SPEED=0.2;                         // the sky's bands drift the other way, to the left
 const splashCv=document.createElement('canvas');splashCv.id='splash-bg';overlay.insertBefore(splashCv,overlay.firstChild);
 let splashK=4,splashS=4,splashCW=SPLASH_W,splashCH=SPLASH_H,splashSY=0,splashRaf=0,splashLast=0;
 const splashOn=()=>overlay.classList.contains('scened');
+let splashLabel=false; // the drawn title replaces the text title (main title screen only: practice and tests keep text)
 function splashScene(on){
   on=!!(on&&IMG.splash_layers);
   overlay.classList.toggle('scened',on);
+  const lr=SPLASH_LAYERS.indexOf('label');
+  splashLabel=on&&ovTitle.textContent==='Little Ghost Boy'&&(lr+1)*SPLASH_H<=IMG.splash_layers.height;
+  overlay.classList.toggle('labelled',splashLabel);
   if(!on){if(splashRaf)cancelAnimationFrame(splashRaf);splashRaf=0;return;}
   splashLayout();splashDraw();
   if(!splashRaf)splashRaf=requestAnimationFrame(splashLoop);
@@ -50,6 +55,17 @@ function splashDraw(){
   layer('background_rocks');layer('background');layer('bushes');layer('ground');
   // the ground's bottom row filling down below the art
   const g=row('ground');if(ok(g)&&sy+SPLASH_H<H)x.drawImage(img,ox,g*SPLASH_H+SPLASH_H-1,W,1,0,sy+SPLASH_H,W,H-sy-SPLASH_H);
+  // the title graphic, at the top of the screen whatever the scene's height
+  if(splashLabel){const r=row('label');x.drawImage(img,ox,r*SPLASH_H,W,SPLASH_H,0,SPLASH_LABEL_TOP-splashLabelY0(),W,SPLASH_H);}
+}
+let splashLY0=null;
+function splashLabelY0(){ // the label's top row in the art
+  if(splashLY0!==null)return splashLY0;
+  const c=document.createElement('canvas');c.width=SPLASH_W;c.height=SPLASH_H;const x=c.getContext('2d');
+  x.drawImage(IMG.splash_layers,0,SPLASH_LAYERS.indexOf('label')*SPLASH_H,SPLASH_W,SPLASH_H,0,0,SPLASH_W,SPLASH_H);
+  const d=x.getImageData(0,0,SPLASH_W,SPLASH_H).data;splashLY0=0;
+  outer:for(let y=0;y<SPLASH_H;y++)for(let i=0;i<SPLASH_W;i++)if(d[(y*SPLASH_W+i)*4+3]){splashLY0=y;break outer;}
+  return splashLY0;
 }
 function splashLoop(now){
   if(!splashOn()||!overlayOpen){splashRaf=0;return;}
