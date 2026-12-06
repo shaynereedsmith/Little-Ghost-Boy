@@ -221,7 +221,7 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
   - three celebration animations for the "well done" scene, cycled between (Meowdoku-style "Brilliant" moments);
   - the Nap time scene is in (art/scenes/nap.aseprite → `python3 tools/ase2png.py art/scenes/nap.aseprite
     assets/img/nap_layers.png --layer-rows`: one 112x120 row per layer, hidden ones included, in NAP_LAYERS order
-    sky, moon, clouds_far, clouds_close, ground_far, ground, mushroom, lgb, cape). 12-nap.js draws it layer by layer
+    sky, moon, clouds_far, clouds_close, ground_far, ground, mushroom, lgb, cape; a missing last layer is skipped). 12-nap.js draws it layer by layer
     at a whole scale covering the width: Little Ghost Boy in the middle of the panel (nudged up if the bottom block
     needs room), the ground's colour below the art, sky bands at the top, twinkling code stars, moon at its distance
     from the top with "Nap time" beside it, clouds scrolling and wrapping (NAP_CLOUD_SPEED far 0.5, close 1 art px/s;

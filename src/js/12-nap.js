@@ -9,7 +9,7 @@
    - clouds scroll sideways and wrap (NAP_CLOUD_SPEED), the close ones faster.
    Tapping him (napTap) shakes him and takes a second off the heart timer; tapping it to zero wakes him (napWake):
    he stands up with the splash screen's cape flap, does the victory slash, and the cut takes you back to the game. */
-const NAP_LAYERS=['sky','moon','clouds_far','clouds_close','ground_far','ground','mushroom','lgb','cape'];
+const NAP_LAYERS=['sky','moon','clouds_far','clouds_close','ground_far','ground','mushroom','lgb','cape']; // rows past the sheet's end (cape in the current file) are skipped
 const NAP_W=112,NAP_H=120,NAP_SKY_BANDS=30;
 const NAP_CLOUD_SPEED={clouds_far:0.5,clouds_close:1}; // art pixels per second
 const NAP_TAP_MS=1000;          // what each tap takes off the heart timer
@@ -53,7 +53,7 @@ function napLayout(w,h){
 function napDraw(){
   const cv=napEl.querySelector('.nap-scene canvas'),x=cv.getContext('2d'),img=IMG.nap_layers;
   const W=napCW,H=napCH,ox=napOX(),now=performance.now(),t=now/1000,sy=napSY;
-  const row=name=>NAP_LAYERS.indexOf(name),layer=(name,dx=0)=>x.drawImage(img,ox,row(name)*NAP_H,W,NAP_H,dx,sy,W,NAP_H);
+  const row=name=>NAP_LAYERS.indexOf(name),layer=(name,dx=0)=>{const r=row(name);if(r>=0&&(r+1)*NAP_H<=img.height)x.drawImage(img,ox,r*NAP_H,W,NAP_H,dx,sy,W,NAP_H);};
   x.imageSmoothingEnabled=false;x.clearRect(0,0,W,H);
   // sky
   x.drawImage(img,ox,0,W,NAP_SKY_BANDS,0,0,W,NAP_SKY_BANDS);
