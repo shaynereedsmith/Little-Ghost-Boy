@@ -219,7 +219,7 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 ## Open tasks
 - The splash (title, practice and nap-test start cards) has Shayne's illustrated scene (12-splash-scene.js):
   art/scenes/splash.aseprite → `python3 tools/ase2png.py art/scenes/splash.aseprite assets/img/splash_layers.png
-  --layer-rows` (rows sky, sun, clouds1, clouds2, background_rocks, background, ground). Drawn behind the card at a
+  --layer-rows` (rows sky, sun, clouds1, clouds2, background_rocks, background, bushes, ground). Drawn behind the card at a
   whole scale covering the width, placed so the path (SPLASH_FEET_Y 90) is under the animated Little Ghost Boy, who
   stays centred; sky top colour fills up, ground bottom row fills down; clouds drift right (SPLASH_CLOUD_SPEED 0.4 and
   0.8), the sky's bands drift left (SPLASH_SKY_SPEED 0.2). Title at the top, words and Start at the bottom on a dark band. Shayne is still deciding what to change.

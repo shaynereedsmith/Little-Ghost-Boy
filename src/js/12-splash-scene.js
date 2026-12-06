@@ -5,7 +5,7 @@
    screen. Above the art the sky's top colour fills up, below it the ground's bottom row fills down. The clouds drift
    right and wrap (SPLASH_CLOUD_SPEED), the lower layer faster; the sky's bands drift left (SPLASH_SKY_SPEED). The title sits at the top, the words and buttons at
    the bottom on a dark band. Same drawing approach as the nap scene (12-nap.js). */
-const SPLASH_LAYERS=['sky','sun','clouds1','clouds2','background_rocks','background','ground'];
+const SPLASH_LAYERS=['sky','sun','clouds1','clouds2','background_rocks','background','bushes','ground'];
 const SPLASH_W=112,SPLASH_H=120,SPLASH_FEET_Y=90;
 const SPLASH_CLOUD_SPEED={clouds1:0.4,clouds2:0.8}; // art pixels per second, to the right
 const SPLASH_SKY_SPEED=0.2;                         // the sky's bands drift the other way, to the left
@@ -47,7 +47,7 @@ function splashDraw(){
     const off=(Math.floor(t*SPLASH_CLOUD_SPEED[n]*splashS)/splashS)%SPLASH_W;
     for(const sx of [off-SPLASH_W,off])x.drawImage(img,0,r*SPLASH_H,SPLASH_W,SPLASH_H,sx-ox,sy,SPLASH_W,SPLASH_H);
   }
-  layer('background_rocks');layer('background');layer('ground');
+  layer('background_rocks');layer('background');layer('bushes');layer('ground');
   // the ground's bottom row filling down below the art
   const g=row('ground');if(ok(g)&&sy+SPLASH_H<H)x.drawImage(img,ox,g*SPLASH_H+SPLASH_H-1,W,1,0,sy+SPLASH_H,W,H-sy-SPLASH_H);
 }
