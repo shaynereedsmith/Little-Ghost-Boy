@@ -14,7 +14,7 @@ const NAP_W=112,NAP_H=120,NAP_SKY_BANDS=30;
 const NAP_CLOUD_SPEED={clouds_far:0.5,clouds_close:1}; // art pixels per second
 const NAP_TAP_MS=1000;          // what each tap takes off the heart timer
 const NAP_AD_PREVIEW=true;      // a grey stand-in for a banner ad under the button, to judge the layout
-let napK=4,napCW=NAP_W,napCH=NAP_H,napSY=0,napStars=[],napRaf=0,napLast=0,napShakeT=-1e9,napWaking=false,napSaveT=0;
+let napTapped=false,napK=4,napCW=NAP_W,napCH=NAP_H,napSY=0,napStars=[],napRaf=0,napLast=0,napShakeT=-1e9,napWaking=false,napSaveT=0;
 const napInfo={}; // per layer: its bounding box in the art (null when empty)
 function napLayerBox(i){
   if(napInfo[i]!==undefined)return napInfo[i];
@@ -92,7 +92,7 @@ function napLoop(now){
 function napTap(e){
   e.preventDefault();
   if(napWaking||!napOpen()||overlayOpen)return;
-  napShakeT=performance.now();
+  napShakeT=performance.now();napTapped=true;
   M.heartTs-=NAP_TAP_MS;
   clearTimeout(napSaveT);napSaveT=setTimeout(saveMeta,600);
   Snd.play('tick',1+Math.random()*0.15);
@@ -148,7 +148,7 @@ function showNap(){
   tickHearts();
   if(M.hearts>0){hideNap();return showCaught();}
   if(!napOpen()){
-    Notify.ask();napAds=-1;napEl.classList.add('show');Snd.play('tip');Snd.sleep(true);
+    Notify.ask();napAds=-1;napTapped=false;napEl.classList.add('show');Snd.play('tip');Snd.sleep(true);
     if(IMG.lgb_big){if(!napPlayer)napPlayer=lgbPlayer(napEl.querySelector('.nap-hero'));napPlayer.idle();}
   }
   napRefresh();placeNap();
@@ -165,6 +165,8 @@ function hideNap(){
 function napRefresh(){
   tickHearts();updHud();
   if(napWaking)return;
+  // the heart arrived between taps (the last fraction of a second runs out on its own): still a tapped-awake wake-up
+  if(M.hearts>0&&napTapped&&!overlayOpen&&IMG.nap_layers){saveMeta();napWake();return;}
   if(M.hearts>0){hideNap();if(!overlayOpen&&S&&S.mode==='caught')showCaught();return;}
   const t=napEl.querySelector('.nap-timer');t.textContent='Next heart in ';
   const b=el('b');b.textContent=fmt(nextHeartMs());t.appendChild(b);

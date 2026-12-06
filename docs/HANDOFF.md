@@ -228,7 +228,8 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
     draw them tileable). Under him, on a dark fading band: the line, timer, heart-ad button and a grey banner-ad
     stand-in (NAP_AD_PREVIEW, a layout preview only). Tapping him (napTap) shakes him and takes NAP_TAP_MS (1 s) off
     the heart timer with a floating "−1s" and a timer bump; tapping it to zero (napWake) stands him up with the big
-    idle (cape flap), plays the victory slash and the cyan cut, then respawn() straight back into the game.
+    idle (cape flap), plays the victory slash and the cyan cut, then respawn() straight back into the game (also
+    when the last fraction of a second runs out between taps: napTapped).
     Test it with ?try=nap: a practice zone whose nap starts with 20 s left (napTest keeps the real hearts and blocks
     saveMeta until the nap ends). Shayne is
     still adding art and animation to it.
