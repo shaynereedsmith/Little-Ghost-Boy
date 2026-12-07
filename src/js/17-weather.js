@@ -92,7 +92,8 @@ function drawSnow(now){
    run up onto the walls. It starts as the step lands (after the move's glide). */
 let ripples=[];
 function addRipple(x,y){
-  ripples.push({x,y,t0:performance.now()+(anim?anim.dur:130),s:S});
+  // each splash is flipped at random, horizontally and/or vertically, so they don't all look the same
+  ripples.push({x,y,t0:performance.now()+(anim?anim.dur:130),s:S,fx:Math.random()<0.5?-1:1,fy:Math.random()<0.5?-1:1});
   if(ripples.length>40)ripples.shift();
 }
 function drawRipples(now){
@@ -109,6 +110,7 @@ function drawRipples(now){
       const x=r.x+dx,y=r.y+dy;
       if(x>=0&&y>=0&&x<S.W&&y<S.H&&S.g[y][x]===0)ctx.rect(x*T,y*T,T,T);
     }
-    ctx.clip();ctx.drawImage(img,f*32,0,32,32,r.x*T-8,r.y*T-8,32,32);ctx.restore();
+    ctx.clip();ctx.translate(r.x*T+T/2,r.y*T+T/2);ctx.scale(r.fx||1,r.fy||1);
+    ctx.drawImage(img,f*32,0,32,32,-16,-16,32,32);ctx.restore();
   }
 }

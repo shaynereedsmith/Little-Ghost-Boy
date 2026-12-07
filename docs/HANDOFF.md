@@ -1,4 +1,4 @@
-# Little Ghost Boy — Handoff v2 (2026-12-07)
+# Little Ghost Boy — Handoff v2 (2026-12-07, splash update)
 
 A retro, turn-based maze game for phones. Little Ghost Boy (Shayne's long-held character: a white spirit with no mouth
 and a green cape) collects every spark in a zone while monsters chase him, and the monsters move only when he does.
@@ -192,7 +192,9 @@ able to carry on without asking.
 - **Poolroom** (poolroom, art/areas/poolroom.aseprite → assets/img/poolroom.png): laid out like Noclip Zero (tees),
   one floor tile (white tiles) with the water tile (7,0) drawn see-through (SKIN.pool.alpha) over every floor tile.
   Orange sparks. Ripples: Shayne's ripple (art/effects/ripple.aseprite → assets/img/ripple.png, 32x32, 6 frames,
-  timings in SKINS.poolroom.pool.rippleMs: 50 ms x5 then 100) plays where anyone lands (addRipple/drawRipples in 17-weather.js), under the characters, clipped to the
+  timings in SKINS.poolroom.pool.rippleMs: 50 ms x5 then 100, matching the file's frame data; updated 2026-12-07 to
+  Shayne's splash version with inner droplets) plays where anyone lands, each one flipped at random horizontally and/or
+  vertically (fx/fy in addRipple) (addRipple/drawRipples in 17-weather.js), under the characters, clipped to the
   open floor tiles around it so the rings never run onto walls. Next idea: a gentle wave/shimmer. Test it big with
   `?try=chaser&area=poolroom&zone=1` (?zone=N sizes a practice maze like zone N).
 - **Crashing Shore** (shore): volcanic ground with its own rim plus cliff faces; every cliff face picks randomly from
