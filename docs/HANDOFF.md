@@ -1,4 +1,4 @@
-# Little Ghost Boy — Handoff v1 (2026-12-03)
+# Little Ghost Boy — Handoff v2 (2026-12-07)
 
 A retro, turn-based maze game for phones. Little Ghost Boy (Shayne's long-held character: a white spirit with no mouth
 and a green cape) collects every spark in a zone while monsters chase him, and the monsters move only when he does.
@@ -227,8 +227,8 @@ first use) with names; MIN_PLAYERS 5 and BOARD_TZ America/New_York are vars in w
 The workspace proxy can't reach workers.dev, so Shayne checks live server behavior; test locally with
 `npx -y wrangler@4 dev --local` in server/ (use a copy of wrangler.jsonc with a dummy database id).
 
-## Open tasks
-- The splash (title, practice and nap-test start cards) has Shayne's illustrated scene (12-splash-scene.js):
+## Illustrated scenes (Shayne's .aseprite scenes drawn layer by layer)
+- **Splash scene** (title, practice and nap-test start cards) has Shayne's illustrated scene (12-splash-scene.js):
   art/scenes/splash.aseprite → `python3 tools/ase2png.py art/scenes/splash.aseprite assets/img/splash_layers.png
   --layer-rows` (rows sky, sun, clouds1, clouds2, background_rocks, background, bushes, ground, label). Drawn behind the card at a
   whole scale covering the width, placed so the path (SPLASH_FEET_Y 90) is under the animated Little Ghost Boy, who
@@ -238,26 +238,44 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
   the title (the words and buttons stay on top). The label layer (Shayne's title graphic) is drawn SPLASH_LABEL_TOP art px from the top on the main title
   screen only (the text title is visually hidden there; practice and tests keep text). Words and Start at the bottom
   on a dark band. Shayne is still deciding what to change.
-- Shayne is drawing more Little Ghost Boy animations (64x64 frames like lgb-big, tags idle + victory):
-  - three celebration animations for the "well done" scene, cycled between (Meowdoku-style "Brilliant" moments);
-  - the Nap time scene is in (art/scenes/nap.aseprite → `python3 tools/ase2png.py art/scenes/nap.aseprite
-    assets/img/nap_layers.png --layer-rows`: one 112x120 row per layer, hidden ones included, in NAP_LAYERS order
-    sky, moon, clouds_far, clouds_close, ground_far, ground, mushroom, lgb, cape; a missing last layer is skipped). 12-nap.js draws it layer by layer
-    at a whole scale covering the width: Little Ghost Boy in the middle of the panel (nudged up if the bottom block
-    needs room), the ground's colour below the art, sky bands at the top, twinkling code stars, moon at its distance
-    from the top with "Nap time" centred level with it, clouds scrolling and wrapping (NAP_CLOUD_SPEED far 0.5, close 1 art px/s;
-    draw them tileable; the canvas is at device resolution so they glide in sub-art-pixel steps), NAP_FIREFLIES (8)
-    code fireflies drifting and blinking over the hill, NAP_LGB_DX nudges him (0: the art has him where Shayne wants),
-    NAP_WAKE_FLIP mirrors the wake-up stand and slash (on, Shayne is trying it; lgbCutX(canvas, flipped) mirrors the cut). Under him, on a dark fading band: the line, timer, heart-ad button and a grey banner-ad
-    stand-in (NAP_AD_PREVIEW, a layout preview only). Poking him (napTap) shakes him and takes NAP_TAP_MS (1 s) off
-    the heart timer with a floating "−1s" and a timer bump; any heart arriving while the nap shows (poked down, run
-    out on its own, or from the ad; with a card open, once it closes) wakes him (napWake): he stands up with the big
-    idle (cape flap), plays the victory slash and the cyan cut, then respawn() straight back into the game (also
-    when the last fraction of a second runs out between taps: napTapped).
-    Test it with ?try=nap: a practice zone whose nap starts with 20 s left (napTest keeps the real hearts and blocks
-    saveMeta until the nap ends). Shayne is
-    still adding art and animation to it.
-  - maybe a double-size version of the current one, and Fleshworm tail or crawl frames.
+- **Nap scene** (art/scenes/nap.aseprite → `python3 tools/ase2png.py art/scenes/nap.aseprite
+  assets/img/nap_layers.png --layer-rows`: one 112x120 row per layer, hidden ones included, in NAP_LAYERS order
+  sky, moon, clouds_far, clouds_close, ground_far, ground, mushroom, lgb, cape; a missing last layer is skipped). 12-nap.js draws it layer by layer
+  at a whole scale covering the width: Little Ghost Boy in the middle of the panel (nudged up if the bottom block
+  needs room), the ground's colour below the art, sky bands at the top, twinkling code stars, moon at its distance
+  from the top with "Nap time" centred level with it, clouds scrolling and wrapping (NAP_CLOUD_SPEED far 0.5, close 1 art px/s;
+  draw them tileable; the canvas is at device resolution so they glide in sub-art-pixel steps), NAP_FIREFLIES (8)
+  code fireflies drifting and blinking over the hill, NAP_LGB_DX nudges him (0: the art has him where Shayne wants),
+  NAP_WAKE_FLIP mirrors the wake-up stand and slash (on, Shayne is trying it; lgbCutX(canvas, flipped) mirrors the cut). Under him, on a dark fading band: the line, timer, heart-ad button and a grey banner-ad
+  stand-in (NAP_AD_PREVIEW, a layout preview only). Poking him (napTap) shakes him and takes NAP_TAP_MS (1 s) off
+  the heart timer with a floating "−1s" and a timer bump; any heart arriving while the nap shows (poked down, run
+  out on its own, or from the ad; with a card open, once it closes) wakes him (napWake): he stands up with the big
+  idle (cape flap), plays the victory slash and the cyan cut, then respawn() straight back into the game (also
+  when the last fraction of a second runs out between taps: napTapped).
+  Test it with ?try=nap: a practice zone whose nap starts with 20 s left (napTest keeps the real hearts and blocks
+  saveMeta until the nap ends). Shayne is
+  still adding art and animation to it.
+
+
+## Open tasks
+- Shayne is drawing more Little Ghost Boy animations (64x64 frames like lgb-big, tags idle + victory): three
+  celebration animations for the "well done" scene, cycled between (Meowdoku-style "Brilliant" moments); maybe
+  Fleshworm tail or crawl frames.
+- Waiting on Shayne's decisions (each is one switch or number):
+  - NAP_WAKE_FLIP: keep the mirrored wake-up slash on the nap screen, use it everywhere, or drop it.
+  - NAP_AD_PREVIEW: the grey banner stand-in on the nap screen is visible to playtesters; turn it off when decided.
+  - NAP_TAP_MS: 1 s per poke (1,800 pokes for a heart); tune against the heart ad.
+  - Splash petals sit in front of the title graphic too; could go behind the title but stay in front of him.
+  - Splash on the smallest phones: the sun sits under the title, and the bottom of "BOY" touches his head.
+  - Poolroom: water alpha 0.55; maybe a ripple trail along a Skelerbell charge; a gentle shimmer or wave next.
+- **Bosses (idea stage, nothing built).** Shayne wants a separate boss mode from the main menu, a leaderboard
+  challenge for rewards. Claude's pitch: a weekly Boss Arena: one big (2x2) boss plus minions; the hero can't fight,
+  so damage comes from luring it onto hazard tiles, grabbing power sparks (1 hit each) and skills (the biggest hits,
+  which fits skills as the money lever); a run lasts until caught, the boss enrages over time; weekly damage board on
+  the daily-board server, top-3 prizes plus damage-tier rewards for everyone; tickets (1 free a day, more from an ad
+  or spirits); a Boss button on the title opens its own splash. Alternatives offered: a boss at each set finale, a
+  fixed-turn time-attack boss, a shared community health bar. Next step: Shayne picks the core loop (survive and
+  lure vs fixed-turn puzzle); then sketch the first boss or build a rough arena with a placeholder boss.
 - Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and
   try a spotlight tip and the clear screen on a phone.
 - Shayne to check the Thumper's look in play (`?try=thumper`); maybe a slam frame or listening frame later.
@@ -265,5 +283,5 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
 - Store release: real ads (AdMob) and purchases (RevenueCat or native), app icon and launch screen, store pages,
   privacy policy (ads + kids, so have a lawyer look), real-device testing of notifications.
 - Possible: cap Shifters per zone if late swarms feel too chaotic; Shifter animation could loop 1-2-3 at 100 ms
-  (its file timing) instead of the shared ping-pong; Frosty decorations; splash screen.
+  (its file timing) instead of the shared ping-pong; Frosty decorations.
 - Earlier art notes: volcanic sheet rows 13–55 partly unused (cliff faces now all from row 12).
