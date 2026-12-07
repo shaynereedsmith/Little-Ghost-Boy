@@ -104,7 +104,8 @@ function save(){if(S&&!S.preview&&!S.practice)storeSet(SAVE_KEY,JSON.stringify(S
 const practiceTypes=t=>String(t||'').split(',').filter(k=>INFO[k]);
 const practiceName=t=>{const n=practiceTypes(t).map(k=>INFO[k][0]+'s');return n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0];};
 function makePractice(type){
-  const z=17,s=makeZone(z),types=practiceTypes(type);
+  // ?zone=N makes the practice maze that zone's size and roster (e.g. ?zone=1 for a small starter maze); default 17
+  const zq=+new URLSearchParams(location.search).get('zone'),z=zq>=1&&zq<=300?Math.floor(zq):17,s=makeZone(z),types=practiceTypes(type);
   s.enemies.forEach((e,i)=>{if(i>0)e.type=types[(i-1)%types.length];});
   if(types.includes('worm')){
     const avoid=new Set([s.start[0]+s.start[1]*s.W,...s.enemies.map(e=>e.hx+e.hy*s.W)]);

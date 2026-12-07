@@ -191,9 +191,9 @@ able to carry on without asking.
   wallpaper and carpet, cyan sparks; 4 carpet tiles: plain, two variations and a rare stain; two-tone wall shading with a wavy edge): 9x6 autotile format.
 - **Craggy Cliffs** (cliffs): one row per shape, cloud parallax.
 - **Poolroom** (poolroom, art/areas/poolroom.aseprite → assets/img/poolroom.png): laid out like Noclip Zero (tees),
-  one floor tile (white tiles), and see-through crystal-blue pools: the water tile (7,0) drawn at SKIN.pool.alpha over
-  the floor in 2-4 blobs of 6-14 open tiles (poolCells in 15-map-tiles.js, fixed per zone). Orange sparks. Next ideas:
-  a ripple when anyone steps in water, a gentle wave/shimmer.
+  one floor tile (white tiles) with the water tile (7,0) drawn see-through (SKIN.pool.alpha) over every floor tile.
+  Orange sparks. Next ideas: a ripple when anyone steps, a gentle wave/shimmer. Test it big with
+  `?try=chaser&area=poolroom&zone=1` (?zone=N sizes a practice maze like zone N).
 - **Crashing Shore** (shore): volcanic ground with its own rim plus cliff faces; every cliff face picks randomly from
   row 12; water drawn under ground so rounded corners show it; crashing wave animation under ground edges.
 - Art workflow: save the .aseprite under art/, export with `python3 tools/ase2png.py <file> assets/img/<key>.png`
