@@ -6,10 +6,12 @@ guide layers named "autotile" are always skipped. No Aseprite needed; uses Pillo
     python3 tools/ase2png.py art.aseprite assets/img/name.png --layer-rows
         one row per layer (top of the sheet = bottom layer), every frame across, hidden layers included;
         prints the layer names in row order (for scenes the game draws layer by layer)
+    python3 tools/ase2png.py art.aseprite assets/img/name.png --skip "tiles"
+        also leaves out the named layer (e.g. a see-through tracing guide left visible); repeatable
 """
 import struct, zlib, sys
 from PIL import Image
-def load(path,only=None):
+def load(path,only=None,skip=()):
     d=open(path,'rb').read()
     size,magic,nf,W,H,depth=struct.unpack_from('<IHHHHH',d,0)
     assert magic==0xA5E0
@@ -73,7 +75,7 @@ def load(path,only=None):
     def visible(i):
         if only is not None: return i==only
         lvl=layers[i]['child']
-        if not layers[i]['flags']&1 or layers[i]['name'].lower()=='autotile': return False
+        if not layers[i]['flags']&1 or layers[i]['name'].lower()=='autotile' or layers[i]['name'] in skip: return False
         for j in range(i-1,-1,-1):
             if layers[j]['child']<lvl:
                 if not layers[j]['flags']&1: return False
@@ -103,7 +105,8 @@ if __name__=='__main__':
         for r,fr in enumerate(sheets):
             for f,(_,im) in enumerate(fr): sheet.paste(im,(f*W,r*H))
         sheet.save(sys.argv[2]);print(W,H,n,[layers[i]['name'] for i in rows],[d for d,_ in sheets[0]]);sys.exit()
-    W,H,layers,fr=load(sys.argv[1])
+    skip=[sys.argv[i+1] for i,a in enumerate(sys.argv) if a=='--skip']
+    W,H,layers,fr=load(sys.argv[1],skip=skip)
     print(W,H,len(fr),[ (l['name'],l['flags']&1,l['op']) for l in layers],[d for d,_ in fr])
     sheet=Image.new('RGBA',(W*len(fr),H))
     for i,(_,im) in enumerate(fr): sheet.paste(im,(i*W,0))

@@ -40,6 +40,10 @@ const SKINS={
     pool:{tile:[7,0],alpha:0.55,ripple:'ripple',rippleMs:[50,50,50,50,50,100]},
     spark:{core:'#ffb13b',arm:'#ffe7b0'}, // warm orange sparks: easy to see on white tiles and blue water
     slash:{desc:'Break through the wall next to you, or knock out a monster. Tap it, then move toward a wall or a monster.',prompt:'Move toward a wall or a monster',edge:'The outer walls go on forever'}},
+  stomper:{name:'Stomper Field',sheet:'stomper',ground:false,rarity:'common',tees:true, // laid out like Noclip Zero
+    groundTiles:[[6,0,1]], // one ground tile for now; Shayne is drawing more to mix in
+    spark:{core:'#ffd23f',arm:'#fff0b8'}, // bright yellow sparks against the grass walls and grey ground
+    slash:{desc:'Break through the wall next to you, or knock out a monster. Tap it, then move toward a wall or a monster.',prompt:'Move toward a wall or a monster',edge:'The outer walls go on forever'}},
   shore:{name:'Crashing Shore',sheet:'volcanic',duo:true,rarity:'common',
     // the sea: a dark base with the wave art's translucent water over it, so open water and the
     // bottom of every wave tile come out the exact same color

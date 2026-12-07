@@ -1,4 +1,4 @@
-# Little Ghost Boy — Handoff v2 (2026-12-07, splash update, boss test)
+# Little Ghost Boy — Handoff v2 (2026-12-07, splash update, boss test, Stomper Field)
 
 A retro, turn-based maze game for phones. Little Ghost Boy (Shayne's long-held character: a white spirit with no mouth
 and a green cape) collects every spark in a zone while monsters chase him, and the monsters move only when he does.
@@ -197,10 +197,15 @@ able to carry on without asking.
   vertically (fx/fy in addRipple) (addRipple/drawRipples in 17-weather.js), under the characters, clipped to the
   open floor tiles around it so the rings never run onto walls. Next idea: a gentle wave/shimmer. Test it big with
   `?try=chaser&area=poolroom&zone=1` (?zone=N sizes a practice maze like zone N).
+- **Stomper Field** (stomper, art/areas/stomper-field.aseprite → assets/img/stomper.png, added 2026-12-07): grass walls,
+  grey ground, yellow sparks; laid out like Poolroom (tees). Export with `--skip tiles`: the file keeps the Poolroom
+  art as a half-opacity tracing layer named "tiles". One ground tile (6,0) for now; Shayne is drawing more to add to
+  groundTiles. Still to draw: the lone wall post (0,3) is a red placeholder, and (6,5) (where an inner wall meets the
+  right outer wall) is nearly empty, so it shows as a grey notch in the right wall.
 - **Crashing Shore** (shore): volcanic ground with its own rim plus cliff faces; every cliff face picks randomly from
   row 12; water drawn under ground so rounded corners show it; crashing wave animation under ground edges.
 - Art workflow: save the .aseprite under art/, export with `python3 tools/ase2png.py <file> assets/img/<key>.png`
-  (hidden layers like `autotile` are skipped; key columns ignored), reference as `asset:img/<key>.png` in ASSETS.
+  (hidden layers like `autotile` are skipped, `--skip <layer>` leaves out a visible guide layer; key columns ignored), reference as `asset:img/<key>.png` in ASSETS.
   Frame timings live in the code (FX in 02, LAND_MS and DUST in 16-render.js, waves in SKINS).
 - **Board size** (fit() in 15-map-tiles.js): the board fills its space. It is drawn at the next whole scale up and
   shown at the exact size that fits (pixelated; an art pixel is at most a device pixel off). tileCss is the real
