@@ -93,14 +93,13 @@ able to carry on without asking.
   scene (moon, stars, Little Ghost Boy idling with a sway and floating z's) covers the play area from the board down,
   with "Next heart in m:ss" and the heart-ad button (or a note when the day's 5 are used). The top bar stays usable
   (shop, hearts, board, pause; the pause menu drops "Start over" while napping) and its cards open above the nap.
-  showCaught() opens it (after the last heart, Continue at launch, after any card closes); when a heart arrives it
-  hides and the Caught card offers Keep going. Practice never naps. Continue on the title with a heart back skips the Caught card and goes straight in. The hero is Shayne's animated Little Ghost Boy (art/characters/
+  showCaught() opens it (after the last heart, Continue at launch, after any card closes); when a heart arrives he
+  wakes up and slashes back into the game (see Illustrated scenes). Practice never naps. Continue on the title with a heart back skips the Caught card and goes straight in. The hero is Shayne's animated Little Ghost Boy (art/characters/
   lgb-big.aseprite → assets/img/lgb_big.png, 64x64 frames: "idle" 1-5 loops; "victory" 6-27 is a spin slash, a rising
   slash, then one line straight down; LGB_MS holds each frame's time). On a tap the victory plays, then lgbCut opens a
   cyan (#55ffd2) band from that line to fill the screen, sets up the next screen behind it, and fades. Shown at 5x
-  (less on narrow phones), the full frame (the slashes reach the edges). The title and practice-start splash fills the whole screen (overlay class 'splash') and shows him at 6x (up to
-  the screen width), idling, and
-  its Start/Continue button plays the same victory and cut (victory:true on an overlay button). 
+  (less on narrow phones), the full frame (the slashes reach the edges). The title and practice-start splash fills the whole screen (overlay class 'splash') and shows him idling at the
+  splash scene's pixel size (see Illustrated scenes), and its Start/Continue button plays the same victory and cut (victory:true on an overlay button). 
 - **Daily sparks board** (13-daily-board.js + server/src/board.js, modeled on ArithmaFish's): every spark collected
   today counts (not practice), days run midnight to midnight US Eastern, top 20 shown with your row. Trophy button in
   the HUD (hidden when API_URL is empty); "Sparks today" + a Daily board button on the clear card. Players get an
@@ -137,8 +136,8 @@ able to carry on without asking.
   closes an open tile next to it; never closes the hero, a monster, an item, a start or home tile; keeps the maze in
   one piece; a spark on the closed tile moves to the opening; reroutes every turn, re-picks if blocked 2 turns or the
   path grows past 16. Its target tiles are marked in teal. Art: shifter.aseprite (Windego layout).
-- Wanderer, Ambusher, Lurker: plain placeholders Shayne finds too close to the Windego. New monsters must do
-  something substantially different (like the Thumper or Shifter).
+- **Lurker** (lurker): moves only every other turn but never gives up. The Wanderer and Ambusher no longer appear.
+  New monsters must do something substantially different (like the Thumper or Shifter).
 
 - **Fleshworm (worm):** 3 tiles long to start (head + e.body); each monster its head eats adds a segment ("+1",
   the old tail stays put), up to WORM_MAX 8; knocked out or reset after a catch, it's 3 again. Crawls one tile every
