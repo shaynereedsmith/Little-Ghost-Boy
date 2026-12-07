@@ -33,6 +33,13 @@ const SKINS={
     groundTiles:[[6,0,4],[7,0,2],[8,0,2],[6,1,1]],
     spark:{core:'#3fe8ff',arm:'#c4f8ff'}, // cool cyan sparks, like a flicker of fluorescent light, against the tan carpet and yellow walls
     slash:{desc:'Break through the wall next to you, or knock out a monster. Tap it, then move toward a wall or a monster.',prompt:'Move toward a wall or a monster',edge:'The outer walls go on forever'}},
+  poolroom:{name:'Poolroom',sheet:'poolroom',ground:false,rarity:'common',tees:true, // laid out like Noclip Zero
+    groundTiles:[[6,0,1]], // one floor tile: white tiles
+    // shallow pools of crystal-blue water over the tiles: the water tile drawn see-through on top of the floor, in a
+    // few blobs grown through the open paths (poolCells in 15-map-tiles.js)
+    pool:{tile:[7,0],alpha:0.55,blobs:[2,4],size:[6,14]},
+    spark:{core:'#ffb13b',arm:'#ffe7b0'}, // warm orange sparks: easy to see on white tiles and blue water
+    slash:{desc:'Break through the wall next to you, or knock out a monster. Tap it, then move toward a wall or a monster.',prompt:'Move toward a wall or a monster',edge:'The outer walls go on forever'}},
   shore:{name:'Crashing Shore',sheet:'volcanic',duo:true,rarity:'common',
     // the sea: a dark base with the wave art's translucent water over it, so open water and the
     // bottom of every wave tile come out the exact same color

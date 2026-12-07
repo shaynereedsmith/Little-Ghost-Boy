@@ -35,7 +35,7 @@ able to carry on without asking.
   - Test links: `?try=<type>` practice with one monster type, or several (`?try=worm,shifter`) (hopper, thumper,
     shifter, dasher, chaser, worm; no saving,
     no hearts lost, "Back to my game" returns), `?area=<key>` forces an area every zone (woods, frosty, noclip,
-    shore, cliffs). Example: https://little-ghost-boy.shaynereedsmith-9f5.workers.dev/?try=shifter
+    poolroom, shore, cliffs). Nap screen test: `?try=nap`. Example: https://little-ghost-boy.shaynereedsmith-9f5.workers.dev/?try=shifter
   - Comparison server: https://little-ghost-boy-api.shaynereedsmith-9f5.workers.dev, dashboard at /admin (daily
     board turnout, reported and newest names with Keep/Random/Rename, and zone stats)
     (Shayne has the ADMIN_KEY; never ask for it in chat or store it anywhere).
@@ -190,6 +190,10 @@ able to carry on without asking.
 - **Deep Woods** (woods), **Frosty** (frosty: snow, footprints, breath), **Noclip Zero** (noclip: backrooms-style
   wallpaper and carpet, cyan sparks; 4 carpet tiles: plain, two variations and a rare stain; two-tone wall shading with a wavy edge): 9x6 autotile format.
 - **Craggy Cliffs** (cliffs): one row per shape, cloud parallax.
+- **Poolroom** (poolroom, art/areas/poolroom.aseprite → assets/img/poolroom.png): laid out like Noclip Zero (tees),
+  one floor tile (white tiles), and see-through crystal-blue pools: the water tile (7,0) drawn at SKIN.pool.alpha over
+  the floor in 2-4 blobs of 6-14 open tiles (poolCells in 15-map-tiles.js, fixed per zone). Orange sparks. Next ideas:
+  a ripple when anyone steps in water, a gentle wave/shimmer.
 - **Crashing Shore** (shore): volcanic ground with its own rim plus cliff faces; every cliff face picks randomly from
   row 12; water drawn under ground so rounded corners show it; crashing wave animation under ground edges.
 - Art workflow: save the .aseprite under art/, export with `python3 tools/ase2png.py <file> assets/img/<key>.png`

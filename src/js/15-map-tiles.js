@@ -233,6 +233,26 @@ function filledCells(name){
   }
   const set=FILLED[name];return (c,r)=>set.has(c+','+r);
 }
+// Poolroom's pools: a few blobs of open floor, grown from seeded starting tiles (same zone, same pools)
+let poolCache=null; // worked out once per zone, so the pools stay put when a slash or a Shifter changes the walls
+function poolCells(){
+  if(poolCache&&poolCache.s===S)return poolCache.set;
+  const P=SKIN.pool,W=S.W,H=S.H,out=new Set();let r=(S.seed||1)*7919%2147483647||1;
+  const rnd=()=>{r=(r*16807)%2147483647;return (r-1)/2147483646;};
+  const open=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(S.g[y][x]===0)open.push(x+y*W);
+  if(!open.length)return out;
+  const n=P.blobs[0]+Math.floor(rnd()*(P.blobs[1]-P.blobs[0]+1));
+  for(let i=0;i<n;i++){
+    const size=P.size[0]+Math.floor(rnd()*(P.size[1]-P.size[0]+1)),start=open[Math.floor(rnd()*open.length)];
+    const blob=[start];out.add(start);
+    for(let tries=0;blob.length<size&&tries<size*12;tries++){
+      const k=blob[Math.floor(rnd()*blob.length)],[dx,dy]=DIRS[Math.floor(rnd()*4)],x=k%W+dx,y=((k/W)|0)+dy,j=x+y*W;
+      if(x>0&&y>0&&x<W-1&&y<H-1&&S.g[y][x]===0&&!out.has(j)){out.add(j);blob.push(j);}
+    }
+  }
+  poolCache={s:S,set:out};
+  return out;
+}
 function buildBg(){
   if(SKIN.duo)return buildDuoBg();
   if(SKIN.rows)return buildRowBg();
@@ -244,6 +264,11 @@ function buildBg(){
   const ground=(SKIN.groundTiles||GROUND).filter(g=>has(g[0],g[1]));
   // ground everywhere, so it shows through the gaps in the trees
   for(let y=0;y<S.H;y++)for(let x=0;x<S.W;x++){const g=weighted(ground.length?ground:GROUND,hash(x,y,seed));tile(g[0],g[1],x,y);}
+  if(SKIN.pool){ // Poolroom: see-through water over the floor in a few pools
+    b.globalAlpha=SKIN.pool.alpha;
+    for(const k of poolCells())tile(SKIN.pool.tile[0],SKIN.pool.tile[1],k%S.W,(k/S.W)|0);
+    b.globalAlpha=1;
+  }
   const tees=!!SKIN.tees,cat=tileCatalog(),byKey={};
   for(const t of cat)(byKey[t.key]=byKey[t.key]||[]).push([t.pos[0],t.pos[1],t.w]);
   const bigOK=!tees&&hasAll([[4,2],[5,2],[4,3],[5,3]]),tallOK=!tees&&hasAll([[7,2],[7,3]]);
