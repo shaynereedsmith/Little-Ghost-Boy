@@ -100,6 +100,7 @@ function render(now){
     ctx.fillStyle='rgba(255,255,255,0.16)';ctx.fillRect(cx+2,cy+2+bob,12,12);
     spr(ctx,ICON_ROWS[S.crate[2]],cx+4,cy+4+bob,8,ICON_MAP);
   }
+  if(S.boss)bossDrawFloor(now);
   // the Blobfish's (Hopper's) landing: a ring of dust spreads out from where it touches down, under everyone
   for(const e of S.enemies){
     const f=e.landFx;if(!f)continue;
@@ -128,6 +129,7 @@ function render(now){
     }
     draws.push([y,()=>drawEnemy(e,x,y,now)]);
   });
+  if(S.boss)draws.push([bossSortY(),()=>bossDraw(now,L)]);
   if(!heroHidden){
     const f=anim?anim.from.p:[p.x,p.y];
     let gx=Math.round(L(f[0],p.x)*T),gy=Math.round(L(f[1],p.y)*T);

@@ -7,7 +7,9 @@ function loadMeta(){
 // ?try=nap: a test of the nap screen with 20 s on the timer (12-nap.js). While it runs the real hearts are kept in
 // napTest and nothing is saved, so the player's real save is untouched
 let napTest=null;
-function saveMeta(){if(napTest)return;storeSet(META_KEY,JSON.stringify(M));}
+// ?boss=...: the boss arena test (19-boss.js) holds the real skills here and saves nothing while it runs
+let bossTest=null;
+function saveMeta(){if(napTest||bossTest)return;storeSet(META_KEY,JSON.stringify(M));}
 function tickHearts(){
   const now=Date.now();
   if(M.hearts>=MAX_HEARTS){M.heartTs=now;return;}

@@ -14,6 +14,7 @@ function tryMove(dx,dy){
       if(S.armed)flash(SKIN.slash.edge);
       return;
     }
+    if(S.boss&&bossAt(nx,ny))return bossBumpOrSlash(dx,dy); // the boss arena test (19-boss.js)
     // Slash ready: moving into a monster (or any part of a worm) knocks it out
     const w=wormAt(nx,ny);
     if(w&&S.armed)return slashMonster(w,dx,dy);
@@ -35,6 +36,7 @@ function tryMove(dx,dy){
     S.enemies.forEach(e=>{if(!e.rest&&!isWorm(e)){e.scared=true;e.aim=null;e.wind=0;e.charge=0;e.dir=[-e.dir[0],-e.dir[1]];}});
     staggerHoppers(S.enemies.filter(e=>!e.rest));
   }
+  if(S.boss){S.turn++;bossPickup();}
   // the last spark wins the zone, even if a monster is standing on it
   if(S.sparksLeft<=0)return zoneClear(from);
   if(contact(from))return caught(from);
@@ -54,9 +56,11 @@ function enemyPhase(from){
   moveEnemies(from.p[0]!==S.player.x||from.p[1]!==S.player.y);
   if(SKIN.winter)S.enemies.forEach((e,i)=>{const f=from.e[i];if(f&&!e.rest&&(f[0]!==e.x||f[1]!==e.y))addPrint(f[0],f[1],Math.sign(e.x-f[0]),Math.sign(e.y-f[1]),'mon');});
   if(SKIN.pool)S.enemies.forEach((e,i)=>{const f=from.e[i];if(f&&!e.rest&&(f[0]!==e.x||f[1]!==e.y))addRipple(e.x,e.y);}); // splashing through the Poolroom
+  if(S.boss)bossTurn(from);
   if(ranOver||contact(from)){ranOver=false;return caught(from);}
   if(S.scare>0){S.scare--;if(!S.scare)S.enemies.forEach(e=>e.scared=false);}
   if(S.vanish>0){S.vanish--;if(!S.vanish)popOutOfWorm();}
+  if(S.boss&&bossEnd(from))return;
   save();saveMeta();updHud();computeDanger();checkTips();startAnim(from);
 }
 function slashTree(nx,ny,dx,dy){
@@ -82,6 +86,7 @@ function contact(from){
       M.acorns+=2;popups.push({x:e.x,y:e.y,text:'+2 spirits',t0:performance.now()});Snd.play('eat');
       playFx('hit',e.x,e.y);sendHome(e);from.e[i]=[e.hx,e.hy];
     } else if(S.vanish>0){continue;}
+    else if(S.boss){bossHurt();if(knockOut(e))from.e[i]=[e.hx,e.hy];continue;}
     else return true;
   }
   return false;
@@ -98,7 +103,7 @@ function caught(from){
     setTimeout(showCaught,650);
   });
 }
-function options(e){return DIRS.map(([dx,dy])=>[e.x+dx,e.y+dy,dx,dy]).filter(o=>S.g[o[1]][o[0]]===0);}
+function options(e){return DIRS.map(([dx,dy])=>[e.x+dx,e.y+dy,dx,dy]).filter(o=>S.g[o[1]][o[0]]===0&&!bossAt(o[0],o[1]));}
 function isReverse(e,o){return (e.dir[0]||e.dir[1])&&o[2]===-e.dir[0]&&o[3]===-e.dir[1];}
 function stepTo(e,c){e.x=c[0];e.y=c[1];e.dir=[c[2],c[3]];}
 function pick(e,dm,mode,taken){

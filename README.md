@@ -54,6 +54,7 @@ In code, `asset:img/x.png` becomes a data URI of `assets/img/x.png` at build tim
 | 16-render.js | Per-frame drawing: sparks, items, characters, effects |
 | 17-weather.js | Snowfall, footprints, glints, wind and breath (Frosty) |
 | 18-anim-helpers.js | Step animation, tinting |
+| 19-boss.js | Boss arena test (`?boss=thumper`, `?boss=blob`): bosses, attack patterns, skill pickups |
 | 19-input.js | Keyboard and d-pad |
 | 20-start.js | Loads assets, restores the save, starts the game, closes the wrapper |
 

@@ -103,7 +103,7 @@ function showTip(id){
 addEventListener('keydown',e=>{if(spot&&spot.open){e.preventDefault();e.stopImmediatePropagation();closeTip();}},true);
 function checkTips(){
   const queued=tipQueue;tipQueue=[];
-  if(M.tipsOff||!S||S.preview||S.mode!=='play'||cinematic||overlayOpen)return;
+  if(M.tipsOff||!S||S.boss||S.preview||S.mode!=='play'||cinematic||overlayOpen)return;
   if(S.turn<lastTipTurn)lastTipTurn=-99; // a new zone restarts the turn count
   if(tipZone!==S){tipZone=S;tipZoneShown=[];}
   if(tipZoneShown.length>=TIPS_PER_ZONE)return;

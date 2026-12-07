@@ -1,4 +1,4 @@
-# Little Ghost Boy — Handoff v2 (2026-12-07, splash update)
+# Little Ghost Boy — Handoff v2 (2026-12-07, splash update, boss test)
 
 A retro, turn-based maze game for phones. Little Ghost Boy (Shayne's long-held character: a white spirit with no mouth
 and a green cape) collects every spark in a zone while monsters chase him, and the monsters move only when he does.
@@ -35,7 +35,7 @@ able to carry on without asking.
   - Test links: `?try=<type>` practice with one monster type, or several (`?try=worm,shifter`) (hopper, thumper,
     shifter, dasher, chaser, worm; no saving,
     no hearts lost, "Back to my game" returns), `?area=<key>` forces an area every zone (woods, frosty, noclip,
-    poolroom, shore, cliffs). Nap screen test: `?try=nap`. Example: https://little-ghost-boy.shaynereedsmith-9f5.workers.dev/?try=shifter
+    poolroom, shore, cliffs). Nap screen test: `?try=nap`. Boss arena test: `?boss=thumper` or `?boss=blob`. Example: https://little-ghost-boy.shaynereedsmith-9f5.workers.dev/?try=shifter
   - Comparison server: https://little-ghost-boy-api.shaynereedsmith-9f5.workers.dev, dashboard at /admin (daily
     board turnout, reported and newest names with Keep/Random/Rename, and zone stats)
     (Shayne has the ADMIN_KEY; never ask for it in chat or store it anywhere).
@@ -269,14 +269,24 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
   - Splash petals sit in front of the title graphic too; could go behind the title but stay in front of him.
   - Splash on the smallest phones: the sun sits under the title, and the bottom of "BOY" touches his head.
   - Poolroom: water alpha 0.55; maybe a ripple trail along a Skelerbell charge; a gentle shimmer or wave next.
-- **Bosses (idea stage, nothing built).** Shayne wants a separate boss mode from the main menu, a leaderboard
-  challenge for rewards. Claude's pitch: a weekly Boss Arena: one big (2x2) boss plus minions; the hero can't fight,
-  so damage comes from luring it onto hazard tiles, grabbing power sparks (1 hit each) and skills (the biggest hits,
-  which fits skills as the money lever); a run lasts until caught, the boss enrages over time; weekly damage board on
-  the daily-board server, top-3 prizes plus damage-tier rewards for everyone; tickets (1 free a day, more from an ad
-  or spirits); a Boss button on the title opens its own splash. Alternatives offered: a boss at each set finale, a
-  fixed-turn time-attack boss, a shared community health bar. Next step: Shayne picks the core loop (survive and
-  lure vs fixed-turn puzzle); then sketch the first boss or build a rough arena with a placeholder boss.
+- **Bosses (first rough test built, 2026-12-07).** Shayne's direction: an open arena with obstacles, enemies and
+  attacks, shaped differently per boss; bosses have phases with patterns you can learn; damage comes only from skills
+  (Slash, Boo blast), defence from Vanish and dodging; skills appear as pickups at random spots on the arena; some
+  bosses move, some stay put (to be decided in testing). Later: a separate boss mode from the main menu with a
+  leaderboard and rewards (earlier pitch: weekly Boss Arena, damage board, tickets).
+  Built so far, test link only (19-boss.js, `?boss=thumper` / `?boss=blob`, also `&area=<key>`): an 11x15 arena with
+  4 pillars, the boss 2x2 using Shayne's Thumper or Blobfish art at double size as a placeholder, 3 hits for the hero
+  (BOSS_LIFE; hearts row shows them), boss health in the progress bar, its own skill counts (the real save is never
+  touched: bossTest blocks saveMeta). Pickups: a Slash and a Boo blast at the start, then one every 4 turns up to 2
+  on the floor (BOSS_PICKUPS). Damage (BOSS_DMG): Slash 3 (swing into the boss; costs the turn), Boo blast 5 (boss
+  within 2 tiles); double while stunned. Every attack is marked orange a turn ahead and bossFair() always leaves one
+  safe step; attacks also knock out minions. Phases at 2/3 (banner, two Windegos from the far corners) and 1/3
+  (angry, red). **Big Thumper** (still, 30 hp): cycles cross (its rows and columns), X on the hero, ring (tiles
+  touching it), rain (random tiles), with rest turns as the window to Slash; later phases combine them. **Big
+  Blobfish** (moving, 24 hp): shuffles toward you (every other turn; every turn when angry); lined up 2+ tiles away
+  it marks a 2-wide lane and charges to the wall or pillar, then is stunned 2 turns (1 when angry); next to you it
+  slams the ring around it. Next: Shayne plays both and says what feels right (moving vs still, damage numbers,
+  pickup rate, patterns); then boss art, more patterns, and the menu entry and board.
 - Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and
   try a spotlight tip and the clear screen on a phone.
 - Shayne to check the Thumper's look in play (`?try=thumper`); maybe a slam frame or listening frame later.

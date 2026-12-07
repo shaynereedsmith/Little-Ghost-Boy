@@ -4,6 +4,7 @@ for(let i=0;i<MAX_HEARTS;i++){const im=iconImg(ICON.heart);heartImgs.push(im);$(
 $('acorn-ico').src=ICON.acorn;$('shop-ico').src=ICON.acorn;
 document.querySelectorAll('.item-btn').forEach(b=>{b.querySelector('img').src=ICON[b.dataset.item];});
 function updHearts(){
+  if(S&&S.boss)return bossHud();
   tickHearts();
   heartImgs.forEach((im,i)=>{const s=i<M.hearts?ICON.heart:ICON.heartEmpty;if(im.src!==s)im.src=s;});
   $('heart-timer').textContent=M.hearts>=MAX_HEARTS?'Hearts full':`+1 in ${fmt(nextHeartMs())}`;
@@ -15,6 +16,7 @@ function updStatus(){
   else if(S.armed)t=SKIN.slash.prompt;
   else if(S.vanish>0)t=`Hidden for ${S.vanish} ${S.vanish===1?'turn':'turns'}`;
   else if(S.scare>0)t=`Spooked for ${S.scare} ${S.scare===1?'turn':'turns'}`;
+  else if(S.boss)t=bossStatus();
   else t=`${S.sparksLeft} ${S.sparksLeft===1?'spark':'sparks'} left`;
   $('status').textContent=t;
 }
@@ -24,10 +26,11 @@ function updHud(){
   $('acorns').textContent=(acornHold??M.acorns).toLocaleString();
   updHearts();
   $('bar').style.width=((S.sparksTotal-S.sparksLeft)/S.sparksTotal*100)+'%';
+  if(S.boss)bossHud();
   updStatus();
   document.querySelectorAll('.item-btn').forEach(b=>{
     const id=b.dataset.item,c=b.querySelector('.count'),n=M.inv[id];
-    c.textContent=n>0?n:'AD';c.classList.toggle('zero',n<=0);
+    c.textContent=n>0?n:S.boss?'0':'AD';c.classList.toggle('zero',n<=0);
     b.classList.toggle('armed',id==='punch'&&!!S.armed);
     b.classList.toggle('active',id==='vanish'&&S.vanish>0);
   });

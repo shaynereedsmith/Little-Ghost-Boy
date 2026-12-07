@@ -2,10 +2,11 @@
 function useItem(id){
   if(blocked()||anim)return;
   if(S.mode!=='play'){resume();return;}
-  if(M.inv[id]<=0){adForItem(id);return;}
+  if(M.inv[id]<=0){if(S.boss)flash(`Grab a ${ITEMS[id].name} on the arena`);else adForItem(id);return;}
   if(id==='punch'){S.armed=!S.armed;Snd.play('arm');updHud();return;}
   if(id==='vanish'){
     if(S.vanish>0)return;
+    if(S.boss)S.boss.skills++;
     M.inv.vanish--;S.skillsUsed=(S.skillsUsed||0)+1;S.vanish=4;Snd.play('vanish');
     // monsters lose track of him, except a Skelerbell that's already red and shaking: it charges anyway (a trap!)
     S.enemies.forEach(e=>{if(!(e.type==='dasher'&&e.wind===2&&e.aim)){e.aim=null;e.wind=0;}});
@@ -19,6 +20,7 @@ function useItem(id){
         if(knockOut(e)){popups.push({x,y,text:'Boo!',t0:now});playFx('hit',x,y);}
       }
     });
+    if(S.boss)bossBlast();
   }
   saveMeta();save();updHud();computeDanger();
 }

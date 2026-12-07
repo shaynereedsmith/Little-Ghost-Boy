@@ -32,6 +32,7 @@ function openOverlay({title,text,body,buttons,showHero,onTick}){
 }
 function closeOverlay(){overlay.classList.remove('open');overlayOpen=false;overlayTick=null;}
 function showTitle(){
+  if(S.boss)return bossTitle();
   if(napTest){ // ?try=nap
     openOverlay({title:'Nap screen test',showHero:true,
       text:'The nap screen with 20 seconds on the heart timer. Poke Little Ghost Boy to wake him sooner. Your real hearts and game aren’t touched.',
@@ -86,6 +87,7 @@ function introIfNew(){
   return true;
 }
 function showCaught(){
+  if(S.boss)return bossLostCard();
   tickHearts();
   if(M.hearts<=0&&(!S.practice||napTest))return showNap();
   // a heart came while napping (on its own, or while a card was open over the nap): he wakes up and slashes back in
@@ -98,6 +100,7 @@ function showCaught(){
 }
 function showClear(){
   if(!S||S.mode!=='clear')return; // the zone already moved on (a late timer or a stray tap)
+  if(S.boss)return bossWonCard();
   if(S.practice){
     openOverlay({title:'Practice cleared',text:'Nice! Want another round?',
       buttons:[{label:'Practice again',primary:true,fn:()=>{S=makePractice(S.practice);startZone();}},{label:'Back to my game',fn:backToGame}]});
