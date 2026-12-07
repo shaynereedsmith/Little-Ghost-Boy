@@ -65,6 +65,7 @@ function render(now){
   ctx.drawImage(bg,0,0);
   if(SKIN.waves&&waveCells.length)drawWaves(now);
   if(SKIN.winter)drawGround(now);
+  if(SKIN.pool&&ripples.length)drawRipples(now);
   const p=S.player;
   if(calm>0){ctx.globalAlpha=calm;for(const [x,y,hi] of danger){ctx.fillStyle=hi?PAL.dangerHi:PAL.danger;ctx.fillRect(x*T,y*T,T,T);}ctx.globalAlpha=1;}
   drawRespawnMarks(now);

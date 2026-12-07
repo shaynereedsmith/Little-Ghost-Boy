@@ -24,7 +24,7 @@ function tryMove(dx,dy){
   }
   const from={p:[p.x,p.y],e:S.enemies.map(e=>[e.x,e.y])};
   S.enemies.forEach(e=>e.hopped=false);
-  if(dx||dy){p.x+=dx;p.y+=dy;p.face=[dx,dy];Snd.play('step');if(SKIN.winter)addPrint(from.p[0],from.p[1],dx,dy,'hero');}else Snd.play('wait');
+  if(dx||dy){p.x+=dx;p.y+=dy;p.face=[dx,dy];Snd.play('step');if(SKIN.winter)addPrint(from.p[0],from.p[1],dx,dy,'hero');if(SKIN.pool)addRipple(p.x,p.y);}else Snd.play('wait');
   if(S.sparks[p.y][p.x]){S.sparks[p.y][p.x]=0;S.sparksLeft--;Snd.play('spark');if(!S.practice)Board.spark();}
   if(S.crate&&S.crate[0]===p.x&&S.crate[1]===p.y){
     const id=S.crate[2];M.inv[id]++;saveMeta();S.crate=null;Snd.play('item');
@@ -53,6 +53,7 @@ function zoneClear(from){
 function enemyPhase(from){
   moveEnemies(from.p[0]!==S.player.x||from.p[1]!==S.player.y);
   if(SKIN.winter)S.enemies.forEach((e,i)=>{const f=from.e[i];if(f&&!e.rest&&(f[0]!==e.x||f[1]!==e.y))addPrint(f[0],f[1],Math.sign(e.x-f[0]),Math.sign(e.y-f[1]),'mon');});
+  if(SKIN.pool)S.enemies.forEach((e,i)=>{const f=from.e[i];if(f&&!e.rest&&(f[0]!==e.x||f[1]!==e.y))addRipple(e.x,e.y);}); // splashing through the Poolroom
   if(ranOver||contact(from)){ranOver=false;return caught(from);}
   if(S.scare>0){S.scare--;if(!S.scare)S.enemies.forEach(e=>e.scared=false);}
   if(S.vanish>0){S.vanish--;if(!S.vanish)popOutOfWorm();}

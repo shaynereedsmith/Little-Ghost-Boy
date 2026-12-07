@@ -86,3 +86,27 @@ function drawSnow(now){
   }
   ctx.globalAlpha=1;
 }
+
+/* Poolroom ripples (areas with a pool): Shayne's ripple plays where anyone lands, under the characters. It is
+   32x32 so the rings spread past the tile; drawing is clipped to the open floor tiles around it, so the rings never
+   run up onto the walls. It starts as the step lands (after the move's glide). */
+let ripples=[];
+function addRipple(x,y){
+  ripples.push({x,y,t0:performance.now()+(anim?anim.dur:130),s:S});
+  if(ripples.length>40)ripples.shift();
+}
+function drawRipples(now){
+  const P=SKIN.pool,img=IMG[P.ripple];if(!img){ripples=[];return;}
+  const n=Math.max(1,Math.floor(img.width/32)),ms=P.rippleMs||100;
+  ripples=ripples.filter(r=>r.s===S&&now-r.t0<n*ms);
+  for(const r of ripples){
+    if(now<r.t0)continue;
+    const f=Math.min(n-1,Math.floor((now-r.t0)/ms));
+    ctx.save();ctx.beginPath();
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      const x=r.x+dx,y=r.y+dy;
+      if(x>=0&&y>=0&&x<S.W&&y<S.H&&S.g[y][x]===0)ctx.rect(x*T,y*T,T,T);
+    }
+    ctx.clip();ctx.drawImage(img,f*32,0,32,32,r.x*T-8,r.y*T-8,32,32);ctx.restore();
+  }
+}
