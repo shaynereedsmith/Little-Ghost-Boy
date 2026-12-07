@@ -97,11 +97,13 @@ function addRipple(x,y){
 }
 function drawRipples(now){
   const P=SKIN.pool,img=IMG[P.ripple];if(!img){ripples=[];return;}
-  const n=Math.max(1,Math.floor(img.width/32)),ms=P.rippleMs||100;
-  ripples=ripples.filter(r=>r.s===S&&now-r.t0<n*ms);
+  // rippleMs: one time for every frame, or a list of frame times (as exported from the .aseprite file)
+  const n=Math.max(1,Math.floor(img.width/32)),ms=Array.isArray(P.rippleMs)?P.rippleMs:Array(n).fill(P.rippleMs||100);
+  const total=ms.slice(0,n).reduce((a,b)=>a+b,0);
+  ripples=ripples.filter(r=>r.s===S&&now-r.t0<total);
   for(const r of ripples){
     if(now<r.t0)continue;
-    const f=Math.min(n-1,Math.floor((now-r.t0)/ms));
+    let f=0,t=now-r.t0;while(f<n-1&&t>=ms[f]){t-=ms[f];f++;}
     ctx.save();ctx.beginPath();
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
       const x=r.x+dx,y=r.y+dy;

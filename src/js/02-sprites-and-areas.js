@@ -36,8 +36,8 @@ const SKINS={
   poolroom:{name:'Poolroom',sheet:'poolroom',ground:false,rarity:'common',tees:true, // laid out like Noclip Zero
     groundTiles:[[6,0,1]], // one floor tile: white tiles
     // crystal-blue water over every floor tile: the water tile drawn see-through on top of the floor
-    // and a ripple (art/effects/ripple.aseprite: 32x32 frames, 100 ms each) wherever anyone steps (17-weather.js)
-    pool:{tile:[7,0],alpha:0.55,ripple:'ripple',rippleMs:100},
+    // and a ripple (art/effects/ripple.aseprite: 32x32 frames, timings from the file) wherever anyone steps (17-weather.js)
+    pool:{tile:[7,0],alpha:0.55,ripple:'ripple',rippleMs:[50,50,50,50,50,100]},
     spark:{core:'#ffb13b',arm:'#ffe7b0'}, // warm orange sparks: easy to see on white tiles and blue water
     slash:{desc:'Break through the wall next to you, or knock out a monster. Tap it, then move toward a wall or a monster.',prompt:'Move toward a wall or a monster',edge:'The outer walls go on forever'}},
   shore:{name:'Crashing Shore',sheet:'volcanic',duo:true,rarity:'common',
