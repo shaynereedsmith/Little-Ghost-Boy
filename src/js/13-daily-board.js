@@ -159,7 +159,8 @@ const Board=(()=>{
     pz.textContent=`Tap a heart to cheer someone on (one each a day). Top 3 each day win a prize: ${BOARD_PRIZES.map((p,i)=>PLACE[i]+' '+p.label).join('; ')}. Prizes are given on days at least ${b.minPlayers} people play.`;
     body.appendChild(pz);
     const acts=el('div','acts');acts.style.display='flex';acts.style.gap='6px';
-    acts.append(smallBtn('Change name',()=>nameStep(false)),smallBtn('Delete my board data',confirmDelete));
+    const cn=smallBtn(nameUnlocked()?'Change name':'🔒 Change name',()=>nameUnlocked()?nameStep(false):nameLocked());
+    acts.append(cn,smallBtn('Delete my board data',confirmDelete));
     body.appendChild(acts);
     openOverlay({title:'Daily board',body,buttons:[{label:'Close',primary:true,fn:done}]});
   }
@@ -180,6 +181,12 @@ const Board=(()=>{
     const ok=smallBtn('Save name',save,true);ok.style.width='100%';body.appendChild(ok);
     openOverlay({title:first?'Join the daily board':'Change your name',body,buttons:[{label:first?'Not now':'Back',fn:first?done:()=>open()}]});
     setTimeout(()=>inp.focus({preventScroll:true}),60);
+  }
+  function nameLocked(){
+    const d=streakNow();
+    openOverlay({title:'Change your name',
+      text:`You can change your name after a 7-day streak: collect the daily reward 7 days in a row. ${d?`You’re on day ${d} of 7.`:'Start your streak today!'}`,
+      buttons:[{label:'Back',primary:true,fn:()=>open()}]});
   }
   function confirmDelete(){
     openOverlay({title:'Delete your board data?',text:'This removes your name and sparks from the daily board, including any prizes you haven’t collected. Your game, spirits and skills stay.',

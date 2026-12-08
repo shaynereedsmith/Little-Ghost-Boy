@@ -77,6 +77,10 @@ able to carry on without asking.
   3 of a skill. Spirit packs $0.99/100, $4.99/550, $9.99/1200. **Ads and purchases are still simulated.**
 - **Daily rewards:** 7-day streak by calendar day: 10 spirits, 3 Slash, 50 spirits, 3 Vanish, 100 spirits, 3 Boo blast,
   3 of each; missing a day restarts at day 1. Its card shows on Continue (maybeDaily).
+- **Board name changes** (2026-12-08, like ArithmaFish): the name picked when joining the daily board is free, but
+  Change name stays locked (🔒, with "You're on day N of 7") until the player collects a day-7 daily reward once;
+  then M.nameFree is set for good. Client-side only (deleting board data and rejoining picks a new first name, at
+  the cost of that day's sparks and any uncollected prizes).
 - **Feeding Little Ghost Boy** (13-pet.js, 2026-12-08, like Meowdoku's cans of tuna): every 5 zones cleared earns a
   treat (TREAT_EVERY; the clear card says so or counts down; FOOD_MAX 9 kept). He gets hungry once a day: Feed him on
   the home screen (title) uses a treat; the treat flies to him, he hops, hearts float up, and he gives a gift back,
