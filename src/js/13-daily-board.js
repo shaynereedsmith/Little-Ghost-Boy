@@ -16,15 +16,19 @@ const BOARD_PRIZES=[
 const PLACE=['1st','2nd','3rd'];
 const Board=(()=>{
   const PKEY='lgb-player-v1',QKEY='lgb-board-v1',TZ='America/New_York';
-  const load=(k,d)=>{try{return JSON.parse(storeGet(k))||d;}catch(e){return d;}};
-  let player=load(PKEY,null);           // {id, token, name, named}
-  const q=Object.assign({n:0,day:'',today:0},load(QKEY,{})); // n: sparks not yet posted; today: this device's count for the day
+  // ?try=board: a pretend board (mockApi below) with made-up players, for seeing the climb and the hearts. Nothing
+  // is sent anywhere and nothing is saved: the real player and board keys aren't read or written
+  const mock=new URLSearchParams(location.search).get('try')==='board';
+  const load=(k,d)=>{if(mock)return d;try{return JSON.parse(storeGet(k))||d;}catch(e){return d;}};
+  let player=mock?{id:'me',token:'mock',name:'Little Ghost',named:true}:load(PKEY,null); // {id, token, name, named}
+  const q=Object.assign({n:0,day:'',today:0},load(QKEY,{}),mock?{since:1}:{}); // n: sparks not yet posted; today: this device's count for the day
   let timer=0,results=null,gotQueue=[],back=null; // back: where Close goes (the home screen when opened from there)
-  const done=()=>{const f=back;back=null;(f||afterOverlay)();};
-  const on=()=>!!API_URL;
-  const savePlayer=()=>storeSet(PKEY,JSON.stringify(player)),saveQ=()=>storeSet(QKEY,JSON.stringify(q));
+  const done=()=>{const f=back;back=null;overHome=false;(f||afterOverlay)();};
+  const on=()=>!!API_URL||mock;
+  const savePlayer=()=>{if(!mock)storeSet(PKEY,JSON.stringify(player));},saveQ=()=>{if(!mock)storeSet(QKEY,JSON.stringify(q));};
   const dayNow=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}};
   async function api(path,body){
+    if(mock){await wait(250);return mockApi(path,body);}
     const headers={'Content-Type':'application/json'};
     if(player)headers.Authorization='Bearer '+player.token;
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);
@@ -129,7 +133,7 @@ const Board=(()=>{
   }
   async function open(msg,from){
     if(!on())return;
-    if(from)back=from;
+    if(from){back=from;overHome=from===showTitle;}
     if(!navigator.onLine)return offline();
     openOverlay({title:'Daily board',text:'Loading…',buttons:[{label:'Close',fn:done}]});
     try{await ensurePlayer();if(q.n)await push();}catch(e){return offline();}
@@ -212,6 +216,31 @@ const Board=(()=>{
       const passed=prev<0?[]:b.top.slice(now+1,prev+1).filter(r=>!r.me).map(r=>r.name);
       return {prev,now,players:b.players||0,passed};
     }catch(e){return null;}
+  }
+  /* the pretend board: 14 made-up players; your sparks count 4x so a small zone climbs a few places; the others
+     creep up a little each time you clear; after each clear one to three of them send you a heart */
+  let MB=null;
+  function mockApi(path,body){
+    if(!MB){
+      const names=['Moonbeam','Misty Wisp','Pumpkin Pal','Brave Sprout','Lantern Kid','Sleepy Owl','Jelly Bean','Comet','Fuzzy Moth',
+        'Pebble','Starry Night','Mossy Toad','Tiny Boo','Captain Puff'];
+      MB={rows:names.map((n,i)=>({id:'p'+i,name:n,w:620-i*42+rnd(20),hearts:rnd(6),liked:false})),me:{id:'me',name:player.name,w:0,hearts:0},got:[],t:Date.now()};
+    }
+    const all=()=>[...MB.rows,MB.me].filter(r=>r.w>0).sort((a,b)=>b.w-a.w);
+    if(path==='/v1/sparks'){
+      MB.me.w+=body.n*4;MB.rows.forEach(r=>{r.w+=rnd(12);});
+      const n=1+rnd(3),pool=shuffle(MB.rows.slice());MB.got.push(...pool.slice(0,n).map(r=>r.name));MB.me.hearts+=n;
+      return {ok:true,w:MB.me.w};
+    }
+    if(path.startsWith('/v1/board')){
+      const list=all(),place=list.indexOf(MB.me),got=MB.got.splice(0);
+      return {day:'test',top:list.slice(0,20).map(r=>({id:r.id,w:r.w,name:r===MB.me?MB.me.name:r.name,me:r===MB.me,hearts:r.hearts,liked:!!r.liked})),
+        me:{place,w:MB.me.w,name:MB.me.name,hearts:MB.me.hearts},players:list.length,resetsInMs:5*36e5,minPlayers:5,now:Date.now(),got};
+    }
+    if(path==='/v1/heart'){const r=MB.rows.find(x=>x.id===body.id);if(!r||r.liked)return {ok:false,reason:'bad'};r.liked=true;r.hearts++;return {ok:true,hearts:r.hearts};}
+    if(path==='/v1/results')return {pending:[]};
+    if(path==='/v1/random-name')return {name:'Misty Wisp'};
+    return {ok:true};
   }
   const prizeWaiting=()=>!!(results&&results.pending&&results.pending.length);
   return {spark,push,open,today,init,on,rankCheck,takeGot,prizeWaiting};

@@ -100,7 +100,8 @@ function showScene(kind,title,line,done,chip){
 // (Meowdoku-style "Beat 92% of players!"), every other zone at most, but always on reaching the top 3 or #1.
 const RANK_TITLES=['Brilliant!','Awesome!','Superb!'];let rankTitleI=0;
 function sceneForClear(rank){
-  if(S.practice)return null;
+  if(S.practice&&!S.boardTest)return null;
+  if(S.boardTest)lastSceneZone=-99; // the board test shows the climb after every clear
   const z=S.zone,finale=stageOf(z)===SET_LEN;
   const up=!!rank&&rank.now>=0&&(rank.prev<0||rank.now<rank.prev);
   const big=up&&rank.prev!==-1&&(rank.now===0||(rank.now<3&&rank.prev>=3));

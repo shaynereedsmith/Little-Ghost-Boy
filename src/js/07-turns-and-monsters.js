@@ -26,7 +26,7 @@ function tryMove(dx,dy){
   const from={p:[p.x,p.y],e:S.enemies.map(e=>[e.x,e.y])};
   S.enemies.forEach(e=>e.hopped=false);
   if(dx||dy){p.x+=dx;p.y+=dy;p.face=[dx,dy];Snd.play('step');if(SKIN.winter)addPrint(from.p[0],from.p[1],dx,dy,'hero');if(SKIN.pool)addRipple(p.x,p.y);}else Snd.play('wait');
-  if(S.sparks[p.y][p.x]){S.sparks[p.y][p.x]=0;S.sparksLeft--;Snd.play('spark');if(!S.practice)Board.spark();}
+  if(S.sparks[p.y][p.x]){S.sparks[p.y][p.x]=0;S.sparksLeft--;Snd.play('spark');if(!S.practice||S.boardTest)Board.spark();}
   if(S.crate&&S.crate[0]===p.x&&S.crate[1]===p.y){
     const id=S.crate[2];M.inv[id]++;saveMeta();S.crate=null;Snd.play('item');
     popups.push({x:p.x,y:p.y,text:'+1 '+ITEMS[id].name.toLowerCase(),t0:performance.now()});
@@ -47,7 +47,7 @@ function zoneClear(from){
   const base=10+2*S.zone+(stageOf(S.zone)===SET_LEN?25:0)+(S.swarm?SWARM_BONUS:0);
   S.cleanBonus=S.practice||S.hit?0:Math.round(base*CLEAN_BONUS);
   S.reward=S.practice?0:base+S.cleanBonus;M.acorns+=S.reward;
-  if(!S.practice){S.streakMsg=streakOnClear();S.treatMsg=treatOnClear();Compare.send();Board.push();}S.mode='clear';S.armed=false;cinematic=true;stopHold&&stopHold();pending=null;
+  if(!S.practice){S.streakMsg=streakOnClear();S.treatMsg=treatOnClear();Compare.send();Board.push();}else if(S.boardTest)Board.push();S.mode='clear';S.armed=false;cinematic=true;stopHold&&stopHold();pending=null;
   if(S.reward)acornHold=M.acorns-S.reward; // the counter catches up as the acorns fly in on the clear screen
   saveMeta();save();updHud();danger=[];
   startAnim(from,celebrate);

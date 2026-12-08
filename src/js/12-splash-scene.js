@@ -43,8 +43,7 @@ function splashLayout(){
   if(SPLASH_HERO_MATCH)hero.style.setProperty('--hs',64*splashK+'px');else hero.style.removeProperty('--hs');
   // where his feet are: the big animation's figure stands on row 48 of its 64-pixel frame
   const r=hero.getBoundingClientRect(),o=overlay.getBoundingClientRect();
-  const feet=r.height?r.top-o.top+r.height*48/64:h*0.58;
-  splashSY=Math.round(feet/splashK-SPLASH_FEET_Y);
+  if(r.height||!splashSY)splashSY=Math.round((r.height?r.top-o.top+r.height*48/64:h*0.58)/splashK-SPLASH_FEET_Y); // (hero hidden: keep the last spot)
   if(!splashPetals.length)for(let i=0;i<SPLASH_PETALS;i++)splashPetals.push(newPetal(Math.random()*splashCW));
 }
 function newPetal(x){

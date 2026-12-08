@@ -15,7 +15,7 @@ function rewardText(r){
   for(const id of ITEM_IDS)if(r[id])parts.push(`${r[id]} ${ITEMS[id].name}`);
   return parts.join(', ');
 }
-function maybeDaily(then){const st=dailyState();if(!st){if(then)then();return;}showDaily(st,then);}
+function maybeDaily(then){const st=dailyState();if(!st){if(then)then();return;}overHome=true;showDaily(st,()=>{overHome=false;if(then)then();});}
 function showDaily(st,then){
   const grid=el('div','daily');
   DAILY.forEach((r,i)=>{

@@ -8,7 +8,7 @@ function celebrate(){
   },250+i*110));
   const z=S.zone;
   // meanwhile, post the sparks and see how far up the daily board this zone took us (gives up after 3.5 s)
-  const rank=S.practice||!Board.on()?Promise.resolve(null):Promise.race([Board.rankCheck(),new Promise(r=>setTimeout(()=>r(null),3500))]);
+  const rank=(S.practice&&!S.boardTest)||!Board.on()?Promise.resolve(null):Promise.race([Board.rankCheck(),new Promise(r=>setTimeout(()=>r(null),3500))]);
   setTimeout(async()=>{
     const rk=await rank;
     if(S.zone!==z||S.mode!=='clear')return;cinematic=false;
@@ -117,6 +117,8 @@ function makePractice(type){
   return s;
 }
 function backToGame(){location.href=location.pathname;}
+// ?try=board: small zone 1 mazes on the pretend board (13-daily-board.js), practice in every other way (nothing saved)
+function makeBoardTest(){const s=makeZone(1);s.practice='board';s.boardTest=true;s.skin=pickSkin(S&&S.skin);return s;}
 function load(){try{const s=JSON.parse(storeGet(SAVE_KEY));if(s&&s.g&&s.player&&s.enemies){s.armed=false;s.enemies.forEach(e=>{e.dashFx=null;e.landFx=null;e.pbody=null;});if(s.seed==null)s.seed=1;if(!SKINS[s.skin])s.skin=pickSkin(null);return s;}}catch(e){}return null;}
 function flash(text){statusMsg={text,until:Date.now()+1600};updStatus();setTimeout(updStatus,1650);}
 

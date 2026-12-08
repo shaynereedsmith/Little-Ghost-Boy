@@ -1,4 +1,4 @@
-# Little Ghost Boy — Handoff v2 (2026-12-08: lives, board hearts, feeding, back button)
+# Little Ghost Boy — Handoff v2 (2026-12-08: lives, board hearts, feeding, home hub, board test)
 
 A retro, turn-based maze game for phones. Little Ghost Boy (Shayne's long-held character: a white spirit with no mouth
 and a green cape) collects every spark in a zone while monsters chase him, and the monsters move only when he does.
@@ -35,7 +35,7 @@ able to carry on without asking.
   - Test links: `?try=<type>` practice with one monster type, or several (`?try=worm,shifter`) (hopper, thumper,
     shifter, dasher, chaser, worm; no saving,
     no hearts lost, "Back to my game" returns), `?area=<key>` forces an area every zone (woods, frosty, noclip,
-    poolroom, shore, cliffs). Nap screen test: `?try=nap`. Boss arena test: `?boss=thumper` or `?boss=blob`. Example: https://little-ghost-boy.shaynereedsmith-9f5.workers.dev/?try=shifter
+    poolroom, shore, cliffs). Nap screen test: `?try=nap`. Board test: `?try=board`. Boss arena test: `?boss=thumper` or `?boss=blob`. Example: https://little-ghost-boy.shaynereedsmith-9f5.workers.dev/?try=shifter
   - Comparison server: https://little-ghost-boy-api.shaynereedsmith-9f5.workers.dev, dashboard at /admin (daily
     board turnout, reported and newest names with Keep/Random/Rename, and zone stats)
     (Shayne has the ADMIN_KEY; never ask for it in chat or store it anywhere).
@@ -84,8 +84,13 @@ able to carry on without asking.
   missed day after the first). Tapping him is a pet. Saves start with one treat to try. M.pet {love, last, fed},
   M.food, M.foodProg (all optional, so older saves are fine). Treat and gear icons are code-drawn placeholders.
   Shayne may grow this into a bigger system (food types, eating animation, cosmetics).
-- **Home screen hub:** the title screen holds Daily board (red dot when a prize waits) and Settings (music, sound
-  effects, tips) buttons; the board's trophy button left the top bar to make room for the back button.
+- **Home screen hub:** the title screen holds the Daily board button (red dot when a prize waits); the board's trophy
+  left the top bar to make room for the back button. (A Settings button was tried and dropped: the pause menu has it
+  all.) Cards opened from home (the board and its steps, the daily reward) sit over the dimmed home scene, not the
+  game board (overHome in 12-screens-and-shop.js, .homebg).
+- **Board test** (`?try=board`): a pretend daily board (mockApi in 13-daily-board.js) with 14 made-up players;
+  small zone-1 mazes; your sparks count 4x, the others creep up each clear, and 1-3 of them heart you after each
+  clear, so every clear shows the climb scene and the heart cards. Nothing is sent or saved (real board keys untouched).
 - **Back button:** ‹ at the left of the top bar goes to the title screen (goHome in 13-pet.js); the zone is saved after
   every move, and Continue picks it up (with the round intro).
 - **Clean streak:** zones in a row cleared without getting caught, and the best ever (M.clean, M.bestClean), shown on

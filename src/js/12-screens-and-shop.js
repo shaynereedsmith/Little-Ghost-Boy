@@ -1,7 +1,11 @@
 /* ---------- overlays ---------- */
 const overlay=$('overlay'),ovTitle=$('ov-title'),ovText=$('ov-text'),ovBody=$('ov-body'),ovActions=$('ov-actions'),hero=$('hero');
+// overHome: cards opened from the home screen (the daily board, the daily reward) sit over the home scene, dimmed,
+// instead of over the game board. Set by whoever opens them from home; showTitle clears it
+let overHome=false;
 function openOverlay({title,text,body,buttons,showHero,onTick}){
   pending=null;hideTip();
+  const home=overHome&&!showHero;overlay.classList.toggle('homebg',home);
   hero.style.display=showHero?'':'none';overlay.classList.toggle('splash',!!showHero);
   if(typeof titlePlayer!=='undefined'&&titlePlayer){if(showHero)titlePlayer.idle();else titlePlayer.stop();}
   ovTitle.textContent=title;ovTitle.className='';
@@ -26,17 +30,24 @@ function openOverlay({title,text,body,buttons,showHero,onTick}){
   overlayTick=onTick||null;
   if(!overlayOpen)Snd.play('open');
   overlay.classList.add('open');overlayOpen=true;
-  splashScene(!!showHero); // the illustrated splash scene behind the title card (12-splash-scene.js)
+  splashScene(!!showHero||home); // the illustrated splash scene behind the title card (12-splash-scene.js)
   const first=ovActions.querySelector('button:not(:disabled)')||ovBody.querySelector('button:not(:disabled)');
   setTimeout(()=>first&&first.focus({preventScroll:true}),30);
 }
 function closeOverlay(){overlay.classList.remove('open');overlayOpen=false;overlayTick=null;}
 function showTitle(){
+  overHome=false;
   if(S.boss)return bossTitle();
   if(napTest){ // ?try=nap
     openOverlay({title:'Nap screen test',showHero:true,
       text:'The nap screen with 20 seconds on the life timer. Poke Little Ghost Boy to wake him sooner. Your real lives and game aren’t touched.',
       buttons:[{label:'Start test',primary:true,victory:true,fn:showCaught},{label:'Back to my game',fn:backToGame}]});
+    return;
+  }
+  if(S.boardTest){
+    openOverlay({title:'Board test',showHero:true,
+      text:'A pretend daily board with made-up players. Clear small zones to watch yourself climb, and see the pretend players send you hearts. Nothing is saved or sent.',
+      buttons:[{label:'Start',primary:true,victory:true,fn:()=>roundIntro()},{label:'Back to my game',fn:backToGame}]});
     return;
   }
   if(S.practice){
@@ -101,6 +112,11 @@ function showCaught(){
 function showClear(){
   if(!S||S.mode!=='clear')return; // the zone already moved on (a late timer or a stray tap)
   if(S.boss)return bossWonCard();
+  if(S.boardTest){
+    openOverlay({title:'Zone cleared!',text:'Clear another to keep climbing, or open the board to see where you are and give hearts.',
+      buttons:[{label:'Next zone',primary:true,fn:()=>{S=makeBoardTest();pending=null;hiddenEnemies.clear();heroHidden=true;fit();updHud();danger=[];roundIntro();}},{label:'Daily board',fn:()=>Board.open(null,()=>{S.mode==='clear'&&showClear();})},{label:'Back to my game',fn:backToGame}]});
+    return;
+  }
   if(S.practice){
     openOverlay({title:'Practice cleared',text:'Nice! Want another round?',
       buttons:[{label:'Practice again',primary:true,fn:()=>{S=makePractice(S.practice);startZone();}},{label:'Back to my game',fn:backToGame}]});

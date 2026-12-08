@@ -4,15 +4,13 @@
    (FEED_GIFTS, in turn). His happiness meter (PET_MAX hearts) goes up by one each day he's fed and down by one for
    each day missed after the first. Tapping him any time is a pet: a hop and a few hearts.
    The daily streak reward (13-daily-rewards.js) is separate again: its card shows on Continue as before.
-   The home screen is also the hub: the Daily board and Settings buttons live here (not in the top bar).
+   The home screen is also the hub: the Daily board button lives here (not in the top bar).
    Kept in M (missing in older saves): M.pet {love, last (dayKey he was last fed), fed (meals so far)}, M.food
    (treats in hand; a new or older save starts with one to try), M.foodProg (zones cleared toward the next treat). */
 const PET_MAX=5,TREAT_EVERY=5,FOOD_MAX=9;
 const FEED_GIFTS=[{punch:1,vanish:1,blast:1},{acorns:60}]; // one of every skill, then 60 spirits, and so on
 ICON_ROWS.treat=["...gg...","..gg....",".bbbbb..","bbwbbbb.","bwbbbbb.","bbbbbbb.",".bbbbb..","..bbb..."]; // a spirit berry, a placeholder
 ICON.treat=iconURL(ICON_ROWS.treat,{g:'#5fbf5a',b:'#8b6cff',w:'#e4dcff'});
-ICON_ROWS.gear=["..g..g..",".gggggg.","gggddggg",".gd..dg.",".gd..dg.","gggddggg",".gggggg.","..g..g.."];
-ICON.gear=iconURL(ICON_ROWS.gear,{g:'#8d97a8',d:'#5d6678'});
 const daysBetween=(a,b)=>Math.round((Date.parse(b+'T12:00:00')-Date.parse(a+'T12:00:00'))/864e5);
 const food=()=>M.food==null?1:M.food;
 function petLove(){ // today's happiness, after any days he went unfed
@@ -44,16 +42,8 @@ function petPanel(){
   const hub=el('div','hub');
   if(Board.on()){const b=smallBtn('',()=>Board.open(null,showTitle));b.prepend(iconImg(ICON.trophy));b.append(' Daily board');b.classList.add('hub-board');
     if(Board.prizeWaiting()){const d=el('span','dot');b.appendChild(d);}hub.appendChild(b);}
-  const st=smallBtn('',openSettings);st.prepend(iconImg(ICON.gear));st.append(' Settings');hub.appendChild(st);
   box.append(meter,btn,line,hub);
   return box;
-}
-function openSettings(){
-  openOverlay({title:'Settings',text:'',
-    buttons:[{label:`Music: ${Snd.trackName()}`,fn:()=>{Snd.cycleMusic();openSettings();}},
-      {label:`Sound effects: ${M.sfx===false?'off':'on'}`,fn:()=>{Snd.setSfx(M.sfx===false);openSettings();}},
-      {label:`Tips: ${M.tipsOff?'off':'on'}`,fn:()=>{M.tipsOff=!M.tipsOff;saveMeta();if(M.tipsOff)hideTip();openSettings();}},
-      {label:'Back',primary:true,fn:showTitle}]});
 }
 // the treat flies from the button to him, he hops, hearts float up, then his gift
 let feeding=false;
