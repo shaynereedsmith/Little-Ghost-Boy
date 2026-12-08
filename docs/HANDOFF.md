@@ -204,6 +204,8 @@ able to carry on without asking.
   wall piece, and may redo the other areas' lone posts the same way.
 - **Crashing Shore** (shore): volcanic ground with its own rim plus cliff faces; every cliff face picks randomly from
   row 12; water drawn under ground so rounded corners show it; crashing wave animation under ground edges.
+  Open ground surrounded on all sides (row 34, G11111111) has its own tiles since 2026-12-07 (plain col 1 half the
+  time, three detail variations); before that it borrowed the nearest shape.
 - Art workflow: save the .aseprite under art/, export with `python3 tools/ase2png.py <file> assets/img/<key>.png`
   (hidden layers like `autotile` are skipped, `--skip <layer>` leaves out a visible guide layer; key columns ignored), reference as `asset:img/<key>.png` in ASSETS.
   Frame timings live in the code (FX in 02, LAND_MS and DUST in 16-render.js, waves in SKINS).
