@@ -76,12 +76,16 @@ able to carry on without asking.
   only charge lanes and worms' next tiles are marked), Boo blast (sends monsters within 2 tiles home; Shayne's art). Shop prices 40/60/80 spirits; an ad gives
   3 of a skill. Spirit packs $0.99/100, $4.99/550, $9.99/1200. **Ads and purchases are still simulated.**
 - **Daily rewards:** 7-day streak by calendar day: 10 spirits, 3 Slash, 50 spirits, 3 Vanish, 100 spirits, 3 Boo blast,
-  3 of each; missing a day restarts at day 1. Since 2026-12-08 the reward comes from **feeding Little Ghost Boy** on the
-  title screen (13-pet.js): a Feed him button with a treat (a code-drawn spirit berry placeholder) under a happiness
-  meter of 5 hearts (M.pet {love, last}: +1 per day fed, -1 per missed day after the first). The treat flies to him,
-  he hops, hearts float up, then the day's reward card (on the splash). Tapping him any time is a pet (a hop and
-  hearts). Pressing Continue unfed asks first ("Little Ghost Boy is hungry!": Feed him / Not now). Shayne may grow this
-  into a bigger system (food types, eating animation, cosmetics).
+  3 of each; missing a day restarts at day 1. Its card shows on Continue (maybeDaily).
+- **Feeding Little Ghost Boy** (13-pet.js, 2026-12-08, like Meowdoku's cans of tuna): every 5 zones cleared earns a
+  treat (TREAT_EVERY; the clear card says so or counts down; FOOD_MAX 9 kept). He gets hungry once a day: Feed him on
+  the home screen (title) uses a treat; the treat flies to him, he hops, hearts float up, and he gives a gift back,
+  alternating one of every skill and 60 spirits (FEED_GIFTS). Happiness meter of 5 hearts (+1 per day fed, -1 per
+  missed day after the first). Tapping him is a pet. Saves start with one treat to try. M.pet {love, last, fed},
+  M.food, M.foodProg (all optional, so older saves are fine). Treat and gear icons are code-drawn placeholders.
+  Shayne may grow this into a bigger system (food types, eating animation, cosmetics).
+- **Home screen hub:** the title screen holds Daily board (red dot when a prize waits) and Settings (music, sound
+  effects, tips) buttons; the board's trophy button left the top bar to make room for the back button.
 - **Back button:** ‹ at the left of the top bar goes to the title screen (goHome in 13-pet.js); the zone is saved after
   every move, and Continue picks it up (with the round intro).
 - **Clean streak:** zones in a row cleared without getting caught, and the best ever (M.clean, M.bestClean), shown on
@@ -111,8 +115,8 @@ able to carry on without asking.
   (less on narrow phones), the full frame (the slashes reach the edges). The title and practice-start splash fills the whole screen (overlay class 'splash') and shows him idling at the
   splash scene's pixel size (see Illustrated scenes), and its Start/Continue button plays the same victory and cut (victory:true on an overlay button). 
 - **Daily sparks board** (13-daily-board.js + server/src/board.js, modeled on ArithmaFish's): every spark collected
-  today counts (not practice), days run midnight to midnight US Eastern, top 20 shown with your row. Trophy button in
-  the HUD (hidden when API_URL is empty); "Sparks today" + a Daily board button on the clear card. Players get an
+  today counts (not practice), days run midnight to midnight US Eastern, top 20 shown with your row. Daily board button on
+  the home screen (hidden when API_URL is empty); "Sparks today" + a Daily board button on the clear card. Players get an
   id + token on first use (no sign-in) and type a name (3–16 letters/numbers, ArithmaFish's word filter in
   server/src/words.js, with a "use a nickname, not your real name" note) or roll a random one. A ⚑ reports a name:
   it shows as "Ghost 1A2B" until Shayne keeps or renames it on /admin. Prizes (BOARD_PRIZES): 1st 300 spirits + one of

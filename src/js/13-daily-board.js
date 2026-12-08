@@ -19,7 +19,8 @@ const Board=(()=>{
   const load=(k,d)=>{try{return JSON.parse(storeGet(k))||d;}catch(e){return d;}};
   let player=load(PKEY,null);           // {id, token, name, named}
   const q=Object.assign({n:0,day:'',today:0},load(QKEY,{})); // n: sparks not yet posted; today: this device's count for the day
-  let timer=0,results=null,gotQueue=[];
+  let timer=0,results=null,gotQueue=[],back=null; // back: where Close goes (the home screen when opened from there)
+  const done=()=>{const f=back;back=null;(f||afterOverlay)();};
   const on=()=>!!API_URL;
   const savePlayer=()=>storeSet(PKEY,JSON.stringify(player)),saveQ=()=>storeSet(QKEY,JSON.stringify(q));
   const dayNow=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}};
@@ -71,7 +72,6 @@ const Board=(()=>{
   async function checkPrizes(){
     if(!on()||!player||!navigator.onLine)return null;
     try{results=await api('/v1/results');}catch(e){return null;}
-    $('board-btn').querySelector('.dot').hidden=!(results&&results.pending&&results.pending.length);
     return results;
   }
   function prizeCard(p,then){
@@ -84,7 +84,6 @@ const Board=(()=>{
           M.acorns+=pr.acorns;for(const k in pr.inv)M.inv[k]+=pr.inv[k];saveMeta();updHud();
           Snd.play('fanfare');burstConfetti();
           results.pending=results.pending.filter(x=>x!==p);
-          $('board-btn').querySelector('.dot').hidden=!results.pending.length;
           openOverlay({title:'Prize collected!',text:`+${pr.label}. Nice work!`,buttons:[{label:'Yay!',primary:true,fn:then}]});
         }else openOverlay({title:'Couldn’t collect it',text:'Check your connection and try again from the daily board.',buttons:[{label:'OK',primary:true,fn:then}]});
       }},{label:'Later',fn:then}]});
@@ -126,12 +125,13 @@ const Board=(()=>{
   }
   function offline(){
     openOverlay({title:'Daily board',text:'The daily board needs the internet. Your sparks still count: they’re saved and sent once you’re back online.',
-      buttons:[{label:'Close',primary:true,fn:afterOverlay}]});
+      buttons:[{label:'Close',primary:true,fn:done}]});
   }
-  async function open(msg){
+  async function open(msg,from){
     if(!on())return;
+    if(from)back=from;
     if(!navigator.onLine)return offline();
-    openOverlay({title:'Daily board',text:'Loading…',buttons:[{label:'Close',fn:afterOverlay}]});
+    openOverlay({title:'Daily board',text:'Loading…',buttons:[{label:'Close',fn:done}]});
     try{await ensurePlayer();if(q.n)await push();}catch(e){return offline();}
     if(!player.named)return nameStep(true);
     let b;try{b=await fetchBoard();}catch(e){return offline();}
@@ -157,7 +157,7 @@ const Board=(()=>{
     const acts=el('div','acts');acts.style.display='flex';acts.style.gap='6px';
     acts.append(smallBtn('Change name',()=>nameStep(false)),smallBtn('Delete my board data',confirmDelete));
     body.appendChild(acts);
-    openOverlay({title:'Daily board',body,buttons:[{label:'Close',primary:true,fn:afterOverlay}]});
+    openOverlay({title:'Daily board',body,buttons:[{label:'Close',primary:true,fn:done}]});
   }
   // choosing a name: typed (checked on the server) or a random one
   function nameStep(first){
@@ -174,21 +174,19 @@ const Board=(()=>{
       player.name=r.name||name;player.named=true;savePlayer();open(first?`Welcome to the daily board, ${player.name}!`:'Name saved.');
     }
     const ok=smallBtn('Save name',save,true);ok.style.width='100%';body.appendChild(ok);
-    openOverlay({title:first?'Join the daily board':'Change your name',body,buttons:[{label:first?'Not now':'Back',fn:first?afterOverlay:()=>open()}]});
+    openOverlay({title:first?'Join the daily board':'Change your name',body,buttons:[{label:first?'Not now':'Back',fn:first?done:()=>open()}]});
     setTimeout(()=>inp.focus({preventScroll:true}),60);
   }
   function confirmDelete(){
     openOverlay({title:'Delete your board data?',text:'This removes your name and sparks from the daily board, including any prizes you haven’t collected. Your game, spirits and skills stay.',
       buttons:[{label:'Delete',primary:true,fn:async()=>{
         try{await api('/v1/delete',{});}catch(e){}
-        player=null;storeSet(PKEY,'null');q.n=0;saveQ();$('board-btn').querySelector('.dot').hidden=true;
-        openOverlay({title:'Deleted',text:'Your board data is gone. Open the daily board again anytime to rejoin.',buttons:[{label:'OK',primary:true,fn:afterOverlay}]});
+        player=null;storeSet(PKEY,'null');q.n=0;saveQ();results=null;
+        openOverlay({title:'Deleted',text:'Your board data is gone. Open the daily board again anytime to rejoin.',buttons:[{label:'OK',primary:true,fn:done}]});
       }},{label:'Cancel',fn:()=>open()}]});
   }
   function init(){
     if(!on())return;
-    $('board-ico').src=ICON.trophy;$('board-btn').hidden=false;
-    $('board-btn').addEventListener('click',()=>{if(!overlayOpen&&!spot&&!cinematic&&S&&!S.preview)open();});
     addEventListener('online',push);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)push();});
     push();
@@ -196,6 +194,8 @@ const Board=(()=>{
     setTimeout(async()=>{
       const r=await checkPrizes();
       if(r&&r.pending&&r.pending.length&&!overlayOpen&&!cinematic&&!spot&&S&&!S.preview&&S.mode==='play')prizeCard(r.pending[0],afterOverlay);
+      // on the home screen: a red dot on its Daily board button
+      const hb=document.querySelector('.hub-board');if(prizeWaiting()&&hb&&!hb.querySelector('.dot'))hb.appendChild(el('span','dot'));
     },2500);
   }
   /* after a clear: post this zone's sparks, then see where we stand and how far we climbed since the last look
@@ -213,7 +213,8 @@ const Board=(()=>{
       return {prev,now,players:b.players||0,passed};
     }catch(e){return null;}
   }
-  return {spark,push,open,today,init,on,rankCheck,takeGot};
+  const prizeWaiting=()=>!!(results&&results.pending&&results.pending.length);
+  return {spark,push,open,today,init,on,rankCheck,takeGot,prizeWaiting};
 })();
 
 /* hearts from other players float across the top of the screen, right to left, one card each (like Meowdoku's).

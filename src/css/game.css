@@ -417,3 +417,9 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 @keyframes pet-hop{0%{transform:none}30%{transform:translateY(-5%) scale(1.03,.97)}55%{transform:scale(1.05,.95)}75%{transform:translateY(-2%)}100%{transform:none}}
 #home-btn{font-size:24px;line-height:1;padding-bottom:3px}
 @media (max-height:760px){.pet-line{display:none}.pet{gap:4px;margin-bottom:4px}}
+/* the home screen hub buttons (Daily board, Settings) */
+.hub{display:flex;gap:8px;justify-content:center;margin-top:4px}
+.hub button{position:relative;display:inline-flex;align-items:center;gap:6px;flex:0 1 auto}
+.hub button img{width:16px;height:16px}
+.hub .dot{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#ff4d5e;border:2px solid #fff}
+.hub button{white-space:nowrap;padding-left:12px;padding-right:12px}

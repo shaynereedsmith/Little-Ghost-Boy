@@ -47,7 +47,7 @@ function zoneClear(from){
   const base=10+2*S.zone+(stageOf(S.zone)===SET_LEN?25:0)+(S.swarm?SWARM_BONUS:0);
   S.cleanBonus=S.practice||S.hit?0:Math.round(base*CLEAN_BONUS);
   S.reward=S.practice?0:base+S.cleanBonus;M.acorns+=S.reward;
-  if(!S.practice){S.streakMsg=streakOnClear();Compare.send();Board.push();}S.mode='clear';S.armed=false;cinematic=true;stopHold&&stopHold();pending=null;
+  if(!S.practice){S.streakMsg=streakOnClear();S.treatMsg=treatOnClear();Compare.send();Board.push();}S.mode='clear';S.armed=false;cinematic=true;stopHold&&stopHold();pending=null;
   if(S.reward)acornHold=M.acorns-S.reward; // the counter catches up as the acorns fly in on the clear screen
   saveMeta();save();updHud();danger=[];
   startAnim(from,celebrate);

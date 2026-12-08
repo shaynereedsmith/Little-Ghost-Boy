@@ -118,7 +118,7 @@ function showClear(){
   const note=el('p','clear-note');
   note.textContent=finale?`Including a set bonus! Set ${setOf(z)+1} starts gentle again, but every stage is a notch tougher.`
     :(S.swarm?'Including a swarm bonus! ':'')+`Next up: stage ${stageOf(z)+1} of ${SET_LEN}.`;
-  const msgs=el('p','clear-msgs');msgs.id='clear-msgs';msgs.textContent=[S.streakMsg,S.compareMsg].filter(Boolean).join('\n\n');
+  const msgs=el('p','clear-msgs');msgs.id='clear-msgs';msgs.textContent=[S.treatMsg,S.streakMsg,S.compareMsg].filter(Boolean).join('\n\n');
   body.append(sub,row);if(S.cleanBonus)body.appendChild(bonus);body.append(note,msgs);
   if(Board.on()&&Board.today()>0){const bl=el('p','clear-board');bl.append('Sparks today: ');const b=el('b');b.textContent=Board.today().toLocaleString();bl.append(b);body.appendChild(bl);}
   // the cheer: a big one for a clean clear, a friendly one otherwise

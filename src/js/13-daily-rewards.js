@@ -15,9 +15,8 @@ function rewardText(r){
   for(const id of ITEM_IDS)if(r[id])parts.push(`${r[id]} ${ITEMS[id].name}`);
   return parts.join(', ');
 }
-// before playing: today's reward comes from feeding him (13-pet.js), so an unfed Little Ghost Boy asks first
-function maybeDaily(then){const st=dailyState();if(!st){if(then)then();return;}if(fedToday())showDaily(st,then,true);else petHungry(then);}
-function showDaily(st,then,fed){
+function maybeDaily(then){const st=dailyState();if(!st){if(then)then();return;}showDaily(st,then);}
+function showDaily(st,then){
   const grid=el('div','daily');
   DAILY.forEach((r,i)=>{
     const d=i+1,tile=el('div','day'+(d<st.day?' done':d===st.day?' today':''));
@@ -29,13 +28,10 @@ function showDaily(st,then,fed){
     amt.textContent=d<st.day?'Collected':r.acorns?`${r.acorns}`:(i===6?'3 of each':`×${r[ITEM_IDS.find(k=>r[k])]}`);
     tile.append(lab,icons,amt);grid.appendChild(tile);
   });
-  const text=fed?(st.day===1
-    ?`Yum! Here’s ${rewardText(DAILY[0])}. Feed him tomorrow for a better reward.`
-    :`Yum! Day ${st.day} in a row: ${rewardText(DAILY[st.day-1])}.${st.day<7?' Feed him tomorrow to keep it going.':' The full week! It starts again tomorrow.'}`)
-    :st.day===1
+  const text=st.day===1
     ?`Here’s ${rewardText(DAILY[0])} for stopping by. Come back tomorrow and the reward gets better. Miss a day and the streak starts over.`
     :`Day ${st.day} in a row! Today’s reward is ${rewardText(DAILY[st.day-1])}.${st.day<7?' Keep the streak going tomorrow.':' That’s the full week. Tomorrow the cycle starts again.'}`;
-  openOverlay({title:fed?(st.day===1?'Yum!':`Day ${st.day} streak`):st.day===1?'Daily reward':`Day ${st.day} streak`,text:fed?text.replace(/^Yum! /,st.day===1?'':'Yum! '):text,body:grid,showHero:!!fed,
+  openOverlay({title:st.day===1?'Daily reward':`Day ${st.day} streak`,text,body:grid,
     buttons:[{label:'Collect',primary:true,fn:()=>{
       const r=DAILY[st.day-1];
       if(r.acorns)M.acorns+=r.acorns;

@@ -1,49 +1,79 @@
-/* ---------- feeding Little Ghost Boy (the splash screen) ----------
-   Once a day you can feed him a treat on the title screen. Feeding is how the daily streak reward (13-daily-rewards.js)
-   is collected: the same 7-day rewards and M.daily as before, now handed over after he eats. Feeding also fills his
-   happiness meter (PET_MAX hearts): +1 each day he's fed, -1 for each day missed after the first. Tapping him any
-   time is a pet: a hop and a few hearts, nothing else. Continuing to the game before feeding him asks first (he's
-   hungry), so nobody misses the day's reward. A first version: Shayne may grow this into a bigger system.
-   Kept in M.pet = {love, last} (missing in older saves; last = the day he was last fed, as a dayKey). */
-const PET_MAX=5;
+/* ---------- feeding Little Ghost Boy (the home screen) ----------
+   Like Meowdoku's cans of tuna: every TREAT_EVERY zones cleared earns a treat (shown on the clear card). Little Ghost
+   Boy gets hungry once a day; feeding him a treat on the home (title) screen makes him happy and he gives a gift back
+   (FEED_GIFTS, in turn). His happiness meter (PET_MAX hearts) goes up by one each day he's fed and down by one for
+   each day missed after the first. Tapping him any time is a pet: a hop and a few hearts.
+   The daily streak reward (13-daily-rewards.js) is separate again: its card shows on Continue as before.
+   The home screen is also the hub: the Daily board and Settings buttons live here (not in the top bar).
+   Kept in M (missing in older saves): M.pet {love, last (dayKey he was last fed), fed (meals so far)}, M.food
+   (treats in hand; a new or older save starts with one to try), M.foodProg (zones cleared toward the next treat). */
+const PET_MAX=5,TREAT_EVERY=5,FOOD_MAX=9;
+const FEED_GIFTS=[{punch:1,vanish:1,blast:1},{acorns:60}]; // one of every skill, then 60 spirits, and so on
 ICON_ROWS.treat=["...gg...","..gg....",".bbbbb..","bbwbbbb.","bwbbbbb.","bbbbbbb.",".bbbbb..","..bbb..."]; // a spirit berry, a placeholder
 ICON.treat=iconURL(ICON_ROWS.treat,{g:'#5fbf5a',b:'#8b6cff',w:'#e4dcff'});
+ICON_ROWS.gear=["..g..g..",".gggggg.","gggddggg",".gd..dg.",".gd..dg.","gggddggg",".gggggg.","..g..g.."];
+ICON.gear=iconURL(ICON_ROWS.gear,{g:'#8d97a8',d:'#5d6678'});
 const daysBetween=(a,b)=>Math.round((Date.parse(b+'T12:00:00')-Date.parse(a+'T12:00:00'))/864e5);
+const food=()=>M.food==null?1:M.food;
 function petLove(){ // today's happiness, after any days he went unfed
   const P=M.pet;if(!P||!P.last)return 0;
   const gap=daysBetween(P.last,dayKey(new Date()));
   return Math.max(0,Math.min(PET_MAX,P.love-Math.max(0,gap-1)));
 }
 const fedToday=()=>!!(M.pet&&M.pet.last===dayKey(new Date()));
-// the panel on the title card: the happiness hearts and the Feed button
+// a clear (not practice): one step toward the next treat; returns the clear card's line
+function treatOnClear(){
+  M.food=food();M.foodProg=(M.foodProg||0)+1;
+  if(M.foodProg>=TREAT_EVERY){M.foodProg=0;M.food=Math.min(FOOD_MAX,M.food+1);saveMeta();return 'You earned a treat for Little Ghost Boy! Feed him from the home screen.';}
+  saveMeta();
+  const left=TREAT_EVERY-M.foodProg;return `${left} more ${left===1?'zone':'zones'} to his next treat.`;
+}
+const giftText=g=>g.acorns?`${g.acorns} spirits`:ITEM_IDS.every(k=>g[k]===1)?'one of every skill':rewardText(g);
+// the home screen's panel: his happiness, the Feed button, the treat count, and the hub buttons
 function petPanel(){
   const box=el('div','pet'),meter=el('div','pet-meter'),love=petLove();
   for(let i=0;i<PET_MAX;i++)meter.appendChild(iconImg(i<love?ICON.heart:ICON.heartEmpty));
-  const lab=el('span','pet-lab');lab.textContent=love>=PET_MAX?'So happy!':love>=3?'Happy':love>=1?'Content':'Hungry';
+  const lab=el('span','pet-lab');lab.textContent=fedToday()?(love>=PET_MAX?'So happy!':'Happy'):'Hungry';
   meter.appendChild(lab);
-  const st=dailyState(),btn=el('button','pxbtn pet-feed');
+  const n=food(),btn=el('button','pxbtn pet-feed');
   if(fedToday()){btn.disabled=true;btn.textContent='Fed today ✓';}
-  else{btn.append(iconImg(ICON.treat),document.createTextNode(' Feed him'));btn.onclick=()=>feedPet(showTitle);}
-  const line=el('p','pet-line');
-  line.textContent=fedToday()?'Come back tomorrow to feed him again.':st&&st.day>1?`Day ${st.day} in a row: feed him for today’s reward!`:'Feed him every day for a reward. Tap him to say hi.';
-  box.append(meter,btn,line);
+  else if(!n){btn.disabled=true;btn.append(iconImg(ICON.treat),document.createTextNode(' No treats yet'));}
+  else{btn.append(iconImg(ICON.treat),document.createTextNode(` Feed him (${n})`));btn.onclick=()=>feedPet();}
+  const line=el('p','pet-line'),left=TREAT_EVERY-(M.foodProg||0);
+  line.textContent=(fedToday()?'Hungry again tomorrow. ':'')+`${n} ${n===1?'treat':'treats'} · ${left} more ${left===1?'zone':'zones'} to the next`;
+  const hub=el('div','hub');
+  if(Board.on()){const b=smallBtn('',()=>Board.open(null,showTitle));b.prepend(iconImg(ICON.trophy));b.append(' Daily board');b.classList.add('hub-board');
+    if(Board.prizeWaiting()){const d=el('span','dot');b.appendChild(d);}hub.appendChild(b);}
+  const st=smallBtn('',openSettings);st.prepend(iconImg(ICON.gear));st.append(' Settings');hub.appendChild(st);
+  box.append(meter,btn,line,hub);
   return box;
 }
-// the treat flies from the button to him, he hops, hearts float up, then the day's reward
+function openSettings(){
+  openOverlay({title:'Settings',text:'',
+    buttons:[{label:`Music: ${Snd.trackName()}`,fn:()=>{Snd.cycleMusic();openSettings();}},
+      {label:`Sound effects: ${M.sfx===false?'off':'on'}`,fn:()=>{Snd.setSfx(M.sfx===false);openSettings();}},
+      {label:`Tips: ${M.tipsOff?'off':'on'}`,fn:()=>{M.tipsOff=!M.tipsOff;saveMeta();if(M.tipsOff)hideTip();openSettings();}},
+      {label:'Back',primary:true,fn:showTitle}]});
+}
+// the treat flies from the button to him, he hops, hearts float up, then his gift
 let feeding=false;
-function feedPet(then){
-  if(feeding||fedToday())return;
+function feedPet(){
+  if(feeding||fedToday()||!food())return;
   feeding=true;
-  const st=dailyState()||{today:dayKey(new Date()),day:1};
   const btn=document.querySelector('.pet-feed'),from=(btn||hero).getBoundingClientRect(),to=hero.getBoundingClientRect();
   const tr=iconImg(ICON.treat);tr.className='pet-treat';document.body.appendChild(tr);
   const x0=from.left+from.width/2,y0=from.top+from.height/2,x1=to.left+to.width/2,y1=to.top+to.height*0.42;
   Snd.play('open');
   const done=()=>{
     tr.remove();Snd.play('item');
-    M.pet={love:Math.min(PET_MAX,petLove()+1),last:dayKey(new Date())};saveMeta();
-    petHop(8);
-    setTimeout(()=>{feeding=false;showDaily(st,then,true);},1100);
+    const P=M.pet||{},gift=FEED_GIFTS[(P.fed||0)%FEED_GIFTS.length];
+    M.pet={love:Math.min(PET_MAX,petLove()+1),last:dayKey(new Date()),fed:(P.fed||0)+1};M.food=food()-1;
+    if(gift.acorns)M.acorns+=gift.acorns;for(const k of ITEM_IDS)if(gift[k])M.inv[k]+=gift[k];
+    saveMeta();updHud();petHop(8);
+    setTimeout(()=>{feeding=false;Snd.play('reward');
+      openOverlay({title:'Yum!',showHero:true,text:`Little Ghost Boy loved it. He gave you ${giftText(gift)} to say thanks!`,
+        buttons:[{label:'Yay!',primary:true,fn:showTitle}]});
+    },1100);
   };
   if(!tr.animate){done();return;}
   tr.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-90}px) scale(1.4)`,offset:0.5},
@@ -70,13 +100,7 @@ overlay.addEventListener('click',e=>{
   if(!onHeroFigure(e.clientX,e.clientY))return;
   petTapAt=performance.now();Snd.play('heart');petHop(3);
 });
-// tapping Continue before he's been fed today
-function petHungry(then){
-  openOverlay({title:'Little Ghost Boy is hungry!',showHero:true,
-    text:'Feed him a treat before you go, and collect today’s reward.',
-    buttons:[{label:'Feed him',primary:true,fn:()=>{showTitle();setTimeout(()=>feedPet(then),250);}},{label:'Not now',fn:then}]});
-}
-// the back button in the top bar: to the title screen (the zone is saved after every move; Continue picks it up)
+// the back button in the top bar: to the home screen (the zone is saved after every move; Continue picks it up)
 function goHome(){
   if(overlayOpen||cinematic||spot||anim||!S||S.preview||changingZone)return;
   if(napOpen())hideNap();
