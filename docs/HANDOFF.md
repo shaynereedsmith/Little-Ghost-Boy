@@ -334,7 +334,15 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
   touching it), rain (random tiles), with rest turns as the window to Slash; later phases combine them. **Big
   Blobfish** (moving, 24 hp): shuffles toward you (every other turn; every turn when angry); lined up 2+ tiles away
   it marks a 2-wide lane and charges to the wall or pillar, then is stunned 2 turns (1 when angry); next to you it
-  slams the ring around it. Next: Shayne plays both and says what feels right (moving vs still, damage numbers,
+  slams the ring around it. **Mush** (2026-12-08, Shayne's first real boss, `?boss=mush`, now the default for ?boss;
+  art/bosses/mush-boss.aseprite → assets/img/mush.png, one 32x48 frame: a 2x2 body with the cap a tile higher;
+  Shayne will animate the directions): Stomper Field arena, 30 hp, hurts to touch (walking into him, or him stepping
+  onto you, which also pushes you aside) except while knocked out (KO: 2 turns, stars, squashed, double damage).
+  Walks with a real path search around pillars. Marked attacks show a countdown on each tile (orange at 2, red at 1).
+  Phase 1: 3 steps, then a 2x2 block on you that lands after 2 turns, then KO. Phase 2: one Windego steps out beside
+  him; 3 steps, then the ring around him (lands next turn), then KO. Phase 3 (red): a second Windego; 3 steps, then 3
+  blocks on you one a turn, then a 2-turn rest (not a KO); being next to him sets off the ring at once, then KO.
+  Code: mushTurn/mushStep/mushPhaseStart/mushDraw in 19-boss.js. Next: Shayne plays both and says what feels right (moving vs still, damage numbers,
   pickup rate, patterns); then boss art, more patterns, and the menu entry and board.
 - Shayne to check the live daily board and /admin after the deploy (the workspace can't reach workers.dev), and
   try a spotlight tip and the clear screen on a phone.

@@ -21,9 +21,13 @@ const BOSSES={
          ['cross+x','rain+x','ring','rest','cross+rain','rest']]},
   blob:{name:'Big Blobfish',kind:'moving',sheet:'blobfish',hp:24,W:11,H:15,at:[4,2],start:[8,12],
     pillars:[[3,6],[7,6],[3,10],[7,10]],
-    line:'It follows you. Line up with it and it charges; when it crashes it’s stunned and takes double damage. Don’t stand next to it.'}
+    line:'It follows you. Line up with it and it charges; when it crashes it’s stunned and takes double damage. Don’t stand next to it.'},
+  // Shayne's first real boss (art/bosses/mush-boss.aseprite, one 32x48 frame for now; he'll animate the directions)
+  mush:{name:'Mush',kind:'mush',sheet:'mush',hp:30,W:11,H:15,at:[4,2],start:[6,12],skin:'stomper',
+    pillars:[[2,6],[2,7],[8,6],[8,7],[2,10],[2,11],[8,10],[8,11]], // in pairs: a lone block is Stomper Field's tree, not drawn yet
+    line:'He walks at you and hurts to touch. Watch for the marked squares and dodge before they land. When he’s knocked out, hit him hard.'}
 };
-const bossKey=()=>{const q=new URLSearchParams(location.search).get('boss');return q==null?null:BOSSES[q]?q:'thumper';};
+const bossKey=()=>{const q=new URLSearchParams(location.search).get('boss');return q==null?null:BOSSES[q]?q:'mush';};
 
 function makeBoss(id){
   const B=BOSSES[id],W=B.W,H=B.H;
@@ -31,9 +35,10 @@ function makeBoss(id){
   for(const [x,y] of B.pillars)g[y][x]=1;
   const s={zone:1,W,H,g,seed:rnd(1e9),sparks:g.map(r=>r.map(()=>0)),sparksLeft:1,sparksTotal:1,orb:null,crate:null,
     start:B.start.slice(),player:{x:B.start[0],y:B.start[1],face:[0,-1]},enemies:[],scare:0,vanish:0,turn:0,
-    mode:'play',armed:false,reward:0,practice:'boss',skin:pickSkin(null)};
+    mode:'play',armed:false,reward:0,practice:'boss',skin:B.skin&&!new URLSearchParams(location.search).get('area')?B.skin:pickSkin(null)};
   s.boss={id,x:B.at[0],y:B.at[1],from:null,hp:B.hp,max:B.hp,phase:0,step:0,tele:[],pat:'rest',flash:null,
-    life:BOSS_LIFE,hurtTurn:-1,turns:0,skills:0,hits:0,wind:null,stun:0,pickups:[],nextPick:BOSS_PICKUPS.every,hurtAt:0};
+    life:BOSS_LIFE,hurtTurn:-1,turns:0,skills:0,hits:0,wind:null,stun:0,pickups:[],nextPick:BOSS_PICKUPS.every,hurtAt:0,
+    bombs:[],st:'walk',n:3,face:1}; // bombs/st/n/face: Mush (mushTurn)
   return s;
 }
 // the boss's four tiles
@@ -53,9 +58,9 @@ function bossBegin(){
   roundIntro();
 }
 function bossButtons(){
-  const other=S.boss.id==='blob'?'thumper':'blob';
+  const others=Object.keys(BOSSES).filter(k=>k!==S.boss.id);
   return [{label:'Fight again',primary:true,victory:true,fn:()=>{S=makeBoss(S.boss.id);bossBegin();}},
-    {label:`Try ${BOSSES[other].name}`,fn:()=>{location.search='?boss='+other;}},
+    ...others.map(o=>({label:`Try ${BOSSES[o].name}`,fn:()=>{location.search='?boss='+o;}})),
     {label:'Back to my game',fn:backToGame}];
 }
 function bossTitle(){
@@ -87,7 +92,7 @@ function bossStatus(){
   const b=S.boss;
   if(S.armed)return 'Swing into the boss or a wall';
   if(S.vanish>0)return `Hidden for ${S.vanish} ${S.vanish===1?'turn':'turns'}`;
-  return `${BOSSES[b.id].name} ${Math.max(0,b.hp)}/${b.max}`+(b.stun?' · stunned!':b.phase?` · phase ${b.phase+1}`:'');
+  return `${BOSSES[b.id].name} ${Math.max(0,b.hp)}/${b.max}`+(b.stun?(BOSSES[b.id].kind==='mush'?' · knocked out!':' · stunned!'):b.phase?` · phase ${b.phase+1}`:'');
 }
 
 /* ----- pickups ----- */
@@ -122,6 +127,7 @@ function bossDamage(kind){
 function bossPhaseStart(){
   const b=S.boss;
   swarmBanner(b.phase===1?'Phase 2!':'Phase 3: angry!');
+  if(BOSSES[b.id].kind==='mush'){mushPhaseStart();return;}
   if(b.phase===1){ // two Windegos join, from the corners farthest from the hero
     const corners=[[1,1],[S.W-2,1],[1,S.H-2],[S.W-2,S.H-2]].filter(([x,y])=>bOpen(x,y)&&!bossAt(x,y))
       .sort((a,c)=>Math.abs(c[0]-S.player.x)+Math.abs(c[1]-S.player.y)-Math.abs(a[0]-S.player.x)-Math.abs(a[1]-S.player.y));
@@ -143,6 +149,7 @@ function bossHurt(){
 function bossTurn(from){
   const b=S.boss,p=S.player;if(b.hp<=0)return;
   b.turns++;b.from=[b.x,b.y];
+  if(BOSSES[b.id].kind==='mush'){mushTurn();bossPickupTick();return;}
   const hitSet=new Set(b.tele.map(([x,y])=>x+','+y)),struck=hitSet.has(p.x+','+p.y);
   if(BOSSES[b.id].kind==='moving')bossMoveTurn(hitSet);
   // the marked tiles land
@@ -156,9 +163,10 @@ function bossTurn(from){
   b.tele=[];
   if(BOSSES[b.id].kind==='still')bossStillPlan();else bossMovePlan();
   bossFair();
-  // a new pickup every few turns, up to the cap
-  if(--b.nextPick<=0){b.nextPick=BOSS_PICKUPS.every;if(b.pickups.length<BOSS_PICKUPS.max)bossSpawnPickup();}
+  bossPickupTick();
 }
+// a new pickup every few turns, up to the cap
+function bossPickupTick(){const b=S.boss;if(--b.nextPick<=0){b.nextPick=BOSS_PICKUPS.every;if(b.pickups.length<BOSS_PICKUPS.max)bossSpawnPickup();}}
 function lane(x0,y0,dx,dy){const out=[];let x=x0,y=y0;while(bOpen(x,y)){out.push([x,y]);x+=dx;y+=dy;}return out;}
 function bossShape(kind){
   const b=S.boss,p=S.player,t=[];
@@ -239,7 +247,12 @@ function bossFair(){
 // swinging into the boss with Slash ready (costs the turn); without Slash it's a wall
 function bossBumpOrSlash(dx,dy){
   const p=S.player;p.face=[dx,dy];
-  if(!S.armed){bump={t0:performance.now(),dx,dy};Snd.play('bump');flash('Grab a Slash to hit it');return;}
+  if(!S.armed){
+    bump={t0:performance.now(),dx,dy};Snd.play('bump');
+    // Mush hurts to touch (unless he's knocked out)
+    if(BOSSES[S.boss.id].kind==='mush'&&!S.boss.stun){S.turn++;bossHurt();if(S.boss.life<=0){S.mode='caught';danger=[];updHud();setTimeout(()=>{shake=1;heroHidden=true;playFx('hit',p.x,p.y);setTimeout(showCaught,700);},300);}return;}
+    flash('Grab a Slash to hit it');return;
+  }
   M.inv.punch--;S.boss.skills++;S.armed=false;updHud();Snd.play('slash');
   cinematic=true;danger=[];
   heroAnim={kind:'swing',dir:[dx,dy],t0:performance.now()};
@@ -281,6 +294,18 @@ function bossDrawFloor(now){
     const t=(now-b.flash.t0)/320;
     if(t>=1)b.flash=null;else if(t>=0){ctx.fillStyle=`rgba(255,240,200,${0.8*(1-t)})`;for(const [x,y] of b.flash.tiles)ctx.fillRect(x*T,y*T,T,T);}
   }
+  // Mush's attacks: each marked tile shows how many turns are left before it lands
+  if(b.bombs&&b.bombs.length&&!anim){
+    ctx.font='bold 9px "Pixelify Sans", monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+    for(const bm of b.bombs){
+      const near=bm.fuse<=1,a=near?0.45+0.2*Math.sin(now/90):0.28+0.1*Math.sin(now/200);
+      for(const [x,y] of bm.tiles){
+        ctx.fillStyle=near?`rgba(255,70,60,${a})`:`rgba(255,160,40,${a})`;ctx.fillRect(x*T,y*T,T,T);
+        ctx.strokeStyle=near?'rgba(255,120,100,.95)':'rgba(255,200,90,.9)';ctx.lineWidth=1;ctx.strokeRect(x*T+1.5,y*T+1.5,T-3,T-3);
+        ctx.fillStyle='#120d1c';ctx.fillText(bm.fuse,x*T+T/2+1,y*T+T/2+1);ctx.fillStyle='#fff';ctx.fillText(bm.fuse,x*T+T/2,y*T+T/2);
+      }
+    }
+  }
   for(const [x,y,id] of b.pickups){
     const cx=x*T,cy=y*T,bob=Math.floor(now/400)%2,glow=0.18+0.1*Math.sin(now/200+x);
     ctx.fillStyle=`rgba(255,255,255,${glow})`;ctx.fillRect(cx+1,cy+1+bob,14,14);
@@ -291,6 +316,7 @@ const bossSortY=()=>(S.boss.y+1)*T;
 function bossDraw(now,L){
   const b=S.boss;if(b.gone)return;
   const B=BOSSES[b.id],img0=IMG[B.sheet];if(!img0)return;
+  if(B.kind==='mush')return mushDraw(now,L);
   const f=b.from&&anim?b.from:[b.x,b.y];
   let x=Math.round(L(f[0],b.x)*T),y=Math.round(L(f[1],b.y)*T);
   const angry=b.phase===2,winding=!!b.wind||(B.kind==='still'&&b.tele.length&&!anim);
@@ -305,4 +331,101 @@ function bossDraw(now,L){
     ctx.fillStyle='#ffe27a';
     for(let i=0;i<3;i++){const a=now/300+i*2.1;ctx.fillRect(Math.round(x+16+Math.cos(a)*10)-1,Math.round(y-4+Math.sin(a)*3)-1,3,3);}
   }
+}
+
+/* ----- Mush (Shayne's design) -----
+   He hurts to touch, unless knocked out (KO: 2 turns, double damage). Marked attacks show a countdown on each tile.
+   Phase 1: walks 3 steps toward you, then stops and marks a 2x2 block around you that lands after 2 turns; KO.
+   Phase 2: lets 1 Windego out; walks 3 steps, then marks the ring around himself (lands next turn); KO.
+   Phase 3: another Windego (2); walks 3 steps, then marks 3 blocks on you in a row (one a turn, 2 turns each),
+   then rests 2 turns. Getting next to him (not while he's knocked out) sets off the ring right away; KO after it.
+   b.st: walk (b.n steps left) | cast (P1: mark the block) | wait (b.n turns) | ring (mark the ring) | ringwait |
+   volley (b.n blocks left) */
+function mushBlock(){ // a 2x2 block with the hero in it (which corner he's in is random)
+  const p=S.player,ox=p.x-(Math.random()<0.5?1:0),oy=p.y-(Math.random()<0.5?1:0),t=[];
+  for(let y=oy;y<oy+2;y++)for(let x=ox;x<ox+2;x++)if(bOpen(x,y)&&!bossAt(x,y))t.push([x,y]);
+  return t;
+}
+function mushBomb(tiles,fuse){if(tiles.length)S.boss.bombs.push({tiles,fuse});}
+function mushTurn(){
+  const b=S.boss,p=S.player;
+  // marked attacks count down; at zero they land
+  for(const bm of b.bombs){
+    if(--bm.fuse>0)continue;
+    const hit=new Set(bm.tiles.map(([x,y])=>x+','+y));
+    b.flash={tiles:bm.tiles,t0:performance.now()+(anim?anim.dur:130)};
+    if(hit.has(p.x+','+p.y))bossHurt();
+    S.enemies.forEach(e=>{if(!e.rest&&hit.has(e.x+','+e.y)&&knockOut(e))setTimeout(()=>playFx('hit',e.hx,e.hy),150);});
+    Snd.play('boom');
+  }
+  b.bombs=b.bombs.filter(bm=>bm.fuse>0);
+  if(b.stun){if(--b.stun===0){b.st='walk';b.n=3;}return;}
+  // phase 3: getting next to him sets off his ring
+  if(b.phase===2&&bossGap(p.x,p.y)<=1&&b.st!=='ring'&&b.st!=='ringwait')b.st='ring';
+  switch(b.st){
+    case 'walk':
+      mushStep();
+      if(--b.n<=0){b.st=b.phase===0?'cast':b.phase===1?'ring':'volley';b.n=3;}
+      break;
+    case 'cast':mushBomb(mushBlock(),2);b.st='wait';b.n=2;break;
+    case 'wait':if(--b.n<=0){if(b.phase===2){b.st='walk';b.n=3;}else b.stun=2;}break;
+    case 'ring':mushBomb(bossShape('ring'),1);b.st='ringwait';b.n=1;mushFair();break;
+    case 'ringwait':if(--b.n<=0)b.stun=2;break;
+    case 'volley':mushBomb(mushBlock(),2);if(--b.n<=0){b.st='wait';b.n=2;}break;
+  }
+}
+// a ring that lands next turn must leave him a step out
+function mushFair(){
+  const b=S.boss,p=S.player,bm=b.bombs[b.bombs.length-1];if(!bm)return;
+  const set=new Set(bm.tiles.map(([x,y])=>x+','+y));
+  const moves=[[0,0],...DIRS].map(([dx,dy])=>[p.x+dx,p.y+dy]).filter(([x,y])=>bOpen(x,y)&&!bossAt(x,y));
+  if(moves.some(([x,y])=>!set.has(x+','+y)))return;
+  const out=moves.filter(([x,y])=>!(x===p.x&&y===p.y)).sort((a,c)=>bossGap(c[0],c[1])-bossGap(a[0],a[1]))[0];
+  if(out)bm.tiles=bm.tiles.filter(([x,y])=>!(x===out[0]&&y===out[1]));
+}
+// one step toward the hero along the shortest way round the pillars (a search over where his 2x2 body fits);
+// stepping onto him is contact: he's hurt and pushed aside
+function mushStep(){
+  const b=S.boss,p=S.player;
+  if(p.x<b.x)b.face=-1;else if(p.x>b.x+1)b.face=1;
+  const fits=(x,y)=>bossTiles({x,y}).every(([a,c])=>bOpen(a,c)&&!S.enemies.some(e=>!e.rest&&e.x===a&&e.y===c));
+  const covers=(x,y)=>p.x>=x&&p.x<=x+1&&p.y>=y&&p.y<=y+1;
+  const key=(x,y)=>x+','+y,first=new Map([[key(b.x,b.y),null]]),q=[[b.x,b.y]];
+  let goal=null;
+  for(let i=0;i<q.length&&!goal;i++){
+    const [x,y]=q[i];
+    for(const [dx,dy] of shuffle(DIRS.slice())){
+      const nx=x+dx,ny=y+dy,k=key(nx,ny);
+      if(first.has(k)||!fits(nx,ny))continue;
+      first.set(k,first.get(key(x,y))||[dx,dy]);q.push([nx,ny]);
+      if(covers(nx,ny)){goal=k;break;}
+    }
+  }
+  const step=goal&&first.get(goal);
+  if(!step)return; // no way through (minions in the way): he waits
+  b.x+=step[0];b.y+=step[1];
+  if(bossAt(p.x,p.y)){bossHurt();bossShove();}
+}
+function mushPhaseStart(){
+  const b=S.boss;if(!b.stun){b.st='walk';b.n=3;}b.bombs=[]; // a knockout in progress runs its course
+  // a Windego steps out from beside him
+  const spots=[];
+  for(let y=b.y-1;y<=b.y+2;y++)for(let x=b.x-1;x<=b.x+2;x++)if(bOpen(x,y)&&!bossAt(x,y)&&!(x===S.player.x&&y===S.player.y)&&!S.enemies.some(e=>e.x===x&&e.y===y))spots.push([x,y]);
+  const far=spots.sort((a,c)=>(Math.abs(c[0]-S.player.x)+Math.abs(c[1]-S.player.y))-(Math.abs(a[0]-S.player.x)+Math.abs(a[1]-S.player.y)))[0];
+  if(far){const [x,y]=far,e={type:'chaser',x,y,hx:x,hy:y,dir:[0,0],scared:false,rest:0,charge:0,aim:null,hopped:false};S.enemies.push(e);boltIn(e);}
+}
+function mushDraw(now,L){
+  const b=S.boss,img=IMG.mush;if(!img)return;
+  const f=b.from&&anim?b.from:[b.x,b.y];
+  const x=Math.round(L(f[0],b.x)*T),y=Math.round(L(f[1],b.y)*T);
+  const hurt=now-b.hurtAt<160,angry=b.phase===2;
+  const src=hurt?TINT.mush_flash:angry?TINT.mush_red:img;
+  const winding=(b.st==='ring'||b.st==='cast'||b.st==='volley')&&!b.stun;
+  const bob=b.stun?0:Math.floor(now/(winding?70:300))%2;
+  ctx.save();ctx.translate(x+16,y+32);
+  if(b.stun)ctx.scale(1.06,0.88);       // knocked out: squashed
+  if(b.face<0)ctx.scale(-1,1);
+  ctx.drawImage(src||img,-16,-48+(winding?bob:-bob),32,48);
+  ctx.restore();
+  if(b.stun){ctx.fillStyle='#ffe27a';for(let i=0;i<3;i++){const a=now/300+i*2.1;ctx.fillRect(Math.round(x+16+Math.cos(a)*11)-1,Math.round(y-10+Math.sin(a)*3)-1,3,3);}}
 }
