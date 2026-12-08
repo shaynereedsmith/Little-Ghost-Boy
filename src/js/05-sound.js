@@ -227,6 +227,7 @@ const Snd=(()=>{
     if(nextT<ac.currentTime)nextT=ac.currentTime+0.05;
     while(nextT<ac.currentTime+0.15){
       if(sleeping)nextT+=Lullaby.play(nextT);
+      else if(S&&S.boss)nextT+=BossTheme.play(nextT); // the boss arena has its own theme
       else if((M.track||'lanterns')==='lanterns')nextT+=Lanterns.play(nextT);
       else{playStep(step,nextT);nextT+=STEP;step++;}
     }
@@ -238,6 +239,8 @@ const Snd=(()=>{
     Lanterns.reset();
     if(!Lullaby.ready)Lullaby.setup(ac,musBus,verb);
     Lullaby.reset();
+    if(!BossTheme.ready)BossTheme.setup(ac,musBus,verb);
+    BossTheme.reset();
     musBus.gain.cancelScheduledValues(ac.currentTime);
     if(sleeping){musBus.gain.setValueAtTime(0.0001,ac.currentTime);musBus.gain.setTargetAtTime(0.3,ac.currentTime,0.8);} // the lullaby drifts in
     else musBus.gain.setValueAtTime(0.3,ac.currentTime);
