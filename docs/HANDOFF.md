@@ -66,7 +66,8 @@ able to carry on without asking.
   them together every 100 ms). Code names still say acorn (M.acorns in the save, ICON.acorn, acornHold): keep them.
 - **Lives:** 5, each refills in 30 minutes. Life ads: max 5 a day (resets at local midnight). Called "hearts" until
   2026-12-08: Shayne moved hearts to the board's social feature, so everything players see says lives and uses a
-  round mint life orb (ICON.life, a code-drawn placeholder in 02-sprites-and-areas.js until Shayne draws one). The
+  round mint life orb. Since 2026-12-08 the life, heart and treat icons are Shayne's (art/icons/life-heart-treat.png:
+  five 8x8 cells life, life empty, heart, heart empty, treat; sliced into assets/img/icon_*.png). The
   code and the save still say hearts (M.hearts, MAX_HEARTS, HEART_MS, #hearts-btn): unchanged on purpose.
 - **Skills:** Slash (cut/build through the wall next to you, wording per area, or knock out a monster next
   to you: with Slash ready, moving into a monster or any part of a Fleshworm sends it home and he steps into the
@@ -86,7 +87,7 @@ able to carry on without asking.
   the home screen (title) uses a treat; the treat flies to him, he hops, hearts float up, and he gives a gift back,
   alternating one of every skill and 60 spirits (FEED_GIFTS). Happiness meter of 5 hearts (+1 per day fed, -1 per
   missed day after the first). Tapping him is a pet. Saves start with one treat to try. M.pet {love, last, fed},
-  M.food, M.foodProg (all optional, so older saves are fine). Treat and gear icons are code-drawn placeholders.
+  M.food, M.foodProg (all optional, so older saves are fine). The treat icon is Shayne's (see Lives).
   Shayne may grow this into a bigger system (food types, eating animation, cosmetics).
 - **Home screen hub:** the title screen holds the Daily board button (red dot when a prize waits); the board's trophy
   left the top bar to make room for the back button. (A Settings button was tried and dropped: the pause menu has it

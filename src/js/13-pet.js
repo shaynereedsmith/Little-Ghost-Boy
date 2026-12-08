@@ -10,7 +10,7 @@
 const PET_MAX=5,TREAT_EVERY=5,FOOD_MAX=9;
 const FEED_GIFTS=[{punch:1,vanish:1,blast:1},{acorns:60}]; // one of every skill, then 60 spirits, and so on
 ICON_ROWS.treat=["...gg...","..gg....",".bbbbb..","bbwbbbb.","bwbbbbb.","bbbbbbb.",".bbbbb..","..bbb..."]; // a spirit berry, a placeholder
-ICON.treat=iconURL(ICON_ROWS.treat,{g:'#5fbf5a',b:'#8b6cff',w:'#e4dcff'});
+ICON.treat='asset:img/icon_treat.png'; // Shayne's (art/icons/life-heart-treat.png)
 const daysBetween=(a,b)=>Math.round((Date.parse(b+'T12:00:00')-Date.parse(a+'T12:00:00'))/864e5);
 const food=()=>M.food==null?1:M.food;
 function petLove(){ // today's happiness, after any days he went unfed
