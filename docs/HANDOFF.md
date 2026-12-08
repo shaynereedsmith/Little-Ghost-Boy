@@ -198,10 +198,10 @@ able to carry on without asking.
   open floor tiles around it so the rings never run onto walls. Next idea: a gentle wave/shimmer. Test it big with
   `?try=chaser&area=poolroom&zone=1` (?zone=N sizes a practice maze like zone N).
 - **Stomper Field** (stomper, art/areas/stomper-field.aseprite → assets/img/stomper.png, added 2026-12-07): grass walls,
-  grey ground, yellow sparks; laid out like Poolroom (tees). Export with `--skip tiles`: the file keeps the Poolroom
-  art as a half-opacity tracing layer named "tiles". One ground tile (6,0) for now; Shayne is drawing more to add to
-  groundTiles. Still to draw: the lone wall post (0,3) is a red placeholder, and (6,5) (where an inner wall meets the
-  right outer wall) is nearly empty, so it shows as a grey notch in the right wall.
+  grey rocky ground, yellow sparks; laid out like Poolroom (tees). Six ground tiles in groundTiles: plain (6,0) most
+  often, pebbles (7,0) (7,1) (8,1) sometimes, the crater (6,1) and shiny blue stone (8,0) rarely. The lone wall post
+  (0,3) is a red placeholder for a tree: Shayne wants single wall blocks to be objects (a tree here) rather than a
+  wall piece, and may redo the other areas' lone posts the same way.
 - **Crashing Shore** (shore): volcanic ground with its own rim plus cliff faces; every cliff face picks randomly from
   row 12; water drawn under ground so rounded corners show it; crashing wave animation under ground edges.
 - Art workflow: save the .aseprite under art/, export with `python3 tools/ase2png.py <file> assets/img/<key>.png`

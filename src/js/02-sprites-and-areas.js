@@ -41,7 +41,9 @@ const SKINS={
     spark:{core:'#ffb13b',arm:'#ffe7b0'}, // warm orange sparks: easy to see on white tiles and blue water
     slash:{desc:'Break through the wall next to you, or knock out a monster. Tap it, then move toward a wall or a monster.',prompt:'Move toward a wall or a monster',edge:'The outer walls go on forever'}},
   stomper:{name:'Stomper Field',sheet:'stomper',ground:false,rarity:'common',tees:true, // laid out like Noclip Zero
-    groundTiles:[[6,0,1]], // one ground tile for now; Shayne is drawing more to mix in
+    // plain ground most of the time, small pebbles now and then, the big crater (6,1) and the shiny blue stone (8,0)
+    // rarely (col,row zero-based, weight)
+    groundTiles:[[6,0,12],[7,0,2],[7,1,2],[8,1,2],[6,1,1],[8,0,1]],
     spark:{core:'#ffd23f',arm:'#fff0b8'}, // bright yellow sparks against the grass walls and grey ground
     slash:{desc:'Break through the wall next to you, or knock out a monster. Tap it, then move toward a wall or a monster.',prompt:'Move toward a wall or a monster',edge:'The outer walls go on forever'}},
   shore:{name:'Crashing Shore',sheet:'volcanic',duo:true,rarity:'common',
