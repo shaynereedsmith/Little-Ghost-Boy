@@ -1,4 +1,4 @@
-# Little Ghost Boy — Handoff v2 (2026-12-07, splash update, boss test, Stomper Field)
+# Little Ghost Boy — Handoff v2 (2026-12-07, splash update, boss test, Stomper Field, boss theme)
 
 A retro, turn-based maze game for phones. Little Ghost Boy (Shayne's long-held character: a white spirit with no mouth
 and a green cape) collects every spark in a zone while monsters chase him, and the monsters move only when he does.
@@ -117,6 +117,12 @@ able to carry on without asking.
 - **Sound:** synthesized effects and two music tracks: Hollow Lanterns (default) and Night House. While the nap shows,
   Snd.sleep(true) fades to Moth Lullaby (04-music-lullaby.js: a lo-fi 3/4 waltz in F at 66 bpm, music box with tape
   wobble, soft pad, sine bass, brushes, crackle; 16 bars, ~44 s loop) and back when it ends; music off stays off.
+  The boss arena (S.boss) plays its own theme, Crooked Hour (04-music-boss.js, added 2026-12-07): an original track
+  in E minor at 152 bpm with changing meters. Intro 2 bars 7/4 (once) → Rush 8 bars alternating 11/8 and 7/8, played
+  twice (the second time an octave up with a harmony) → Glitch 4 bars 5/4 (stutters, falling "error" notes) → Depths
+  8 bars 6/4 half time (sub bass, pad, low singing line, bells) → Climb 3/4 3/4 5/8 5/8 → snare roll 2 bars 4/4 →
+  7/8 fill → back to Rush (~64 s loop). Made for the feel Shayne asked for (like Disasterpeace's "Jump Error": odd
+  meters, intensity against deep melodies) with nothing taken from it. About 3 dB louder than Lanterns.
 - **Title screen** shows the build version (commit + time).
 
 ## Monsters (behavior in 07-turns-and-monsters.js; type ids in parentheses)
