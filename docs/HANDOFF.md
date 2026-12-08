@@ -327,7 +327,10 @@ The workspace proxy can't reach workers.dev, so Shayne checks live server behavi
   4 pillars, the boss 2x2 using Shayne's Thumper or Blobfish art at double size as a placeholder, 3 hits for the hero
   (BOSS_LIFE; hearts row shows them), boss health in the progress bar, its own skill counts (the real save is never
   touched: bossTest blocks saveMeta). Pickups: a Slash and a Boo blast at the start, then one every 4 turns up to 2
-  on the floor (BOSS_PICKUPS). Damage (BOSS_DMG): Slash 3 (swing into the boss; costs the turn), Boo blast 5 (boss
+  on the floor (BOSS_PICKUPS). Carry cap (2026-12-08, BOSS_CARRY = 1): at most one of each skill in a fight, so skills can't be banked in
+  phase 1 (Shayne found banking plus Vanish and Slash made fights a sure win); a pickup he can't carry yet stays on the
+  floor drawn faded, stepping on it says so, new pickups prefer kinds he isn't holding, and the title mentions it.
+  Shayne may want a clearer indicator later (in the fight, or on the boss window planned for the main menu). Damage (BOSS_DMG): Slash 3 (swing into the boss; costs the turn), Boo blast 5 (boss
   within 2 tiles); double while stunned. Every attack is marked orange a turn ahead and bossFair() always leaves one
   safe step; attacks also knock out minions. Phases at 2/3 (banner, two Windegos from the far corners) and 1/3
   (angry, red). **Big Thumper** (still, 30 hp): cycles cross (its rows and columns), X on the hero, ring (tiles

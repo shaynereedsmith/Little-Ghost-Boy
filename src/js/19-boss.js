@@ -11,6 +11,10 @@
 const BOSS_LIFE=3;
 const BOSS_DMG={punch:3,blast:5};      // damage per skill (doubled while a boss is stunned)
 const BOSS_PICKUPS={max:2,every:4,weights:[['punch',45],['blast',30],['vanish',25]]};
+// the most of each skill he can hold in a fight (so skills can't be banked in phase 1 for later); a pickup he can't
+// carry yet stays on the floor, drawn faded, until he uses his
+const BOSS_CARRY=1;
+const bossFull=id=>M.inv[id]>=BOSS_CARRY;
 const BOSSES={
   thumper:{name:'Big Thumper',kind:'still',sheet:'thumper',hp:30,W:11,H:15,at:[4,2],start:[8,12],
     pillars:[[2,7],[8,7],[2,10],[8,10]],
@@ -66,7 +70,7 @@ function bossButtons(){
 function bossTitle(){
   const B=BOSSES[S.boss.id];
   openOverlay({title:B.name,showHero:true,
-    text:B.line+` You can take ${BOSS_LIFE} hits. (A test: nothing is saved.)`,
+    text:B.line+` You can take ${BOSS_LIFE} hits and hold one of each skill. (A test: nothing is saved.)`,
     buttons:bossButtons().map((x,i)=>i===0?{...x,label:'Start the fight',fn:bossBegin}:x)});
   const tag=el('p','build-tag');tag.textContent='Version '+BUILD;ovActions.appendChild(tag);
 }
@@ -104,13 +108,18 @@ function bossSpawnPickup(id){
     free.push([x,y]);
   }
   if(!free.length)return;
-  if(!id){let r=rnd(100);for(const [k,w] of BOSS_PICKUPS.weights){if(r<w){id=k;break;}r-=w;}}
+  if(!id){ // a random kind, preferring ones he isn't already holding
+    const ws=BOSS_PICKUPS.weights.filter(([k])=>!bossFull(k)),pool=ws.length?ws:BOSS_PICKUPS.weights,tot=pool.reduce((a,c)=>a+c[1],0);
+    let r=rnd(tot);for(const [k,w] of pool){if(r<w){id=k;break;}r-=w;}
+  }
   const [x,y]=free[rnd(free.length)];b.pickups.push([x,y,id]);
 }
 function bossPickup(){
   const b=S.boss,p=S.player,i=b.pickups.findIndex(q=>q[0]===p.x&&q[1]===p.y);
   if(i<0)return;
-  const id=b.pickups[i][2];b.pickups.splice(i,1);M.inv[id]++;Snd.play('item');
+  const id=b.pickups[i][2];
+  if(bossFull(id)){flash(`You can only hold ${BOSS_CARRY===1?'one':BOSS_CARRY} ${ITEMS[id].name}. Use yours first!`);return;}
+  b.pickups.splice(i,1);M.inv[id]++;Snd.play('item');
   popups.push({x:p.x,y:p.y,text:'+1 '+ITEMS[id].name.toLowerCase(),t0:performance.now()});
 }
 
@@ -308,8 +317,9 @@ function bossDrawFloor(now){
   }
   for(const [x,y,id] of b.pickups){
     const cx=x*T,cy=y*T,bob=Math.floor(now/400)%2,glow=0.18+0.1*Math.sin(now/200+x);
+    const full=bossFull(id);if(full)ctx.globalAlpha=0.35; // can't carry another yet
     ctx.fillStyle=`rgba(255,255,255,${glow})`;ctx.fillRect(cx+1,cy+1+bob,14,14);
-    spr(ctx,ICON_ROWS[id],cx+4,cy+4+bob,8,ICON_MAP);
+    spr(ctx,ICON_ROWS[id],cx+4,cy+4+bob,8,ICON_MAP);ctx.globalAlpha=1;
   }
 }
 const bossSortY=()=>(S.boss.y+1)*T;
