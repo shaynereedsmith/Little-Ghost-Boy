@@ -12,7 +12,12 @@
    GET  /v1/results                       -> your unclaimed prizes (last 7 days) + yesterday's top 3
    POST /v1/claim           {day}         -> {ok, place}
    POST /v1/report          {id}          -> {ok}                  (hides that player's name until reviewed)
-   POST /v1/delete                        -> {ok}                  (deletes this player, their scores and reports)
+   POST /v1/delete                        -> {ok}                  (deletes this player, their scores, hearts and reports)
+   POST /v1/heart           {id}          -> {ok, hearts} | {ok:false, reason}   (a heart for someone on today's board)
+   Hearts: players give hearts to others on the board, one per person per day, HEARTS_PER_DAY at most. Board rows
+   carry today's heart count and whether you've hearted them; GET /v1/board?since=<ms> also returns who hearted you
+   since then (got, newest first, up to GOT_MAX names) and the server's clock (now) to send as since next time, so
+   the game shows them after a clear without any extra requests. Hearts are kept KEEP_DAYS days.
    GET  /admin/board        (Authorization: Admin <ADMIN_KEY>) -> today's turnout, reported names, newest names
    POST /admin/name         {id, name?|clear}                   -> rename (or a random name), or keep the name
    Auth: "Authorization: Bearer <id>.<token>". */
@@ -22,6 +27,7 @@ const TOP = 20, KEEP_DAYS = 7, PRIZES = 3;
 const MAX_SPARKS_PER_SEC = 8;      // a step takes well over 100 ms, and not every step finds a spark
 const MAX_SPARKS_PER_DAY = 40000;
 const MAX_BATCH = 600;
+const HEARTS_PER_DAY = 30, GOT_MAX = 10;
 
 export const BOARD_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, token TEXT NOT NULL, name TEXT NOT NULL,
@@ -29,7 +35,9 @@ export const BOARD_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS scores (day TEXT NOT NULL, player TEXT NOT NULL, w INTEGER NOT NULL DEFAULT 0,
      at INTEGER NOT NULL DEFAULT 0, claimed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, player))`,
   `CREATE INDEX IF NOT EXISTS scores_rank ON scores (day, w DESC, at ASC)`,
-  `CREATE TABLE IF NOT EXISTS reports (target TEXT NOT NULL, reporter TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (target, reporter))`
+  `CREATE TABLE IF NOT EXISTS reports (target TEXT NOT NULL, reporter TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (target, reporter))`,
+  `CREATE TABLE IF NOT EXISTS hearts (day TEXT NOT NULL, giver TEXT NOT NULL, target TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (day, giver, target))`,
+  `CREATE INDEX IF NOT EXISTS hearts_target ON hearts (target, at)`
 ];
 
 // day keys in the board's time zone, e.g. "2026-12-03"
@@ -58,7 +66,7 @@ async function auth(req, db) {
 // Answers the board's paths; returns null for any other path.
 export async function board(req, env, path, json) {
   const db = env.DB, tz = env.BOARD_TZ || 'America/New_York', minPlayers = +(env.MIN_PLAYERS || 5);
-  const isBoard = /^\/v1\/(register|me|profile|random-name|sparks|board|results|claim|report|delete)$/.test(path) || path === '/admin/board' || path === '/admin/name';
+  const isBoard = /^\/v1\/(register|me|profile|random-name|sparks|board|results|claim|report|delete|heart)$/.test(path) || path === '/admin/board' || path === '/admin/name';
   if (!isBoard) return null;
   const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
 
@@ -103,6 +111,7 @@ export async function board(req, env, path, json) {
   if (path === '/v1/me') return json({ id: me.id, name: me.name, flagged: !!me.flagged });
   if (path === '/v1/delete' && req.method === 'POST') {
     await db.batch([db.prepare('DELETE FROM scores WHERE player = ?').bind(me.id), db.prepare('DELETE FROM reports WHERE target = ? OR reporter = ?').bind(me.id, me.id),
+      db.prepare('DELETE FROM hearts WHERE giver = ? OR target = ?').bind(me.id, me.id),
       db.prepare('DELETE FROM players WHERE id = ?').bind(me.id)]);
     return json({ ok: true });
   }
@@ -133,15 +142,44 @@ export async function board(req, env, path, json) {
     .bind(day, mine.w, mine.w, mine.at).first()).n;
   const turnout = async day => (await db.prepare('SELECT COUNT(*) AS n FROM scores WHERE day = ? AND w > 0').bind(day).first()).n;
   const boardFor = async (day, top) => {
-    const { results } = await db.prepare(`SELECT s.player AS id, s.w, p.name, p.flagged FROM scores s JOIN players p ON p.id = s.player
-      WHERE s.day = ? AND s.w > 0 ORDER BY s.w DESC, s.at ASC LIMIT ?`).bind(day, top).all();
-    const rows = results.map(r => ({ id: r.id, w: r.w, name: shownName(r), me: r.id === me.id }));
+    const { results } = await db.prepare(`SELECT s.player AS id, s.w, p.name, p.flagged,
+        (SELECT COUNT(*) FROM hearts h WHERE h.day = s.day AND h.target = s.player) AS hearts,
+        EXISTS (SELECT 1 FROM hearts h WHERE h.day = s.day AND h.target = s.player AND h.giver = ?) AS liked
+      FROM scores s JOIN players p ON p.id = s.player
+      WHERE s.day = ? AND s.w > 0 ORDER BY s.w DESC, s.at ASC LIMIT ?`).bind(me.id, day, top).all();
+    const rows = results.map(r => ({ id: r.id, w: r.w, name: shownName(r), me: r.id === me.id, hearts: r.hearts, liked: !!r.liked }));
     const mine = await db.prepare('SELECT w, at FROM scores WHERE day = ? AND player = ?').bind(day, me.id).first();
     const place = mine && mine.w > 0 ? await placeOf(day, mine) : -1;
-    return { day, top: rows, me: { place, w: mine ? mine.w : 0, name: shownName(me) }, players: await turnout(day) };
+    const myHearts = (await db.prepare('SELECT COUNT(*) AS n FROM hearts WHERE day = ? AND target = ?').bind(day, me.id).first()).n;
+    return { day, top: rows, me: { place, w: mine ? mine.w : 0, name: shownName(me), hearts: myHearts }, players: await turnout(day) };
   };
 
-  if (path === '/v1/board') return json({ ...(await boardFor(today, TOP)), resetsInMs: msToReset(tz), minPlayers });
+  if (path === '/v1/board') {
+    const out = { ...(await boardFor(today, TOP)), resetsInMs: msToReset(tz), minPlayers, now: Date.now() };
+    // who hearted you since the game last looked (no since: nothing, so a first look doesn't replay the whole day)
+    const since = Math.floor(+new URL(req.url).searchParams.get('since') || 0);
+    if (since > 0) {
+      const { results } = await db.prepare(`SELECT p.id, p.name, p.flagged FROM hearts h JOIN players p ON p.id = h.giver
+        WHERE h.target = ? AND h.at > ? ORDER BY h.at DESC LIMIT ?`).bind(me.id, since, GOT_MAX).all();
+      out.got = results.map(shownName);
+    } else out.got = [];
+    return json(out);
+  }
+
+  if (path === '/v1/heart' && req.method === 'POST') {
+    const target = String(body.id || '');
+    if (!/^[a-f0-9]{16}$/.test(target) || target === me.id) return json({ ok: false, reason: 'bad' });
+    const onBoard = await db.prepare('SELECT 1 FROM scores WHERE day = ? AND player = ? AND w > 0').bind(today, target).first();
+    if (!onBoard) return json({ ok: false, reason: 'bad' });
+    const given = (await db.prepare('SELECT COUNT(*) AS n FROM hearts WHERE day = ? AND giver = ?').bind(today, me.id).first()).n;
+    if (given >= HEARTS_PER_DAY) return json({ ok: false, reason: 'daily cap' });
+    await db.batch([
+      db.prepare('INSERT OR IGNORE INTO hearts (day, giver, target, at) VALUES (?, ?, ?, ?)').bind(today, me.id, target, Date.now()),
+      db.prepare('DELETE FROM hearts WHERE day < ?').bind(shiftDay(today, -KEEP_DAYS))
+    ]);
+    const n = (await db.prepare('SELECT COUNT(*) AS n FROM hearts WHERE day = ? AND target = ?').bind(today, target).first()).n;
+    return json({ ok: true, hearts: n });
+  }
 
   if (path === '/v1/results') {
     const out = { pending: [], yesterday: await boardFor(shiftDay(today, -1), PRIZES), minPlayers };

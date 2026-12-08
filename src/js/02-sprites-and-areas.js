@@ -150,7 +150,9 @@ const ICON_ROWS={
   punch:["......bb",".....bwb","....bwb.",".h.bwb..","..hwb...","..hh....",".h..h...","h......."],
   blast:["...y....",".y.y.y..","..yyy...","yyyoyyy.","..yyy...",".y.y.y..","...y....","........"],
   acorn:["...kk...",".cccccc.","cccccccc",".nnnnnn.",".nnnnnn.","..nnnn..","...nn...","........"],
-  heart:[".hh.hh..","hhhhhhh.","hhhhhhh.",".hhhhh..","..hhh...","...h....","........","........"],
+  heart:[".hh.hh..","hhhhhhh.","hhhhhhh.",".hhhhh..","..hhh...","...h....","........","........"], // the board's social hearts
+  // a life (what used to be a health heart): a round spirit orb with a shine. A placeholder until Shayne draws one
+  life:["..oooo..",".owwooo.","owwooooo","owoooooo","oooooooo","oooooodo",".oooodd.","..oddd.."],
   trophy:["yyyyyyy.","yoyyyyy.","yoyyyyy.",".yyyyy..","..yyy...","...y....","..yyy...",".kkkkk.."]
 };
 ICON_ROWS.vanish=["..1111..",".111111.","11111111","11111111","11111111","11111111","11111111","11.11.11"]
@@ -170,6 +172,8 @@ function iconURL(rows,map){
 const ICON={};
 ICON.heart=iconURL(ICON_ROWS.heart,{h:'#ff5d7a'});
 ICON.heartEmpty=iconURL(ICON_ROWS.heart,{h:'#b3a6cc'});
+ICON.life=iconURL(ICON_ROWS.life,{o:'#5fe3b4',w:'#e9fff6',d:'#2fae86'});
+ICON.lifeEmpty=iconURL(ICON_ROWS.life,{o:'#b3a6cc',w:'#b3a6cc',d:'#9a8db5'});
 for(const k of ['punch','vanish','blast','acorn','trophy'])ICON[k]=iconURL(ICON_ROWS[k],ICON_MAP);
 function iconImg(src){const i=new Image();i.src=src;i.alt='';if(src===ICON.acorn)i.dataset.spirit='';return i;}
 /* the currency is a spirit now (spirit.aseprite: 32x32 frames of an idle loop). Its frames are cut to one square box

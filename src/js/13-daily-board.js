@@ -4,6 +4,9 @@
    played win a prize they collect here within 7 days. Players get an id + token on first use (no sign-in) and
    pick a name, which the server checks; anyone can report a name, which hides it until Shayne reviews it.
    Sparks are counted locally and posted in small batches, so offline play still counts once back online.
+   Hearts: anyone can give a heart to others on today's board (one each a day, 30 a day at most; the server checks).
+   Every board fetch sends q.since (the server's clock at the last fetch) and gets back the names of who hearted us
+   since; after a clear (rankCheck) those float across the screen as little cards (heartParade). No extra requests.
    Its own localStorage keys (lgb-player-v1, lgb-board-v1): the save and meta keys are untouched. */
 const BOARD_PRIZES=[
   {acorns:300,inv:{punch:1,vanish:1,blast:1},label:'300 spirits + one of every skill'},
@@ -16,7 +19,7 @@ const Board=(()=>{
   const load=(k,d)=>{try{return JSON.parse(storeGet(k))||d;}catch(e){return d;}};
   let player=load(PKEY,null);           // {id, token, name, named}
   const q=Object.assign({n:0,day:'',today:0},load(QKEY,{})); // n: sparks not yet posted; today: this device's count for the day
-  let timer=0,results=null;
+  let timer=0,results=null,gotQueue=[];
   const on=()=>!!API_URL;
   const savePlayer=()=>storeSet(PKEY,JSON.stringify(player)),saveQ=()=>storeSet(QKEY,JSON.stringify(q));
   const dayNow=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}};
@@ -55,6 +58,14 @@ const Board=(()=>{
     }catch(e){timer=setTimeout(push,30000);} // offline: keep the sparks and retry
   }
   const today=()=>q.day===dayNow()?q.today:0;
+  // every board fetch: also asks who hearted us since the last one, and remembers the server's clock for next time
+  async function fetchBoard(){
+    const b=await api('/v1/board'+(q.since?'?since='+q.since:''));
+    if(b&&b.now){q.since=b.now;saveQ();}
+    if(b&&b.got&&b.got.length)gotQueue.push(...b.got);
+    return b;
+  }
+  const takeGot=()=>gotQueue.splice(0);
 
   /* prizes: asked for once per launch (and whenever the board opens); a red dot on the trophy while one waits */
   async function checkPrizes(){
@@ -84,11 +95,29 @@ const Board=(()=>{
   function row(r,place){
     const e=el('div','lb-row'+(r.me?' me':'')+(place<3?' p'+(place+1):'')),pl=el('span','pl'),nm=el('span','nm'),sc=el('span','sc');
     pl.textContent=place+1;nm.textContent=r.name+(r.me?' (you)':'');sc.textContent=r.w.toLocaleString();e.append(pl,nm,sc);
+    e.appendChild(heartBtn(r));
     if(!r.me&&r.id){
       const rp=el('button','rp');rp.textContent='⚑';rp.title='Report this name';rp.setAttribute('aria-label','Report '+r.name);
       rp.onclick=()=>confirmReport(r);e.appendChild(rp);
     }else e.appendChild(el('span'));
     return e;
+  }
+  // a row's hearts: a button for other players (filled once you've given yours today), just the count on your own
+  function heartBtn(r){
+    const b=el(r.me||!r.id?'span':'button','hb'+(r.liked?' on':'')),im=iconImg(r.liked||r.me?ICON.heart:ICON.heartEmpty),n=el('span');
+    n.textContent=r.hearts||0;b.append(im,n);
+    if(r.me||!r.id){b.title='Hearts today';return b;}
+    b.title=r.liked?'You gave a heart today':'Give a heart';b.setAttribute('aria-label',`Give ${r.name} a heart (${r.hearts||0} today)`);
+    b.onclick=async()=>{
+      if(r.liked)return;
+      r.liked=true;b.classList.add('on');im.src=ICON.heart;n.textContent=(r.hearts||0)+1;Snd.play('heart');
+      b.animate&&b.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:260});
+      let res=null;try{res=await api('/v1/heart',{id:r.id});}catch(e){}
+      if(res&&res.ok){r.hearts=res.hearts;n.textContent=res.hearts;return;}
+      r.liked=false;b.classList.remove('on');im.src=ICON.heartEmpty;n.textContent=r.hearts||0;
+      flash(res&&res.reason==='daily cap'?'That’s all your hearts for today':'Couldn’t send the heart. Try again in a moment.');
+    };
+    return b;
   }
   function confirmReport(r){
     openOverlay({title:'Report this name?',text:`“${r.name}” will be hidden from the board until it’s checked. Report names that are rude, mean, or someone’s real name.`,
@@ -105,7 +134,7 @@ const Board=(()=>{
     openOverlay({title:'Daily board',text:'Loading…',buttons:[{label:'Close',fn:afterOverlay}]});
     try{await ensurePlayer();if(q.n)await push();}catch(e){return offline();}
     if(!player.named)return nameStep(true);
-    let b;try{b=await api('/v1/board');}catch(e){return offline();}
+    let b;try{b=await fetchBoard();}catch(e){return offline();}
     if(!b||!b.top)return offline();
     if(b.me){q.pday=dayNow();q.place=b.me.place;saveQ();}
     await checkPrizes();
@@ -119,10 +148,11 @@ const Board=(()=>{
     const list=el('div','lb-list');
     if(!b.top.length){const g=el('div','lb-gap');g.textContent='Nobody yet today. You could be first!';list.appendChild(g);}
     b.top.forEach((r,i)=>list.appendChild(row(r,i)));
-    if(b.me.place>=b.top.length){const g=el('div','lb-gap');g.textContent='⋯';list.appendChild(g);list.appendChild(row({name:b.me.name,w:b.me.w,me:true},b.me.place));}
+    if(b.me.place>=b.top.length){const g=el('div','lb-gap');g.textContent='⋯';list.appendChild(g);list.appendChild(row({name:b.me.name,w:b.me.w,me:true,hearts:b.me.hearts},b.me.place));}
     body.appendChild(list);
+    setTimeout(()=>heartParade(takeGot()),400);
     const pz=el('p','lb-note');
-    pz.textContent=`Top 3 each day win a prize: ${BOARD_PRIZES.map((p,i)=>PLACE[i]+' '+p.label).join('; ')}. Prizes are given on days at least ${b.minPlayers} people play.`;
+    pz.textContent=`Tap a heart to cheer someone on (one each a day). Top 3 each day win a prize: ${BOARD_PRIZES.map((p,i)=>PLACE[i]+' '+p.label).join('; ')}. Prizes are given on days at least ${b.minPlayers} people play.`;
     body.appendChild(pz);
     const acts=el('div','acts');acts.style.display='flex';acts.style.gap='6px';
     acts.append(smallBtn('Change name',()=>nameStep(false)),smallBtn('Delete my board data',confirmDelete));
@@ -175,7 +205,7 @@ const Board=(()=>{
     try{
       if(q.n)await push();
       if(!player)return null;
-      const b=await api('/v1/board');if(!b||!b.me||!b.top)return null;
+      const b=await fetchBoard();if(!b||!b.me||!b.top)return null;
       const d=dayNow(),prev=q.pday===d?q.place:-1,now=b.me.place;
       q.pday=d;q.place=now;saveQ();
       if(now<0)return null;
@@ -183,5 +213,27 @@ const Board=(()=>{
       return {prev,now,players:b.players||0,passed};
     }catch(e){return null;}
   }
-  return {spark,push,open,today,init,on,rankCheck};
+  return {spark,push,open,today,init,on,rankCheck,takeGot};
 })();
+
+/* hearts from other players float across the top of the screen, right to left, one card each (like Meowdoku's).
+   Two lanes; each card waits until the one ahead in its lane has fully come in, so they never overlap */
+const PARADE_SPEED=0.22; // px per ms
+function heartParade(names){
+  if(!names||!names.length)return;
+  let layer=$('parade');
+  if(!layer){layer=el('div');layer.id='parade';layer.setAttribute('aria-live','polite');document.body.appendChild(layer);}
+  const free=[0,0],t0=performance.now();
+  names.slice(0,10).forEach((name,i)=>{
+    const c=el('div','parade-card'),im=iconImg(ICON.heart),t=el('span'),b=el('b');
+    b.textContent=name;t.append(b,document.createTextNode(' sent you a heart'));c.append(im,t);
+    const lane=i%2;c.style.top=(lane?27:19)+'%';c.style.visibility='hidden';layer.appendChild(c);
+    const w=c.offsetWidth,run=innerWidth+w+20,start=Math.max(free[lane],i*350);
+    free[lane]=start+(w+36)/PARADE_SPEED;
+    setTimeout(()=>{
+      c.style.visibility='';if(i===0)Snd.play('heart');
+      if(!c.animate){setTimeout(()=>c.remove(),3500);return;}
+      c.animate([{transform:'translateX(0)'},{transform:`translateX(${-run}px)`}],{duration:run/PARADE_SPEED,easing:'linear'}).finished.then(()=>c.remove());
+    },start);
+  });
+}

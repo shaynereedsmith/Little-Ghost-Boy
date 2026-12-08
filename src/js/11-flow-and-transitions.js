@@ -12,6 +12,7 @@ function celebrate(){
   setTimeout(async()=>{
     const rk=await rank;
     if(S.zone!==z||S.mode!=='clear')return;cinematic=false;
+    heartParade(Board.takeGot()); // anyone who hearted us on the board since the last look
     const sc=sceneForClear(rk);
     if(sc)showScene('cheer',sc[0],sc[1],()=>{if(S.zone===z&&S.mode==='clear')showClear();},sc[2]);else showClear();
   },1900);

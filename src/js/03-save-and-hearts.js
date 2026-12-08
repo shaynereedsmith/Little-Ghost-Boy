@@ -35,8 +35,8 @@ function heartAdsLeft(){const d=M.heartAds;return d&&d.day===dayKey(new Date())?
 function useHeartAd(){const today=dayKey(new Date()),d=M.heartAds;M.heartAds={day:today,n:(d&&d.day===today?d.n:0)+1};saveMeta();if(!heartAdsLeft())Notify.ask();}
 function heartAdButton(after){
   const left=heartAdsLeft();if(!left)return null;
-  return {label:`Watch an ad for a heart (${left} left today)`,primary:true,fn:()=>watchAd('1 heart',()=>{useHeartAd();addHeart();updHud();after();})};
+  return {label:`Watch an ad for a life (${left} left today)`,primary:true,fn:()=>watchAd('1 life',()=>{useHeartAd();addHeart();updHud();after();})};
 }
-const heartAdNote=()=>heartAdsLeft()?'':' You’ve watched all of today’s heart ads; they refresh tomorrow.';
+const heartAdNote=()=>heartAdsLeft()?'':' You’ve watched all of today’s life ads; they refresh tomorrow.';
 function fmt(ms){const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0');}
 

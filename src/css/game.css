@@ -391,3 +391,29 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 .overlay.splash.scened.labelled #ov-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* the drawn title shows instead; kept for screen readers */
 #splash-fx{display:none;position:absolute;left:50%;top:0;translate:-50% 0;z-index:1;image-rendering:pixelated;pointer-events:none}
 .overlay.splash.scened #splash-fx{display:block}
+/* board hearts: the button on each row, and the cards that float across after a clear */
+.lb-row{grid-template-columns:30px 1fr auto auto 26px}
+.lb-row .hb{display:inline-flex;align-items:center;gap:3px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink-soft);padding:2px 4px;border-radius:6px;min-width:38px}
+.lb-row button.hb{cursor:pointer}
+.lb-row .hb img{width:14px;height:14px}
+.lb-row .hb.on{color:#e0446a}
+#parade{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
+.parade-card{position:absolute;left:100%;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:8px 14px 8px 10px;
+  background:#fff4e2;color:#5a3a1a;border:3px solid #e0a85a;border-radius:22px;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.parade-card img{width:20px;height:20px}
+.parade-card b{font-weight:700}
+/* feeding Little Ghost Boy on the title screen (13-pet.js) */
+.pet{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0 8px}
+.pet-meter{display:flex;align-items:center;gap:3px}
+.pet-meter img{width:18px;height:18px}
+.pet-lab{margin-left:6px;font-size:14px;color:var(--ink-soft)}
+.pet-feed{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;font-size:16px}
+.pet-feed img{width:20px;height:20px}
+.pet-feed:disabled{opacity:.6}
+.pet-line{margin:0;font-size:13px;color:var(--ink-soft);text-align:center}
+.pet-treat{position:fixed;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;z-index:210;pointer-events:none;image-rendering:pixelated}
+.pet-heart{position:fixed;width:18px;height:18px;z-index:210;pointer-events:none;image-rendering:pixelated}
+#hero.hop{animation:pet-hop .55s steps(6) 1}
+@keyframes pet-hop{0%{transform:none}30%{transform:translateY(-5%) scale(1.03,.97)}55%{transform:scale(1.05,.95)}75%{transform:translateY(-2%)}100%{transform:none}}
+#home-btn{font-size:24px;line-height:1;padding-bottom:3px}
+@media (max-height:760px){.pet-line{display:none}.pet{gap:4px;margin-bottom:4px}}

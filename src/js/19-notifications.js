@@ -23,11 +23,11 @@ const Notify=(()=>{
       const list=[],now=Date.now();
       if(M.hearts<MAX_HEARTS){
         const at=M.heartTs+(MAX_HEARTS-M.hearts)*HEART_MS;
-        if(at>now+60000)list.push({id:IDS.hearts,title:'Your hearts are full!',body:'Little Ghost Boy is ready to go. Come collect some sparks.',at});
+        if(at>now+60000)list.push({id:IDS.hearts,title:'Your lives are full!',body:'Little Ghost Boy is ready to go. Come collect some sparks.',at});
       }
       if(heartAdsLeft()===0){
         const d=new Date();d.setDate(d.getDate()+1);d.setHours(MORNING,0,0,0);
-        list.push({id:IDS.ads,title:'Heart refills are back!',body:`Your ${HEART_ADS_PER_DAY} daily heart refills have refreshed.`,at:d.getTime()});
+        list.push({id:IDS.ads,title:'Life refills are back!',body:`Your ${HEART_ADS_PER_DAY} daily life refills have refreshed.`,at:d.getTime()});
       }
       if(list.length)await LN.schedule({notifications:list.map(n=>({id:n.id,title:n.title,body:n.body,schedule:{at:new Date(n.at),allowWhileIdle:true}}))});
     }catch(e){}

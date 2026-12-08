@@ -1,14 +1,14 @@
 /* ---------- HUD ---------- */
 const heartImgs=[];
-for(let i=0;i<MAX_HEARTS;i++){const im=iconImg(ICON.heart);heartImgs.push(im);$('hearts-row').appendChild(im);}
+for(let i=0;i<MAX_HEARTS;i++){const im=iconImg(ICON.life);heartImgs.push(im);$('hearts-row').appendChild(im);}
 $('acorn-ico').src=ICON.acorn;$('shop-ico').src=ICON.acorn;
 document.querySelectorAll('.item-btn').forEach(b=>{b.querySelector('img').src=ICON[b.dataset.item];});
 function updHearts(){
   if(S&&S.boss)return bossHud();
   tickHearts();
-  heartImgs.forEach((im,i)=>{const s=i<M.hearts?ICON.heart:ICON.heartEmpty;if(im.src!==s)im.src=s;});
-  $('heart-timer').textContent=M.hearts>=MAX_HEARTS?'Hearts full':`+1 in ${fmt(nextHeartMs())}`;
-  $('hearts-btn').setAttribute('aria-label',`${M.hearts} of ${MAX_HEARTS} hearts`);
+  heartImgs.forEach((im,i)=>{const s=i<M.hearts?ICON.life:ICON.lifeEmpty;if(im.src!==s)im.src=s;});
+  $('heart-timer').textContent=M.hearts>=MAX_HEARTS?'Lives full':`+1 in ${fmt(nextHeartMs())}`;
+  $('hearts-btn').setAttribute('aria-label',`${M.hearts} of ${MAX_HEARTS} lives`);
 }
 function updStatus(){
   let t;

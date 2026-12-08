@@ -35,19 +35,19 @@ function showTitle(){
   if(S.boss)return bossTitle();
   if(napTest){ // ?try=nap
     openOverlay({title:'Nap screen test',showHero:true,
-      text:'The nap screen with 20 seconds on the heart timer. Poke Little Ghost Boy to wake him sooner. Your real hearts and game aren’t touched.',
+      text:'The nap screen with 20 seconds on the life timer. Poke Little Ghost Boy to wake him sooner. Your real lives and game aren’t touched.',
       buttons:[{label:'Start test',primary:true,victory:true,fn:showCaught},{label:'Back to my game',fn:backToGame}]});
     return;
   }
   if(S.practice){
     openOverlay({title:'Practice: '+practiceName(S.practice),showHero:true,
-      text:`A zone full of ${practiceName(S.practice)} to try out. Nothing here is saved, and you won’t lose any hearts.`,
+      text:`A zone full of ${practiceName(S.practice)} to try out. Nothing here is saved, and you won’t lose any lives.`,
       buttons:[{label:'Start practice',primary:true,victory:true,fn:()=>{if(!introIfNew())roundIntro();}},{label:'Back to my game',fn:backToGame}]});
     const tag=el('p','build-tag');tag.textContent='Version '+BUILD;ovActions.appendChild(tag);
     return;
   }
-  const text='Collect every spark to open the next zone. Monsters only move when you do. Your zone, skills and spirits are always saved.';
-  openOverlay({title:'Little Ghost Boy',text,showHero:true,
+  const text='Collect every spark to open the next zone. Monsters only move when you do.';
+  openOverlay({title:'Little Ghost Boy',text,body:petPanel(),showHero:true,
     buttons:[S.preview?{label:'Start',primary:true,victory:true,fn:()=>maybeDaily(newGame)}:{label:`Continue zone ${zoneLabel(S.zone)}`,primary:true,victory:true,fn:()=>maybeDaily(()=>S.mode==='play'?roundIntro():S.mode==='caught'&&(tickHearts(),M.hearts>0)?respawn():resume())}]});
   // which build this is, so playtesters (and Shayne) can tell whether an update has arrived
   const tag=el('p','build-tag');tag.textContent='Version '+BUILD;ovActions.appendChild(tag);
@@ -94,7 +94,7 @@ function showCaught(){
   if(napOpen()&&IMG.nap_layers){if(!napWaking)napWake();return;}
   hideNap();
   openOverlay({title:'Caught!',
-    text:`${M.hearts} ${M.hearts===1?'heart':'hearts'} left. Everyone goes back to their starting spots, and the sparks you’ve collected stay collected.`
+    text:`${M.hearts} ${M.hearts===1?'life':'lives'} left. Everyone goes back to their starting spots, and the sparks you’ve collected stay collected.`
       +(S.streakLost>=2?` Your clean streak of ${S.streakLost} zones ended.`:''),
     buttons:[{label:'Keep going',primary:true,fn:respawn}]});
 }
@@ -194,12 +194,12 @@ function openMenu(){
 function openHearts(){
   if(overlayOpen)return;
   tickHearts();
-  const txt=()=>M.hearts>=MAX_HEARTS?'Your hearts are full. You lose one each time a monster catches you.'
-    :`You have ${M.hearts} of ${MAX_HEARTS}. One heart refills every 30 minutes, and the next arrives in ${fmt(nextHeartMs())}.`+heartAdNote();
+  const txt=()=>M.hearts>=MAX_HEARTS?'Your lives are full. You lose one each time a monster catches you.'
+    :`You have ${M.hearts} of ${MAX_HEARTS}. One life refills every 30 minutes, and the next arrives in ${fmt(nextHeartMs())}.`+heartAdNote();
   const btns=[];
   if(M.hearts<MAX_HEARTS){const b=heartAdButton(afterOverlay);if(b)btns.push(b);}
   btns.push({label:'Close',fn:afterOverlay});
-  openOverlay({title:'Hearts',text:txt(),buttons:btns,onTick:()=>{tickHearts();ovText.textContent=txt();}});
+  openOverlay({title:'Lives',text:txt(),buttons:btns,onTick:()=>{tickHearts();ovText.textContent=txt();}});
 }
 function afterOverlay(){if(S&&!S.preview&&S.mode!=='play')resume();}
 function watchAd(reward,onDone){

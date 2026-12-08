@@ -1,4 +1,4 @@
-# Little Ghost Boy — Handoff v2 (2026-12-07, splash update, boss test, Stomper Field, boss theme)
+# Little Ghost Boy — Handoff v2 (2026-12-08: lives, board hearts, feeding, back button)
 
 A retro, turn-based maze game for phones. Little Ghost Boy (Shayne's long-held character: a white spirit with no mouth
 and a green cape) collects every spark in a zone while monsters chase him, and the monsters move only when he does.
@@ -64,7 +64,10 @@ able to carry on without asking.
   counter behind until they land; finishAcorns() if the player leaves early). The currency is **spirits** (Shayne's
   spirit.aseprite: 32x32 idle frames; initSpirit in 02 cuts them to a square icon and every spirit icon steps through
   them together every 100 ms). Code names still say acorn (M.acorns in the save, ICON.acorn, acornHold): keep them.
-- **Hearts:** 5, each refills in 30 minutes. Heart ads: max 5 a day (resets at local midnight).
+- **Lives:** 5, each refills in 30 minutes. Life ads: max 5 a day (resets at local midnight). Called "hearts" until
+  2026-12-08: Shayne moved hearts to the board's social feature, so everything players see says lives and uses a
+  round mint life orb (ICON.life, a code-drawn placeholder in 02-sprites-and-areas.js until Shayne draws one). The
+  code and the save still say hearts (M.hearts, MAX_HEARTS, HEART_MS, #hearts-btn): unchanged on purpose.
 - **Skills:** Slash (cut/build through the wall next to you, wording per area, or knock out a monster next
   to you: with Slash ready, moving into a monster or any part of a Fleshworm sends it home and he steps into the
   space; slashMonster in 07-worm.js), Vanish (4 turns, monsters pass
@@ -73,7 +76,14 @@ able to carry on without asking.
   only charge lanes and worms' next tiles are marked), Boo blast (sends monsters within 2 tiles home; Shayne's art). Shop prices 40/60/80 spirits; an ad gives
   3 of a skill. Spirit packs $0.99/100, $4.99/550, $9.99/1200. **Ads and purchases are still simulated.**
 - **Daily rewards:** 7-day streak by calendar day: 10 spirits, 3 Slash, 50 spirits, 3 Vanish, 100 spirits, 3 Boo blast,
-  3 of each; missing a day restarts at day 1.
+  3 of each; missing a day restarts at day 1. Since 2026-12-08 the reward comes from **feeding Little Ghost Boy** on the
+  title screen (13-pet.js): a Feed him button with a treat (a code-drawn spirit berry placeholder) under a happiness
+  meter of 5 hearts (M.pet {love, last}: +1 per day fed, -1 per missed day after the first). The treat flies to him,
+  he hops, hearts float up, then the day's reward card (on the splash). Tapping him any time is a pet (a hop and
+  hearts). Pressing Continue unfed asks first ("Little Ghost Boy is hungry!": Feed him / Not now). Shayne may grow this
+  into a bigger system (food types, eating animation, cosmetics).
+- **Back button:** ‹ at the left of the top bar goes to the title screen (goHome in 13-pet.js); the zone is saved after
+  every move, and Continue picks it up (with the round intro).
 - **Clean streak:** zones in a row cleared without getting caught, and the best ever (M.clean, M.bestClean), shown on
   the clear and caught screens.
 - **Player comparisons:** after each clear the game sends an anonymous tally to the server; once a zone has 20 clears
@@ -109,6 +119,12 @@ able to carry on without asking.
   every skill, 2nd 150 + Vanish + Boo blast, 3rd 75 + Boo blast, on days with at least MIN_PLAYERS (5) players,
   collected in the game within 7 days (red dot on the trophy; a popup at launch). Players can delete their board data
   from the board. Sparks post in batches (8 a second at most, 40,000 a day); offline sparks wait and post later.
+  **Hearts** (added 2026-12-08, like Meowdoku's): each row has a heart button and today's count; tap to give that
+  player a heart (one per person a day, 30 a day at most, not yourself; server table hearts, kept 7 days, deleted
+  with the player). Every board fetch (after each clear and when the board opens) sends since=<server time of the
+  last fetch> and gets back who hearted you since, so no extra requests; those names float across the top of the
+  screen right to left as cards ("Moonbeam sent you a heart", heartParade, two lanes) after a clear or when the board
+  opens. A first-ever fetch has no since, so it doesn't replay old hearts.
 - **Tips:** 16 contextual tips (10-tips.js), each shown a limited number of times (TIPS[id].max), at
   most 2 per try at a zone, never the same one twice in a zone, and a repeat only 5+ zones after the last showing
   (M.tipAt). A tip pauses the game: the board
@@ -236,7 +252,7 @@ The workspace can't download the Android SDK, so Android builds happen only on G
 ## Comparison server (server/)
 Cloudflare Worker `little-ghost-boy-api` + D1 `little-ghost-boy-db` (id in server/wrangler.jsonc). Anonymous running
 tallies per zone (no ids or names). POST /v1/clear, GET /admin (dashboard), GET /admin/zones (JSON).
-MIN_CLEARS 20. The daily board (board.js, endpoints listed at its top) adds players/scores/reports tables (created on
+MIN_CLEARS 20. The daily board (board.js, endpoints listed at its top) adds players/scores/reports/hearts tables (created on
 first use) with names; MIN_PLAYERS 5 and BOARD_TZ America/New_York are vars in wrangler.jsonc. Cloudflare project path `/server`; `keep_vars` keeps dashboard variables; ADMIN_KEY is a Secret.
 The workspace proxy can't reach workers.dev, so Shayne checks live server behavior; test locally with
 `npx -y wrangler@4 dev --local` in server/ (use a copy of wrangler.jsonc with a dummy database id).

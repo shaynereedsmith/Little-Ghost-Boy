@@ -60,6 +60,7 @@ document.querySelectorAll('.item-btn').forEach(b=>{
 $('menu').addEventListener('click',openMenu);
 $('shop-btn').addEventListener('click',()=>{if(!overlayOpen&&S&&!S.preview&&Date.now()-lastPad>500)openShop();});
 $('acorn-btn').addEventListener('click',()=>{if(!overlayOpen&&S&&!S.preview&&Date.now()-lastPad>500)openShop();});
+$('home-btn').addEventListener('click',goHome);
 $('hearts-btn').addEventListener('click',()=>{if(S&&!S.preview)openHearts();});
 document.addEventListener('visibilitychange',()=>{
   Snd.hidden(document.hidden);

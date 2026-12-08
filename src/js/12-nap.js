@@ -132,7 +132,7 @@ function napTap(e){
 // tapped awake: stand up with the cape flapping, slash, and cut back to the game
 function napWake(){
   napWaking=true;updHud();
-  const t=napEl.querySelector('.nap-timer');t.textContent='';const b=el('b');b.textContent='Heart ready!';t.appendChild(b);
+  const t=napEl.querySelector('.nap-timer');t.textContent='';const b=el('b');b.textContent='Life ready!';t.appendChild(b);
   napEl.querySelector('.nap-actions').style.visibility='hidden';
   Snd.play('heart');
   const sc=napEl.querySelector('.nap-scene'),k=napK,ox=napOX(),lg=napLg();
@@ -151,13 +151,13 @@ function napWake(){
    stays usable (spirits/shop, hearts, daily board, pause), and their cards open above it. As soon as a heart
    arrives the nap ends and the Caught card offers Keep going. showCaught() is the way in (after the last heart
    goes, on Continue at launch, and after any card closes). */
-const napEl=el('div');napEl.id='nap';napEl.setAttribute('role','region');napEl.setAttribute('aria-label','Out of hearts');
+const napEl=el('div');napEl.id='nap';napEl.setAttribute('role','region');napEl.setAttribute('aria-label','Out of lives');
 napEl.innerHTML=`<div class="nap-scene"><canvas></canvas><div class="nap-zzz"><i>z</i><i>z</i><i>Z</i></div>
     <canvas class="nap-up" width="64" height="64"></canvas><button class="nap-tap" aria-label="Poke Little Ghost Boy to wake him sooner"></button></div>
   <div class="nap-stars"></div><div class="nap-moon"></div>
   <div class="nap-stage"><div class="nap-zzz"><i>z</i><i>z</i><i>Z</i></div><canvas class="nap-hero" width="64" height="64"></canvas></div>
   <h2 class="nap-title">Nap time</h2>
-  <div class="nap-bottom"><p class="nap-line">Little Ghost Boy is resting while your hearts refill. Poke him to wake him sooner!</p>
+  <div class="nap-bottom"><p class="nap-line">Little Ghost Boy is resting while your lives refill. Poke him to wake him sooner!</p>
     <p class="nap-timer"></p><div class="nap-actions"></div><div class="nap-ad" hidden>Banner ad (preview)</div></div>`;
 document.body.appendChild(napEl);
 let napPlayer=null,napTick=0,napAds=-1;
@@ -197,14 +197,14 @@ function napRefresh(){
   // (with a card open over the nap, that waits until it closes: showCaught does it then)
   if(M.hearts>0&&IMG.nap_layers){if(!overlayOpen){saveMeta();napWake();}return;}
   if(M.hearts>0){hideNap();if(!overlayOpen&&S&&S.mode==='caught')showCaught();return;}
-  const t=napEl.querySelector('.nap-timer');t.textContent='Next heart in ';
+  const t=napEl.querySelector('.nap-timer');t.textContent='Next life in ';
   const b=el('b');b.textContent=fmt(nextHeartMs());t.appendChild(b);
   const left=heartAdsLeft();if(left===napAds)return;
   napAds=left; // the buttons only change when the day's heart ads do
   const box=napEl.querySelector('.nap-actions');box.innerHTML='';
   const ad=heartAdButton(showNap);
   if(ad){const e=el('button','pxbtn btn primary');e.textContent=ad.label;e.onclick=()=>{Snd.play('click');ad.fn();};box.appendChild(e);}
-  else{const p=el('p','nap-note');p.textContent='You’ve watched all of today’s heart ads. They come back tomorrow, and your hearts keep refilling until then.';box.appendChild(p);}
+  else{const p=el('p','nap-note');p.textContent='You’ve watched all of today’s life ads. They come back tomorrow, and your lives keep refilling until then.';box.appendChild(p);}
 }
 addEventListener('resize',()=>{if(napOpen())placeNap();});
 napEl.querySelector('.nap-tap').addEventListener('pointerdown',napTap);

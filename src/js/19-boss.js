@@ -79,7 +79,7 @@ function bossWonCard(){
 }
 function bossHud(){
   const b=S.boss;
-  heartImgs.forEach((im,i)=>{im.style.visibility=i<BOSS_LIFE?'':'hidden';const s=i<b.life?ICON.heart:ICON.heartEmpty;if(im.src!==s)im.src=s;});
+  heartImgs.forEach((im,i)=>{im.style.visibility=i<BOSS_LIFE?'':'hidden';const s=i<b.life?ICON.life:ICON.lifeEmpty;if(im.src!==s)im.src=s;});
   $('heart-timer').textContent='Your hits left';
   $('bar').style.width=(Math.max(0,b.hp)/b.max*100)+'%';$('bar').style.background='#ff5d6c';
 }
