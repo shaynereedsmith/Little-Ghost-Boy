@@ -132,8 +132,14 @@ able to carry on without asking.
   player a heart (one per person a day, 30 a day at most, not yourself; server table hearts, kept 7 days, deleted
   with the player). Every board fetch (after each clear and when the board opens) sends since=<server time of the
   last fetch> and gets back who hearted you since, so no extra requests; those names float across the top of the
-  screen right to left as cards ("Moonbeam sent you a heart", heartParade, two lanes) after a clear or when the board
-  opens. A first-ever fetch has no since, so it doesn't replay old hearts.
+  screen right to left as cards (heartParade, two lanes, about 85-130 px a second, each card its own speed, one of
+  HEART_LINES: "Moonbeam sent you a heart", "...thinks you're great!", "You really impressed ...!", "...is cheering
+  you on!", "...loves your moves!", "A big hug from ...!", "...says nice going!", never the same twice in a row)
+  after a clear or when the board opens. A first-ever fetch has no since, so it doesn't replay old hearts.
+  **Climb screen** (showClimb, like Meowdoku's, 2026-12-08): after any clear that moves you up the board (or puts you
+  on it), a full screen shows up to 7 rows around your new place; your row slides up from where you were while the
+  players you passed slide down a row, the heart cards float in above the title, then Tap to continue (then any
+  other scene, then the clear card). It replaces the rank cheer scene (sceneForClear gets no rank then).
 - **Tips:** 16 contextual tips (10-tips.js), each shown a limited number of times (TIPS[id].max), at
   most 2 per try at a zone, never the same one twice in a zone, and a repeat only 5+ zones after the last showing
   (M.tipAt). A tip pauses the game: the board

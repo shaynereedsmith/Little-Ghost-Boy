@@ -214,7 +214,7 @@ const Board=(()=>{
       q.pday=d;q.place=now;saveQ();
       if(now<0)return null;
       const passed=prev<0?[]:b.top.slice(now+1,prev+1).filter(r=>!r.me).map(r=>r.name);
-      return {prev,now,players:b.players||0,passed};
+      return {prev,now,players:b.players||0,passed,top:b.top,me:b.me};
     }catch(e){return null;}
   }
   /* the pretend board: 14 made-up players; your sparks count 4x so a small zone climbs a few places; the others
@@ -247,23 +247,73 @@ const Board=(()=>{
 })();
 
 /* hearts from other players float across the top of the screen, right to left, one card each (like Meowdoku's).
-   Two lanes; each card waits until the one ahead in its lane has fully come in, so they never overlap */
-const PARADE_SPEED=0.22; // px per ms
+   Two lanes; each card waits until the one ahead in its lane has fully come in, so they never overlap. Each card
+   picks one of HEART_LINES and its own speed, a little faster or slower than the last */
+const HEART_LINES=[n=>[n,' sent you a heart'],n=>[n,' thinks you’re great!'],n=>['You really impressed ',n,'!'],
+  n=>[n,' is cheering you on!'],n=>[n,' loves your moves!'],n=>['A big hug from ',n,'!'],n=>[n,' says nice going!']];
+let heartLineI=rnd(HEART_LINES.length);
 function heartParade(names){
   if(!names||!names.length)return;
   let layer=$('parade');
   if(!layer){layer=el('div');layer.id='parade';layer.setAttribute('aria-live','polite');document.body.appendChild(layer);}
-  const free=[0,0],t0=performance.now();
+  const free=[0,0];
   names.slice(0,10).forEach((name,i)=>{
-    const c=el('div','parade-card'),im=iconImg(ICON.heart),t=el('span'),b=el('b');
-    b.textContent=name;t.append(b,document.createTextNode(' sent you a heart'));c.append(im,t);
-    const lane=i%2;c.style.top=(lane?27:19)+'%';c.style.visibility='hidden';layer.appendChild(c);
-    const w=c.offsetWidth,run=innerWidth+w+20,start=Math.max(free[lane],i*350);
-    free[lane]=start+(w+36)/PARADE_SPEED;
+    const c=el('div','parade-card'),im=iconImg(ICON.heart),t=el('span');
+    // never the same line twice in a row
+    heartLineI=(heartLineI+1+rnd(HEART_LINES.length-1))%HEART_LINES.length;
+    for(const part of HEART_LINES[heartLineI](name)){if(part===name){const b=el('b');b.textContent=name;t.appendChild(b);}else t.appendChild(document.createTextNode(part));}
+    c.append(im,t);
+    // two lanes; on the climb screen they float higher, above its title
+    const lane=i%2,high=!!$('climb');c.style.top=(high?(lane?11:4):(lane?27:19))+'%';c.style.visibility='hidden';layer.appendChild(c);
+    const v=0.085+Math.random()*0.045; // px per ms: about 85-130 px a second, a little different each time
+    const w=c.offsetWidth,run=innerWidth+w+20,start=Math.max(free[lane],i*600);
+    free[lane]=start+(w+40)/v;
     setTimeout(()=>{
       c.style.visibility='';if(i===0)Snd.play('heart');
-      if(!c.animate){setTimeout(()=>c.remove(),3500);return;}
-      c.animate([{transform:'translateX(0)'},{transform:`translateX(${-run}px)`}],{duration:run/PARADE_SPEED,easing:'linear'}).finished.then(()=>c.remove());
+      if(!c.animate){setTimeout(()=>c.remove(),5000);return;}
+      c.animate([{transform:'translateX(0)'},{transform:`translateX(${-run}px)`}],{duration:run/v,easing:'linear'}).finished.then(()=>c.remove());
     },start);
   });
 }
+/* after a clear that moved you up the daily board (like Meowdoku's): the board around your new place, your row
+   sliding up from where you were past the players you passed (who slide down a row), the hearts you got floating
+   in on top, then Tap to continue */
+const CLIMB_ROW=46;
+function showClimb(rk,then){
+  const wrap=el('div');wrap.id='climb';
+  const top=rk.top||[],me=rk.me||{},now=rk.now,prev=rk.prev,moved=prev<0?0:prev-now;
+  const title=el('h2','cl-title');title.textContent=now===0?'Number one!':moved>=5?'Big climb!':'You moved up!';
+  const sub=el('p','cl-sub');sub.textContent=prev<0?`New on today’s board at #${now+1}`:`▲ ${moved} ${moved===1?'place':'places'}  ·  #${now+1} today`;
+  // the rows shown: a window of up to 7 around your new place (your row taken from me when you're below the top 20)
+  const rows=top.slice();if(now>=rows.length)rows[now]={me:true,name:me.name,w:me.w,hearts:me.hearts};
+  const lo=Math.max(0,Math.min(now-2,rows.length-7)),hi=Math.min(rows.length,lo+7);
+  const list=el('div','cl-list');list.style.height=(hi-lo)*CLIMB_ROW+'px';
+  const mine=[],passed=[];
+  for(let p=lo;p<hi;p++){
+    const r=rows[p];if(!r)continue;
+    const e=el('div','cl-row'+(r.me?' me':'')+(p<3?' p'+(p+1):''));e.style.top=(p-lo)*CLIMB_ROW+'px';
+    const pl=el('span','pl'),nm=el('span','nm'),sc=el('span','sc'),hb=el('span','hb');
+    pl.textContent=p+1;nm.textContent=r.me?`${r.name} (you)`:r.name;sc.textContent=(r.w||0).toLocaleString();
+    hb.append(iconImg(r.hearts?ICON.heart:ICON.heartEmpty),document.createTextNode(' '+(r.hearts||0)));
+    e.append(pl,nm,sc,hb);list.appendChild(e);
+    if(r.me)mine.push(e);else if(prev>=0&&p>now&&p<=prev)passed.push(e);
+  }
+  const tap=el('span','cl-tap');tap.textContent='Tap to continue';
+  wrap.append(title,sub,list,tap);document.body.appendChild(wrap);
+  requestAnimationFrame(()=>wrap.classList.add('show'));
+  Snd.play('reward');
+  // your row starts where you were (or just below the window), the passed rows one row higher
+  const from=prev<0?(hi-lo)*CLIMB_ROW:Math.min(prev-now,hi-now-lo+1)*CLIMB_ROW;
+  const dur=Math.min(1600,500+moved*110);
+  if(mine[0]&&mine[0].animate){
+    mine[0].animate([{transform:`translateY(${from}px)`,opacity:prev<0?0:1},{transform:'translateY(0)',opacity:1}],{duration:dur,delay:450,easing:'cubic-bezier(.25,.8,.3,1)',fill:'backwards'});
+    passed.forEach(e=>e.animate([{transform:`translateY(${-CLIMB_ROW}px)`},{transform:'translateY(0)'}],{duration:Math.min(dur,700),delay:450+dur*0.35,easing:'ease-out',fill:'backwards'}));
+    setTimeout(()=>{Snd.play('spark');mine[0].classList.add('pop');},450+dur);
+  }
+  setTimeout(()=>heartParade(takeGotGlobal()),450+dur+250);
+  let gone=false;
+  const go=()=>{if(gone||performance.now()-t0<900)return;gone=true;wrap.classList.remove('show');setTimeout(()=>{wrap.remove();then();},250);};
+  const t0=performance.now();wrap.addEventListener('click',go);
+  const key=e=>{if(e.key===' '||e.key==='Enter'){removeEventListener('keydown',key,true);e.preventDefault();go();}};addEventListener('keydown',key,true);
+}
+const takeGotGlobal=()=>Board.takeGot();
