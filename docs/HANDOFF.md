@@ -93,6 +93,17 @@ able to carry on without asking.
   left the top bar to make room for the back button. (A Settings button was tried and dropped: the pause menu has it
   all.) Cards opened from home (the board and its steps, the daily reward) sit over the dimmed home scene, not the
   game board (overHome in 12-screens-and-shop.js, .homebg).
+- **Sharing** (12-share.js, 2026-12-09, set up like ArithmaFish's): a Share button on the zone-clear card and the
+  boss-win card (never on losing; card buttons with `stay: true` keep the card open). A short, cute line picked at
+  random (zone, area name, set finales get their own; boss name and turns) plus SHARE_URL, the landing page. System
+  share sheet via the Capacitor Share plugin (@capacitor/share added to package.json: run `npx cap sync` with Node 24
+  before the next app build) or the Web Share API; otherwise copies the text and the button says "Copied!".
+- **Landing page** (site/, see site/README.md, 2026-12-09): plain static page published beside the game at
+  https://little-ghost-boy.shaynereedsmith-9f5.workers.dev/site/ (the build copies site/ into dist/site/). Hero is the
+  game's splash with him on the path (hills carry on sideways on wide screens), pitch "A tiny ghost. A twisty maze.
+  Monsters that only move when you do.", Play now (playtest) and "Coming soon to iPhone and Android", four sections
+  with phone screenshots (maze, Mush, climb screen, home), a monster lineup, preview card img/og.png. Final home:
+  bithead.io/s/little-ghost-boy/ (`python3 tools/site_package.py` makes the upload zip); then switch SHARE_URL.
 - **Board test** (`?try=board`): a pretend daily board (mockApi in 13-daily-board.js) with 14 made-up players;
   small zone-1 mazes; your sparks count 4x, the others creep up each clear, and 1-3 of them heart you after each
   clear, so every clear shows the climb scene and the heart cards. Nothing is sent or saved (real board keys untouched).

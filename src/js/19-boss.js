@@ -84,7 +84,7 @@ function bossWonCard(){
   const b=S.boss;
   openOverlay({title:'Boss defeated!',
     text:`You beat ${BOSSES[b.id].name} in ${b.turns} turns, using ${b.skills} ${b.skills===1?'skill':'skills'} and taking ${b.hits} ${b.hits===1?'hit':'hits'}.`,
-    buttons:bossButtons()});
+    buttons:[...bossButtons().slice(0,1),{label:'Share',stay:true,fn:btn=>shareMoment(btn,bossShareText(b))},...bossButtons().slice(1)]});
 }
 function bossHud(){
   const b=S.boss;

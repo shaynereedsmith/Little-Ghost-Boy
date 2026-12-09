@@ -17,6 +17,7 @@ function openOverlay({title,text,body,buttons,showHero,onTick}){
     e.textContent=b.label;e.disabled=!!b.disabled;
     e.onclick=()=>{
       Snd.play('click');
+      if(b.stay){b.fn(e);return;} // stay: the card stays open (Share)
       // victory: Little Ghost Boy's victory animation, then the screen is cut open onto what comes next
       if(b.victory&&titlePlayer&&hero.style.display!=='none'){
         ovActions.querySelectorAll('button').forEach(x=>x.disabled=true);
@@ -141,7 +142,8 @@ function showClear(){
   const cheers=S.hit?CHEERS_OK:CHEERS;
   openOverlay({title:finale?'Amazing!':cheers[z%cheers.length],body,
     buttons:[{label:`Enter zone ${zoneLabel(z+1)}`,primary:true,fn:()=>{finishAcorns();nextZone();}},
-      Board.on()&&{label:'Daily board',fn:()=>{finishAcorns();Board.open();}}].filter(Boolean)});
+      Board.on()&&{label:'Daily board',fn:()=>{finishAcorns();Board.open();}},
+      {label:'Share',stay:true,fn:btn=>shareMoment(btn,zoneShareText(z,finale))}].filter(Boolean)});
   bounceTitle();Snd.play('cheer');
   if(finale)setTimeout(()=>{if(S.zone===z&&overlayOpen)burstConfetti();},250);
   const fly=acornHold!=null;num.textContent='+'+(fly?0:S.reward);

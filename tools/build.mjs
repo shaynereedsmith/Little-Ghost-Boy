@@ -11,7 +11,7 @@
 //                      game's wrapper function and 20-start.js closes it, so every file shares one scope
 //   asset:path         (in HTML, CSS or JS) becomes a data: URI of assets/path
 //   asset64:path       (in JS) becomes the raw base64 of assets/path
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, watch } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, watch, cpSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
@@ -54,6 +54,8 @@ function build() {
     .replace('/*@JS*/', () => inlineAssets(js));
   mkdirSync(join(ROOT, 'dist'), { recursive: true });
   writeFileSync(join(ROOT, 'dist/index.html'), html);
+  // the landing page (site/, plain static files) is published beside the game, at /site/ on the playtest site
+  cpSync(join(ROOT, 'site'), join(ROOT, 'dist/site'), { recursive: true });
   console.log(`dist/index.html  ${(html.length / 1024).toFixed(0)} KB  (${Date.now() - t0} ms)`);
 }
 
