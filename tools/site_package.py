@@ -12,9 +12,10 @@ out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else pathlib.Path('little-g
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('little-ghost-boy/index.html', html)
     for f in sorted((root / 'img').iterdir()): z.write(f, f'little-ghost-boy/img/{f.name}')
+    for name in ('privacy.html', 'terms.html'): z.write(root / name, f'little-ghost-boy/{name}')
     z.writestr('little-ghost-boy/README.txt', f"""Little Ghost Boy landing page: plain static files (HTML + images), no build step, no server code.
 Upload this folder so the page is at {base}
-- index.html and the img/ folder must stay together (relative links and images).
+- index.html, privacy.html, terms.html and the img/ folder must stay together (relative links and images).
 - The page fixes a missing trailing slash itself, but a server rule that redirects /little-ghost-boy to /little-ghost-boy/ is nice.
 """)
 print('wrote', out, 'for', base)

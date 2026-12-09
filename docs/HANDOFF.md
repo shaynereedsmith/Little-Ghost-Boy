@@ -104,6 +104,11 @@ able to carry on without asking.
   Monsters that only move when you do.", Play now (playtest) and "Coming soon to iPhone and Android", four sections
   with phone screenshots (maze, Mush, climb screen, home), a monster lineup, preview card img/og.png. Final home:
   bithead.io/s/little-ghost-boy/ (`python3 tools/site_package.py` makes the upload zip); then switch SHARE_URL.
+  Privacy policy and terms (site/privacy.html, site/terms.html, 2026-12-09, adapted from ArithmaFish's to what Little
+  Ghost Boy does: board data incl. hearts, the anonymous per-clear comparison tallies, ZakAds + AdMob ads, store
+  purchases, sharing, notifications; BitHead LLC, bitheadrl@protonmail.com, Washington law), linked from the landing
+  page footer and included in the upload zip. Update them if the game starts collecting anything new (e.g. analytics),
+  and link them from the game (Settings/pause menu) before the store release; Shayne is making better site art.
 - **Board test** (`?try=board`): a pretend daily board (mockApi in 13-daily-board.js) with 14 made-up players;
   small zone-1 mazes; your sparks count 4x, the others creep up each clear, and 1-3 of them heart you after each
   clear, so every clear shows the climb scene and the heart cards. Nothing is sent or saved (real board keys untouched).

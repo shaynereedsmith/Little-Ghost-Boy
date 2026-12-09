@@ -1,6 +1,6 @@
 # Little Ghost Boy landing page
 
-The public page that shared links point to. Plain static files, no build step: `index.html` and `img/`.
+The public page that shared links point to. Plain static files, no build step: `index.html`, `privacy.html`, `terms.html` and `img/`.
 
 - Live for now beside the playtest, at https://little-ghost-boy.shaynereedsmith-9f5.workers.dev/site/ (the build
   copies `site/` into `dist/site/`). The game's Share button links there (`SHARE_URL` in src/js/12-share.js).
