@@ -16,7 +16,7 @@
    POST /v1/heart           {id}          -> {ok, hearts} | {ok:false, reason}   (a heart for someone on today's board)
    Hearts: players give hearts to others on the board, one per person per day, HEARTS_PER_DAY at most. Board rows
    carry today's heart count and whether you've hearted them; GET /v1/board?since=<ms> also returns who hearted you
-   since then (got, newest first, up to GOT_MAX names) and the server's clock (now) to send as since next time, so
+   since then (got, newest first, up to GOT_MAX names; gotN, how many in all) and the server's clock (now) to send as since next time, so
    the game shows them after a clear without any extra requests. Hearts are kept KEEP_DAYS days.
    GET  /admin/board        (Authorization: Admin <ADMIN_KEY>) -> today's turnout, reported names, newest names
    POST /admin/name         {id, name?|clear}                   -> rename (or a random name), or keep the name
@@ -162,7 +162,10 @@ export async function board(req, env, path, json) {
       const { results } = await db.prepare(`SELECT p.id, p.name, p.flagged FROM hearts h JOIN players p ON p.id = h.giver
         WHERE h.target = ? AND h.at > ? ORDER BY h.at DESC LIMIT ?`).bind(me.id, since, GOT_MAX).all();
       out.got = results.map(shownName);
-    } else out.got = [];
+      // how many there were in all (got holds the newest GOT_MAX), so the game can say "and 12 others"
+      out.gotN = out.got.length < GOT_MAX ? out.got.length
+        : (await db.prepare('SELECT COUNT(*) AS n FROM hearts WHERE target = ? AND at > ?').bind(me.id, since).first()).n;
+    } else { out.got = []; out.gotN = 0; }
     return json(out);
   }
 

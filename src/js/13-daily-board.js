@@ -22,8 +22,8 @@ const Board=(()=>{
   const load=(k,d)=>{if(mock)return d;try{return JSON.parse(storeGet(k))||d;}catch(e){return d;}};
   let player=mock?{id:'me',token:'mock',name:'Little Ghost',named:true}:load(PKEY,null); // {id, token, name, named}
   const q=Object.assign({n:0,day:'',today:0},load(QKEY,{}),mock?{since:1}:{}); // n: sparks not yet posted; today: this device's count for the day
-  let timer=0,results=null,gotQueue=[],back=null; // back: where Close goes (the home screen when opened from there)
-  const done=()=>{const f=back;back=null;overHome=false;(f||afterOverlay)();};
+  let timer=0,results=null,gotQueue=[],gotExtra=0,back=null; // back: where Close goes (the home screen when opened from there)
+  const done=()=>{const f=back;back=null;overHome=false;clearParade();(f||afterOverlay)();};
   const on=()=>!!API_URL||mock;
   const savePlayer=()=>{if(!mock)storeSet(PKEY,JSON.stringify(player));},saveQ=()=>{if(!mock)storeSet(QKEY,JSON.stringify(q));};
   const dayNow=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}};
@@ -67,10 +67,11 @@ const Board=(()=>{
   async function fetchBoard(){
     const b=await api('/v1/board'+(q.since?'?since='+q.since:''));
     if(b&&b.now){q.since=b.now;saveQ();}
-    if(b&&b.got&&b.got.length)gotQueue.push(...b.got);
+    if(b&&b.got&&b.got.length){gotQueue.push(...b.got);gotExtra+=Math.max(0,(b.gotN||0)-b.got.length);}
     return b;
   }
-  const takeGot=()=>gotQueue.splice(0);
+  // who hearted us since the last look; .extra = how many more there were than the names we have
+  const takeGot=()=>{const g=gotQueue.splice(0);g.extra=gotExtra;gotExtra=0;return g;};
 
   /* prizes: asked for once per launch (and whenever the board opens); a red dot on the trophy while one waits */
   async function checkPrizes(){
@@ -236,7 +237,8 @@ const Board=(()=>{
     const all=()=>[...MB.rows,MB.me].filter(r=>r.w>0).sort((a,b)=>b.w-a.w);
     if(path==='/v1/sparks'){
       MB.me.w+=body.n*4;MB.rows.forEach(r=>{r.w+=rnd(12);});
-      const n=1+rnd(3),pool=shuffle(MB.rows.slice());MB.got.push(...pool.slice(0,n).map(r=>r.name));MB.me.hearts+=n;
+      // sometimes a crowd of hearts, to show the combined card
+      const n=1+rnd(rnd(2)?3:9),pool=shuffle(MB.rows.slice());MB.got.push(...pool.slice(0,n).map(r=>r.name));MB.me.hearts+=n;
       return {ok:true,w:MB.me.w};
     }
     if(path.startsWith('/v1/board')){
@@ -254,33 +256,56 @@ const Board=(()=>{
 })();
 
 /* hearts from other players float across the top of the screen, right to left, one card each (like Meowdoku's).
-   Two lanes; each card waits until the one ahead in its lane has fully come in, so they never overlap. Each card
-   picks one of HEART_LINES and its own speed, a little faster or slower than the last */
+   At most PARADE_CAP cards: with more hearts than that, the first ones get their own cards and the rest are rolled
+   into one ("Comet, Pebble and Moonbeam sent you hearts, along with 5 others!"). Two lanes; each card waits until
+   the one ahead in its lane has fully come in, so they never overlap; each picks one of HEART_LINES and its own
+   speed. The cards go away when the screen they came with (the climb screen, the board) closes: clearParade */
 const HEART_LINES=[n=>[n,' sent you a heart'],n=>[n,' thinks you’re great!'],n=>['You really impressed ',n,'!'],
   n=>[n,' is cheering you on!'],n=>[n,' loves your moves!'],n=>['A big hug from ',n,'!'],n=>[n,' says nice going!']];
-let heartLineI=rnd(HEART_LINES.length);
+const PARADE_CAP=5;
+let heartLineI=rnd(HEART_LINES.length),paradeTimers=[];
 function heartParade(names){
   if(!names||!names.length)return;
   let layer=$('parade');
   if(!layer){layer=el('div');layer.id='parade';layer.setAttribute('aria-live','polite');document.body.appendChild(layer);}
+  const total=names.length+(names.extra||0),cards=[];
+  if(total<=PARADE_CAP)names.forEach(n=>cards.push([n]));
+  else{
+    names.slice(0,PARADE_CAP-1).forEach(n=>cards.push([n]));
+    const rest=names.slice(PARADE_CAP-1,PARADE_CAP+2),others=total-(PARADE_CAP-1)-rest.length;
+    cards.push({rest,others});
+  }
   const free=[0,0];
-  names.slice(0,10).forEach((name,i)=>{
-    const c=el('div','parade-card'),im=iconImg(ICON.heart),t=el('span');
-    // never the same line twice in a row
-    heartLineI=(heartLineI+1+rnd(HEART_LINES.length-1))%HEART_LINES.length;
-    for(const part of HEART_LINES[heartLineI](name)){if(part===name){const b=el('b');b.textContent=name;t.appendChild(b);}else t.appendChild(document.createTextNode(part));}
+  cards.forEach((card,i)=>{
+    const c=el('div','parade-card'),im=iconImg(ICON.heart),t=el('span'),bold=n=>{const b=el('b');b.textContent=n;return b;};
+    if(Array.isArray(card)){
+      // never the same line twice in a row
+      heartLineI=(heartLineI+1+rnd(HEART_LINES.length-1))%HEART_LINES.length;
+      for(const part of HEART_LINES[heartLineI](card[0]))t.appendChild(part===card[0]?bold(part):document.createTextNode(part));
+    }else{ // the rest, in one card: "A, B and C sent you hearts, along with 5 others!"
+      const {rest,others}=card;
+      rest.forEach((n,k)=>{if(k)t.appendChild(document.createTextNode(k===rest.length-1?' and ':', '));t.appendChild(bold(n));});
+      t.appendChild(document.createTextNode(others?` sent you hearts, along with ${others} ${others===1?'other':'others'}!`:' sent you hearts too!'));
+      c.classList.add('many');
+    }
     c.append(im,t);
     // two lanes; on the climb screen they float higher, above its title
     const lane=i%2,high=!!$('climb');c.style.top=(high?(lane?11:4):(lane?27:19))+'%';c.style.visibility='hidden';layer.appendChild(c);
     const v=0.085+Math.random()*0.045; // px per ms: about 85-130 px a second, a little different each time
     const w=c.offsetWidth,run=innerWidth+w+20,start=Math.max(free[lane],i*600);
     free[lane]=start+(w+40)/v;
-    setTimeout(()=>{
+    paradeTimers.push(setTimeout(()=>{
       c.style.visibility='';if(i===0)Snd.play('heart');
       if(!c.animate){setTimeout(()=>c.remove(),5000);return;}
-      c.animate([{transform:'translateX(0)'},{transform:`translateX(${-run}px)`}],{duration:run/v,easing:'linear'}).finished.then(()=>c.remove());
-    },start);
+      c.animate([{transform:'translateX(0)'},{transform:`translateX(${-run}px)`}],{duration:run/v,easing:'linear'}).finished.then(()=>c.remove(),()=>{});
+    },start));
   });
+}
+// the screen the cards came with is closing: cards still waiting never come, the ones on screen fade out
+function clearParade(){
+  paradeTimers.forEach(clearTimeout);paradeTimers=[];
+  const layer=$('parade');if(!layer)return;
+  for(const c of [...layer.children]){c.classList.add('gone');setTimeout(()=>c.remove(),220);}
 }
 /* after a clear that moved you up the daily board (like Meowdoku's): the board around your new place, your row
    sliding up from where you were past the players you passed (who slide down a row), the hearts you got floating
@@ -319,7 +344,7 @@ function showClimb(rk,then){
   }
   setTimeout(()=>heartParade(takeGotGlobal()),450+dur+250);
   let gone=false;
-  const go=()=>{if(gone||performance.now()-t0<900)return;gone=true;wrap.classList.remove('show');setTimeout(()=>{wrap.remove();then();},250);};
+  const go=()=>{if(gone||performance.now()-t0<900)return;gone=true;clearParade();wrap.classList.remove('show');setTimeout(()=>{wrap.remove();then();},250);};
   const t0=performance.now();wrap.addEventListener('click',go);
   const key=e=>{if(e.key===' '||e.key==='Enter'){removeEventListener('keydown',key,true);e.preventDefault();go();}};addEventListener('keydown',key,true);
 }

@@ -448,3 +448,4 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 #climb .cl-row.me.pop{animation:cl-pop .35s ease-out}
 @keyframes cl-pop{50%{transform:scale(1.06)}}
 #climb .cl-tap{margin-top:16px;font-size:18px;color:#ffcf6e;animation:tip-blink 1.2s steps(2) infinite}
+.parade-card.gone{opacity:0;transition:opacity .2s}

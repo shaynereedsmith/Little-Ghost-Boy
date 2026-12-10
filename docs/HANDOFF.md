@@ -157,6 +157,10 @@ able to carry on without asking.
   HEART_LINES: "Moonbeam sent you a heart", "...thinks you're great!", "You really impressed ...!", "...is cheering
   you on!", "...loves your moves!", "A big hug from ...!", "...says nice going!", never the same twice in a row)
   after a clear or when the board opens. A first-ever fetch has no since, so it doesn't replay old hearts.
+  At most 5 cards (PARADE_CAP, 2026-12-09, like Meowdoku): with more hearts, the first 4 get their own cards and the
+  rest are one card ("Tiny Boo, Mossy Toad and Captain Puff sent you hearts, along with 5 others!"; the server sends
+  gotN, the full count, beside the newest 10 names). The cards go away when the climb screen or the board closes
+  (clearParade). The board test sometimes sends a crowd so the combined card shows.
   **Climb screen** (showClimb, like Meowdoku's, 2026-12-08): after any clear that moves you up the board (or puts you
   on it), a full screen shows up to 7 rows around your new place; your row slides up from where you were while the
   players you passed slide down a row, the heart cards float in above the title, then Tap to continue (then any
