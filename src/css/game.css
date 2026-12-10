@@ -449,3 +449,24 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 @keyframes cl-pop{50%{transform:scale(1.06)}}
 #climb .cl-tap{margin-top:16px;font-size:18px;color:#ffcf6e;animation:tip-blink 1.2s steps(2) infinite}
 .parade-card.gone{opacity:0;transition:opacity .2s}
+/* the daily board's podium: the top 3 on pedestals (podium() in 13-daily-board.js) */
+.podium{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:6px;align-items:end;margin:4px 0 10px}
+.pd{display:flex;flex-direction:column;align-items:center;min-width:0}
+.pd-av{display:block;width:56px;height:60px;image-rendering:pixelated;margin-bottom:0;position:relative;z-index:1}
+.pd.p1 .pd-av{width:70px;height:75px}
+.pd-block{width:100%;border:3px solid var(--frame);border-bottom-width:0;border-radius:10px 10px 0 0;padding:8px 4px 6px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.pd.p1 .pd-block{background:linear-gradient(#ffe38a,#f6c24a);min-height:132px}
+.pd.p2 .pd-block{background:linear-gradient(#e9edf5,#c3cad8);min-height:116px}
+.pd.p3 .pd-block{background:linear-gradient(#f6cfa8,#df9a63);min-height:104px}
+.pd-medal{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;
+  background:#fff;border:3px solid var(--frame);color:var(--ink);margin-top:0}
+.pd.p1 .pd-medal{background:#ffcf3f}.pd.p2 .pd-medal{background:#dfe4ee}.pd.p3 .pd-medal{background:#eaa46b}
+.pd-nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px;color:#3a2a14;margin-top:3px}
+.pd-sc{font-size:15px;font-weight:700;color:#3a2a14;font-variant-numeric:tabular-nums}
+.pd-foot{display:flex;align-items:center;gap:2px}
+.pd-foot .hb{display:inline-flex;align-items:center;gap:3px;border:0;background:rgba(255,255,255,.55);font:inherit;font-size:14px;color:#7a4a5a;padding:2px 6px;border-radius:10px}
+.pd-foot button.hb{cursor:pointer}.pd-foot .hb img{width:14px;height:14px}.pd-foot .hb.on{color:#e0446a}
+.pd-foot .rp{border:0;background:none;color:#7a5a3a;font:inherit;font-size:12px;cursor:pointer;padding:2px}
+.pd.me .pd-block{box-shadow:0 0 0 3px var(--hi) inset}
+.pd.me .pd-nm{color:var(--hi-ink)}

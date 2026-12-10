@@ -106,6 +106,35 @@ const Board=(()=>{
     }else e.appendChild(el('span'));
     return e;
   }
+  /* the top 3 on pedestals (like Meowdoku's): 2nd, 1st, 3rd from the left, 1st tallest. There are no avatars to
+     pick yet, so each player is shown as one of the monsters, chosen from their player id so it stays the same every
+     day; you are always Little Ghost Boy */
+  const AVATARS=['windego','skelerbell','blobfish','thumper','slyclops','shifter','lurker'];
+  function avatar(r){
+    // a 28x30 crop around the figure (feet on the bottom edge) of the first frame
+    const c=document.createElement('canvas');c.width=28;c.height=30;c.className='pd-av';
+    const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+    if(r.me){const im=IMG.lgb_big;if(im)g.drawImage(im,17,19,28,30,0,0,28,30);}
+    else{let h=0;for(const ch of String(r.id||r.name))h=(h*31+ch.charCodeAt(0))>>>0;const im=IMG[AVATARS[h%AVATARS.length]];if(im)g.drawImage(im,10,3,28,30,0,0,28,30);}
+    return c;
+  }
+  function podium(top){
+    const box=el('div','podium');
+    for(const place of [1,0,2]){
+      const r=top[place],col=el('div','pd p'+(place+1)+(r&&r.me?' me':''));
+      if(r){
+        const nm=el('div','pd-nm'),sc=el('div','pd-sc');
+        nm.textContent=r.me?'You':r.name;sc.textContent=r.w.toLocaleString();
+        const foot=el('div','pd-foot');foot.appendChild(heartBtn(r));
+        if(!r.me&&r.id){const rp=el('button','rp');rp.textContent='⚑';rp.title='Report this name';rp.setAttribute('aria-label','Report '+r.name);rp.onclick=()=>confirmReport(r);foot.appendChild(rp);}
+        col.append(avatar(r));
+        const block=el('div','pd-block'),medal=el('div','pd-medal');medal.textContent=place+1;
+        block.append(medal,nm,sc,foot);col.appendChild(block);
+      }else{const block=el('div','pd-block'),medal=el('div','pd-medal');medal.textContent=place+1;block.appendChild(medal);col.append(el('div','pd-av'),block);}
+      box.appendChild(col);
+    }
+    return box;
+  }
   // a row's hearts: a button for other players (filled once you've given yours today), just the count on your own
   function heartBtn(r){
     const b=el(r.me||!r.id?'span':'button','hb'+(r.liked?' on':'')),im=iconImg(r.liked||r.me?ICON.heart:ICON.heartEmpty),n=el('span');
@@ -150,11 +179,12 @@ const Board=(()=>{
     const sub=el('p','lb-sub');
     sub.textContent=(b.me.place>=0?`You’re #${b.me.place+1} with ${b.me.w.toLocaleString()} sparks today. `:'Collect sparks to get on today’s board. ')+`New day in ${fmtLeft(b.resetsInMs)}.`;
     body.appendChild(sub);
+    if(b.top.length)body.appendChild(podium(b.top.slice(0,3)));
     const list=el('div','lb-list');
     if(!b.top.length){const g=el('div','lb-gap');g.textContent='Nobody yet today. You could be first!';list.appendChild(g);}
-    b.top.forEach((r,i)=>list.appendChild(row(r,i)));
+    b.top.forEach((r,i)=>{if(i>=3)list.appendChild(row(r,i));});
     if(b.me.place>=b.top.length){const g=el('div','lb-gap');g.textContent='⋯';list.appendChild(g);list.appendChild(row({name:b.me.name,w:b.me.w,me:true,hearts:b.me.hearts},b.me.place));}
-    body.appendChild(list);
+    if(list.children.length)body.appendChild(list);
     setTimeout(()=>heartParade(takeGot()),400);
     const pz=el('p','lb-note');
     pz.textContent=`Tap a heart to cheer someone on (one each a day). Top 3 each day win a prize: ${BOARD_PRIZES.map((p,i)=>PLACE[i]+' '+p.label).join('; ')}. Prizes are given on days at least ${b.minPlayers} people play.`;

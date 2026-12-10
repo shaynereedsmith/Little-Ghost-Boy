@@ -161,6 +161,11 @@ able to carry on without asking.
   rest are one card ("Tiny Boo, Mossy Toad and Captain Puff sent you hearts, along with 5 others!"; the server sends
   gotN, the full count, beside the newest 10 names). The cards go away when the climb screen or the board closes
   (clearParade). The board test sometimes sends a crowd so the combined card shows.
+  **Podium** (2026-12-10, like Meowdoku's): the board card shows the top 3 on gold, silver and bronze pedestals (2nd,
+  1st, 3rd), each with name, sparks, heart button and report flag, and the list continues from #4. No avatars to
+  pick yet, so other players are shown as a monster chosen from their player id (same every day; AVATARS in
+  13-daily-board.js) and you are always Little Ghost Boy. If Shayne adds avatar choices later, the server would
+  need to store them.
   **Climb screen** (showClimb, like Meowdoku's, 2026-12-08): after any clear that moves you up the board (or puts you
   on it), a full screen shows up to 7 rows around your new place; your row slides up from where you were while the
   players you passed slide down a row, the heart cards float in above the title, then Tap to continue (then any
