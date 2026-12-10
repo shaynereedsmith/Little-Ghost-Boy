@@ -14,6 +14,7 @@
    POST /v1/report          {id}          -> {ok}                  (hides that player's name until reviewed)
    POST /v1/delete                        -> {ok}                  (deletes this player, their scores, hearts and reports)
    POST /v1/heart           {id}          -> {ok, hearts} | {ok:false, reason}   (a heart for someone on today's board)
+   POST /v1/avatar          {avatar}      -> {ok, avatar} | {ok:false}   (one of AVATARS; rows and me carry it)
    Hearts: players give hearts to others on the board, one per person per day, HEARTS_PER_DAY at most. Board rows
    carry today's heart count and whether you've hearted them; GET /v1/board?since=<ms> also returns who hearted you
    since then (got, newest first, up to GOT_MAX names; gotN, how many in all) and the server's clock (now) to send as since next time, so
@@ -28,6 +29,11 @@ const MAX_SPARKS_PER_SEC = 8;      // a step takes well over 100 ms, and not eve
 const MAX_SPARKS_PER_DAY = 40000;
 const MAX_BATCH = 600;
 const HEARTS_PER_DAY = 30, GOT_MAX = 10;
+// the characters a player can pick to stand for them on the board (the game's sprites); none picked: the game
+// chooses one from the player id
+export const AVATARS = ['lgb', 'windego', 'skelerbell', 'blobfish', 'thumper', 'slyclops', 'shifter', 'lurker', 'mush'];
+// added after launch: index.js runs these once each, ignoring "duplicate column" (they can't go in a batch)
+export const BOARD_MIGRATIONS = ['ALTER TABLE players ADD COLUMN avatar TEXT'];
 
 export const BOARD_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, token TEXT NOT NULL, name TEXT NOT NULL,
@@ -66,7 +72,7 @@ async function auth(req, db) {
 // Answers the board's paths; returns null for any other path.
 export async function board(req, env, path, json) {
   const db = env.DB, tz = env.BOARD_TZ || 'America/New_York', minPlayers = +(env.MIN_PLAYERS || 5);
-  const isBoard = /^\/v1\/(register|me|profile|random-name|sparks|board|results|claim|report|delete|heart)$/.test(path) || path === '/admin/board' || path === '/admin/name';
+  const isBoard = /^\/v1\/(register|me|profile|random-name|sparks|board|results|claim|report|delete|heart|avatar)$/.test(path) || path === '/admin/board' || path === '/admin/name';
   if (!isBoard) return null;
   const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
 
@@ -108,7 +114,13 @@ export async function board(req, env, path, json) {
   if (!me) return json({ error: 'sign in first' }, 401);
   const today = dayKey(tz);
 
-  if (path === '/v1/me') return json({ id: me.id, name: me.name, flagged: !!me.flagged });
+  if (path === '/v1/me') return json({ id: me.id, name: me.name, flagged: !!me.flagged, avatar: me.avatar || null });
+  if (path === '/v1/avatar' && req.method === 'POST') {
+    const avatar = String(body.avatar || '');
+    if (!AVATARS.includes(avatar)) return json({ ok: false });
+    await db.prepare('UPDATE players SET avatar = ? WHERE id = ?').bind(avatar, me.id).run();
+    return json({ ok: true, avatar });
+  }
   if (path === '/v1/delete' && req.method === 'POST') {
     await db.batch([db.prepare('DELETE FROM scores WHERE player = ?').bind(me.id), db.prepare('DELETE FROM reports WHERE target = ? OR reporter = ?').bind(me.id, me.id),
       db.prepare('DELETE FROM hearts WHERE giver = ? OR target = ?').bind(me.id, me.id),
@@ -142,16 +154,16 @@ export async function board(req, env, path, json) {
     .bind(day, mine.w, mine.w, mine.at).first()).n;
   const turnout = async day => (await db.prepare('SELECT COUNT(*) AS n FROM scores WHERE day = ? AND w > 0').bind(day).first()).n;
   const boardFor = async (day, top) => {
-    const { results } = await db.prepare(`SELECT s.player AS id, s.w, p.name, p.flagged,
+    const { results } = await db.prepare(`SELECT s.player AS id, s.w, p.name, p.flagged, p.avatar,
         (SELECT COUNT(*) FROM hearts h WHERE h.day = s.day AND h.target = s.player) AS hearts,
         EXISTS (SELECT 1 FROM hearts h WHERE h.day = s.day AND h.target = s.player AND h.giver = ?) AS liked
       FROM scores s JOIN players p ON p.id = s.player
       WHERE s.day = ? AND s.w > 0 ORDER BY s.w DESC, s.at ASC LIMIT ?`).bind(me.id, day, top).all();
-    const rows = results.map(r => ({ id: r.id, w: r.w, name: shownName(r), me: r.id === me.id, hearts: r.hearts, liked: !!r.liked }));
+    const rows = results.map(r => ({ id: r.id, w: r.w, name: shownName(r), me: r.id === me.id, hearts: r.hearts, liked: !!r.liked, avatar: r.avatar || null }));
     const mine = await db.prepare('SELECT w, at FROM scores WHERE day = ? AND player = ?').bind(day, me.id).first();
     const place = mine && mine.w > 0 ? await placeOf(day, mine) : -1;
     const myHearts = (await db.prepare('SELECT COUNT(*) AS n FROM hearts WHERE day = ? AND target = ?').bind(day, me.id).first()).n;
-    return { day, top: rows, me: { place, w: mine ? mine.w : 0, name: shownName(me), hearts: myHearts }, players: await turnout(day) };
+    return { day, top: rows, me: { place, w: mine ? mine.w : 0, name: shownName(me), hearts: myHearts, avatar: me.avatar || null }, players: await turnout(day) };
   };
 
   if (path === '/v1/board') {

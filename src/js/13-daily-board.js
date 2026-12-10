@@ -106,27 +106,56 @@ const Board=(()=>{
     }else e.appendChild(el('span'));
     return e;
   }
-  /* the top 3 on pedestals (like Meowdoku's): 2nd, 1st, 3rd from the left, 1st tallest. There are no avatars to
-     pick yet, so each player is shown as one of the monsters, chosen from their player id so it stays the same every
-     day; you are always Little Ghost Boy */
-  const AVATARS=['windego','skelerbell','blobfish','thumper','slyclops','shifter','lurker'];
-  function avatar(r){
-    // a 28x30 crop around the figure (feet on the bottom edge) of the first frame
-    const c=document.createElement('canvas');c.width=28;c.height=30;c.className='pd-av';
+  /* the top 3 on pedestals (like Meowdoku's): 2nd, 1st, 3rd from the left, 1st tallest, each standing as the
+     character they picked (AVATARS, the same list as the server's; Change character on the board). Players who
+     haven't picked one get a character chosen from their player id, so it stays the same every day */
+  const AVATARS=['lgb','windego','skelerbell','blobfish','thumper','slyclops','shifter','lurker','mush'];
+  const AVATAR_NAMES={lgb:'Little Ghost Boy',windego:'Windego',skelerbell:'Skelerbell',blobfish:'Blobfish',thumper:'Thumper',
+    slyclops:'Slyclops',shifter:'Shifter',lurker:'Lurker',mush:'Mush'};
+  function avatarOf(r){
+    if(r.avatar&&AVATARS.includes(r.avatar))return r.avatar;
+    // the default comes from the 7 monsters only (as before picking existed), so nobody's default changes
+    const pool=AVATARS.slice(1,8);
+    let h=0;for(const ch of String(r.id||(r.me&&player&&player.id)||r.name))h=(h*31+ch.charCodeAt(0))>>>0;return pool[h%pool.length];
+  }
+  // a 28x30 picture of a character's first frame, cropped around the figure (feet on the bottom edge)
+  function avatarCanvas(key,cls){
+    const c=document.createElement('canvas');c.width=28;c.height=30;c.className=cls||'pd-av';
     const g=c.getContext('2d');g.imageSmoothingEnabled=false;
-    if(r.me){const im=IMG.lgb_big;if(im)g.drawImage(im,17,19,28,30,0,0,28,30);}
-    else{let h=0;for(const ch of String(r.id||r.name))h=(h*31+ch.charCodeAt(0))>>>0;const im=IMG[AVATARS[h%AVATARS.length]];if(im)g.drawImage(im,10,3,28,30,0,0,28,30);}
+    if(key==='lgb'){const im=IMG.lgb_big;if(im)g.drawImage(im,17,19,28,30,0,0,28,30);}
+    else if(key==='mush'){const im=IMG.mush;if(im)g.drawImage(im,0,0,32,48,4,0,20,30);}
+    else{const im=IMG[key];if(im)g.drawImage(im,10,3,28,30,0,0,28,30);}
     return c;
   }
-  function podium(top){
+  const avatar=r=>avatarCanvas(avatarOf(r));
+  function avatarStep(){
+    const body=el('div','lb'),note=el('p','lb-note'),grid=el('div','av-grid'),mine=avatarOf({me:true,avatar:player.avatar});
+    note.textContent='Pick who stands for you on the daily board. Everyone sees it.';
+    for(const k of AVATARS){
+      const b=el('button','av-pick'+(k===mine?' on':''));b.setAttribute('aria-label',AVATAR_NAMES[k]);b.title=AVATAR_NAMES[k];
+      const lab=el('span');lab.textContent=AVATAR_NAMES[k];b.append(avatarCanvas(k,'av-pic'),lab);
+      b.onclick=async()=>{
+        let r=null;try{r=await api('/v1/avatar',{avatar:k});}catch(e){}
+        if(!r||!r.ok){flash('Couldn’t save that. Try again in a moment.');return;}
+        player.avatar=k;savePlayer();Snd.play('item');open(`You’re ${AVATAR_NAMES[k]} now!`);
+      };
+      grid.appendChild(b);
+    }
+    body.append(note,grid);
+    openOverlay({title:'Your character',body,buttons:[{label:'Back',primary:true,fn:()=>open()}]});
+  }
+  // static: for the climb screen (counts instead of heart buttons, no report flags)
+  function podium(top,stat){
     const box=el('div','podium');
     for(const place of [1,0,2]){
       const r=top[place],col=el('div','pd p'+(place+1)+(r&&r.me?' me':''));
       if(r){
         const nm=el('div','pd-nm'),sc=el('div','pd-sc');
         nm.textContent=r.me?'You':r.name;sc.textContent=r.w.toLocaleString();
-        const foot=el('div','pd-foot');foot.appendChild(heartBtn(r));
-        if(!r.me&&r.id){const rp=el('button','rp');rp.textContent='⚑';rp.title='Report this name';rp.setAttribute('aria-label','Report '+r.name);rp.onclick=()=>confirmReport(r);foot.appendChild(rp);}
+        const foot=el('div','pd-foot');
+        if(stat){const hb=el('span','hb'),n=el('span');n.textContent=r.hearts||0;hb.append(iconImg(r.hearts?ICON.heart:ICON.heartEmpty),n);foot.appendChild(hb);}
+        else foot.appendChild(heartBtn(r));
+        if(!stat&&!r.me&&r.id){const rp=el('button','rp');rp.textContent='⚑';rp.title='Report this name';rp.setAttribute('aria-label','Report '+r.name);rp.onclick=()=>confirmReport(r);foot.appendChild(rp);}
         col.append(avatar(r));
         const block=el('div','pd-block'),medal=el('div','pd-medal');medal.textContent=place+1;
         block.append(medal,nm,sc,foot);col.appendChild(block);
@@ -174,6 +203,7 @@ const Board=(()=>{
     await checkPrizes();
     if(results&&results.pending&&results.pending.length)return prizeCard(results.pending[0],()=>open());
     if(b.me&&b.me.name!==player.name&&!b.me.name.startsWith('Ghost ')){player.name=b.me.name;savePlayer();}
+    if(b.me&&b.me.avatar&&b.me.avatar!==player.avatar){player.avatar=b.me.avatar;savePlayer();}
     const body=el('div','lb');
     if(msg){const m=el('p','shop-msg');m.textContent=msg;body.appendChild(m);}
     const sub=el('p','lb-sub');
@@ -191,7 +221,7 @@ const Board=(()=>{
     body.appendChild(pz);
     const acts=el('div','acts');acts.style.display='flex';acts.style.gap='6px';
     const cn=smallBtn(nameUnlocked()?'Change name':'🔒 Change name',()=>nameUnlocked()?nameStep(false):nameLocked());
-    acts.append(cn,smallBtn('Delete my board data',confirmDelete));
+    acts.append(smallBtn('Change character',avatarStep),cn,smallBtn('Delete my board data',confirmDelete));
     body.appendChild(acts);
     openOverlay({title:'Daily board',body,buttons:[{label:'Close',primary:true,fn:done}]});
   }
@@ -273,16 +303,17 @@ const Board=(()=>{
     }
     if(path.startsWith('/v1/board')){
       const list=all(),place=list.indexOf(MB.me),got=MB.got.splice(0);
-      return {day:'test',top:list.slice(0,20).map(r=>({id:r.id,w:r.w,name:r===MB.me?MB.me.name:r.name,me:r===MB.me,hearts:r.hearts,liked:!!r.liked})),
-        me:{place,w:MB.me.w,name:MB.me.name,hearts:MB.me.hearts},players:list.length,resetsInMs:5*36e5,minPlayers:5,now:Date.now(),got};
+      return {day:'test',top:list.slice(0,20).map(r=>({id:r.id,w:r.w,name:r===MB.me?MB.me.name:r.name,me:r===MB.me,hearts:r.hearts,liked:!!r.liked,avatar:r.avatar||null})),
+        me:{place,w:MB.me.w,name:MB.me.name,hearts:MB.me.hearts,avatar:MB.me.avatar||null},players:list.length,resetsInMs:5*36e5,minPlayers:5,now:Date.now(),got};
     }
+    if(path==='/v1/avatar'){MB.me.avatar=body.avatar;return {ok:true,avatar:body.avatar};}
     if(path==='/v1/heart'){const r=MB.rows.find(x=>x.id===body.id);if(!r||r.liked)return {ok:false,reason:'bad'};r.liked=true;r.hearts++;return {ok:true,hearts:r.hearts};}
     if(path==='/v1/results')return {pending:[]};
     if(path==='/v1/random-name')return {name:'Misty Wisp'};
     return {ok:true};
   }
   const prizeWaiting=()=>!!(results&&results.pending&&results.pending.length);
-  return {spark,push,open,today,init,on,rankCheck,takeGot,prizeWaiting};
+  return {spark,push,open,today,init,on,rankCheck,takeGot,prizeWaiting,podium};
 })();
 
 /* hearts from other players float across the top of the screen, right to left, one card each (like Meowdoku's).
@@ -346,10 +377,13 @@ function showClimb(rk,then){
   const top=rk.top||[],me=rk.me||{},now=rk.now,prev=rk.prev,moved=prev<0?0:prev-now;
   const title=el('h2','cl-title');title.textContent=now===0?'Number one!':moved>=5?'Big climb!':'You moved up!';
   const sub=el('p','cl-sub');sub.textContent=prev<0?`New on today’s board at #${now+1}`:`▲ ${moved} ${moved===1?'place':'places'}  ·  #${now+1} today`;
-  // the rows shown: a window of up to 7 around your new place (your row taken from me when you're below the top 20)
-  const rows=top.slice();if(now>=rows.length)rows[now]={me:true,name:me.name,w:me.w,hearts:me.hearts};
-  const lo=Math.max(0,Math.min(now-2,rows.length-7)),hi=Math.min(rows.length,lo+7);
-  const list=el('div','cl-list');list.style.height=(hi-lo)*CLIMB_ROW+'px';
+  // the top 3 on the podium (you rise onto it if you climbed into it), then the list from #4: a window of up to 5
+  // around your new place (4 on short screens; your row taken from me when you're below the top 20)
+  const rows=top.slice();if(now>=rows.length)rows[now]={me:true,name:me.name,w:me.w,hearts:me.hearts,avatar:me.avatar};
+  const pod=rows.length?Board.podium(rows.slice(0,3),true):null;
+  if(pod)pod.classList.add('cl-podium');
+  const N=innerHeight<700?4:5,lo=Math.max(3,Math.min(now-1,rows.length-N)),hi=Math.min(rows.length,lo+N);
+  const list=el('div','cl-list');list.style.height=Math.max(0,hi-lo)*CLIMB_ROW+'px';
   const mine=[],passed=[];
   for(let p=lo;p<hi;p++){
     const r=rows[p];if(!r)continue;
@@ -361,12 +395,19 @@ function showClimb(rk,then){
     if(r.me)mine.push(e);else if(prev>=0&&p>now&&p<=prev)passed.push(e);
   }
   const tap=el('span','cl-tap');tap.textContent='Tap to continue';
-  wrap.append(title,sub,list,tap);document.body.appendChild(wrap);
+  wrap.append(title,sub);if(pod)wrap.appendChild(pod);if(hi>lo)wrap.appendChild(list);wrap.appendChild(tap);document.body.appendChild(wrap);
   requestAnimationFrame(()=>wrap.classList.add('show'));
   Snd.play('reward');
   // your row starts where you were (or just below the window), the passed rows one row higher
   const from=prev<0?(hi-lo)*CLIMB_ROW:Math.min(prev-now,hi-now-lo+1)*CLIMB_ROW;
   const dur=Math.min(1600,500+moved*110);
+  // onto the podium: your pedestal rises up from below
+  const myPd=pod&&now<3&&pod.querySelector('.pd.me');
+  if(myPd&&myPd.animate){
+    myPd.animate([{transform:'translateY(70px)',opacity:0},{transform:'translateY(-8px)',opacity:1,offset:0.75},{transform:'translateY(0)'}],{duration:dur,delay:450,easing:'ease-out',fill:'backwards'});
+    passed.forEach(e=>e.animate([{transform:`translateY(${-CLIMB_ROW}px)`,opacity:0},{transform:'translateY(0)',opacity:1}],{duration:700,delay:450+dur*0.35,easing:'ease-out',fill:'backwards'}));
+    setTimeout(()=>{Snd.play('spark');myPd.classList.add('pop');},450+dur);
+  }
   if(mine[0]&&mine[0].animate){
     mine[0].animate([{transform:`translateY(${from}px)`,opacity:prev<0?0:1},{transform:'translateY(0)',opacity:1}],{duration:dur,delay:450,easing:'cubic-bezier(.25,.8,.3,1)',fill:'backwards'});
     passed.forEach(e=>e.animate([{transform:`translateY(${-CLIMB_ROW}px)`},{transform:'translateY(0)'}],{duration:Math.min(dur,700),delay:450+dur*0.35,easing:'ease-out',fill:'backwards'}));

@@ -17,7 +17,7 @@
      moves(zone, bucket, n)                    clears per zone by moves per spark, in tenths (10 = 1.0 moves a spark)
    Each clear costs 1 request and 2 row writes. */
 import {ADMIN_PAGE} from './admin-page.js';
-import {board,BOARD_SCHEMA} from './board.js';
+import {board,BOARD_SCHEMA,BOARD_MIGRATIONS} from './board.js';
 const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization'};
 const json=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'Content-Type':'application/json',...CORS}});
 const SCHEMA=[
@@ -26,7 +26,13 @@ const SCHEMA=[
   ...BOARD_SCHEMA
 ];
 let ready=false;
-async function setup(db){if(ready)return;await db.batch(SCHEMA.map(s=>db.prepare(s)));ready=true;}
+async function setup(db){
+  if(ready)return;
+  await db.batch(SCHEMA.map(s=>db.prepare(s)));
+  // columns added after launch: each runs once; afterwards it fails with "duplicate column", which is fine
+  for(const m of BOARD_MIGRATIONS){try{await db.prepare(m).run();}catch(e){if(!/duplicate column/i.test(String(e&&e.message)))throw e;}}
+  ready=true;
+}
 const int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
 const pct=(a,b)=>Math.round(100*a/b);
 

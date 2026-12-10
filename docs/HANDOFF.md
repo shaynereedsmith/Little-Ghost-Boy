@@ -1,4 +1,4 @@
-# Little Ghost Boy — Handoff v2 (2026-12-08: lives, board hearts, feeding, home hub, board test)
+# Little Ghost Boy — Handoff v2 (2026-12-10: lives, board hearts, feeding, home hub, board test, characters)
 
 A retro, turn-based maze game for phones. Little Ghost Boy (Shayne's long-held character: a white spirit with no mouth
 and a green cape) collects every spark in a zone while monsters chase him, and the monsters move only when he does.
@@ -162,12 +162,15 @@ able to carry on without asking.
   gotN, the full count, beside the newest 10 names). The cards go away when the climb screen or the board closes
   (clearParade). The board test sometimes sends a crowd so the combined card shows.
   **Podium** (2026-12-10, like Meowdoku's): the board card shows the top 3 on gold, silver and bronze pedestals (2nd,
-  1st, 3rd), each with name, sparks, heart button and report flag, and the list continues from #4. No avatars to
-  pick yet, so other players are shown as a monster chosen from their player id (same every day; AVATARS in
-  13-daily-board.js) and you are always Little Ghost Boy. If Shayne adds avatar choices later, the server would
-  need to store them.
-  **Climb screen** (showClimb, like Meowdoku's, 2026-12-08): after any clear that moves you up the board (or puts you
-  on it), a full screen shows up to 7 rows around your new place; your row slides up from where you were while the
+  1st, 3rd), each with name, sparks, heart button and report flag, and the list continues from #4.
+  **Characters** (2026-12-10): each player stands on the podium as a character they pick with Change character on
+  the board card (Little Ghost Boy, the 7 monsters or Mush; free to change any time). The server stores it
+  (players.avatar, added by BOARD_MIGRATIONS in index.js setup; POST /v1/avatar; board rows and me carry avatar),
+  and the list must match AVATARS in both server/src/board.js and 13-daily-board.js. Players who haven't picked get
+  one of the 7 monsters from their player id (avatarOf), the same for everyone who sees them.
+  **Climb screen** (showClimb, like Meowdoku's, 2026-12-08; podium added 2026-12-10): after any clear that moves you
+  up the board (or puts you on it), a full screen shows the top-3 podium (hearts as counts, no buttons), then rows
+  from #4 around your new place (5 rows, 4 on short screens); climbing into the top 3, your pedestal rises up instead; your row slides up from where you were while the
   players you passed slide down a row, the heart cards float in above the title, then Tap to continue (then any
   other scene, then the clear card). It replaces the rank cheer scene (sceneForClear gets no rank then).
 - **Tips:** 16 contextual tips (10-tips.js), each shown a limited number of times (TIPS[id].max), at

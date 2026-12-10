@@ -470,3 +470,16 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 .pd-foot .rp{border:0;background:none;color:#7a5a3a;font:inherit;font-size:12px;cursor:pointer;padding:2px}
 .pd.me .pd-block{box-shadow:0 0 0 3px var(--hi) inset}
 .pd.me .pd-nm{color:var(--hi-ink)}
+/* picking your board character (avatarStep) */
+.av-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+.av-pick{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;border:3px solid var(--rule);border-radius:10px;background:#fff;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.av-pick.on{border-color:var(--frame);background:var(--hi)}
+.av-pic{width:56px;height:60px;image-rendering:pixelated}
+/* the podium on the climb screen */
+#climb .cl-podium{width:min(360px,100%);margin:0 0 6px}
+#climb .cl-podium .pd-block{border-color:#e0a85a;min-height:0;padding-bottom:4px}
+#climb .cl-podium .pd.p1 .pd-block{min-height:104px}#climb .cl-podium .pd.p2 .pd-block{min-height:90px}#climb .cl-podium .pd.p3 .pd-block{min-height:80px}
+#climb .cl-podium .pd-nm{color:#3a2a14}
+#climb .cl-podium .pd.me .pd-block{box-shadow:0 0 0 3px #ffe07a inset,0 0 18px rgba(255,224,122,.7)}
+#climb .cl-podium .pd.me.pop{animation:cl-pop .35s ease-out}
+#climb .cl-podium .pd-medal{border-color:#3a2a14}
