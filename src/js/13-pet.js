@@ -22,9 +22,24 @@ const fedToday=()=>!!(M.pet&&M.pet.last===dayKey(new Date()));
 // a clear (not practice): one step toward the next treat; returns the clear card's line
 function treatOnClear(){
   M.food=food();M.foodProg=(M.foodProg||0)+1;
-  if(M.foodProg>=TREAT_EVERY){M.foodProg=0;M.food=Math.min(FOOD_MAX,M.food+1);saveMeta();return 'You earned a treat for Little Ghost Boy! Feed him from the home screen.';}
+  S.treatProg=M.foodProg; // for the clear card's meter (TREAT_EVERY: a treat earned)
+  if(M.foodProg>=TREAT_EVERY){M.foodProg=0;M.food=Math.min(FOOD_MAX,M.food+1);saveMeta();return 'Treat earned! Feed him from the home screen.';}
   saveMeta();
-  const left=TREAT_EVERY-M.foodProg;return `${left} more ${left===1?'zone':'zones'} to his next treat.`;
+  return '';
+}
+// the clear card's treat meter (like Meowdoku's tuna can bar): one segment per zone toward the next treat, the
+// newest one filling in, the treat at the end (popping when it's earned)
+function treatMeter(prog){
+  const bar=el('div','treat-bar'),got=prog>=TREAT_EVERY;
+  bar.setAttribute('aria-label',got?'Treat earned!':`${prog} of ${TREAT_EVERY} zones to the next treat`);
+  for(let i=0;i<TREAT_EVERY;i++){
+    const s=el('span','tb-seg'+(i<prog-1?' on':''));
+    if(i===prog-1){const f=el('i');s.appendChild(f);setTimeout(()=>s.classList.add('on'),500);}
+    bar.appendChild(s);
+  }
+  const t=iconImg(ICON.treat);t.className='tb-treat';bar.appendChild(t);
+  if(got)setTimeout(()=>t.classList.add('pop'),1100);
+  return bar;
 }
 const giftText=g=>g.acorns?`${g.acorns} spirits`:ITEM_IDS.every(k=>g[k]===1)?'one of every skill':rewardText(g);
 // the home screen's panel: his happiness, the Feed button, the treat count, and the hub buttons

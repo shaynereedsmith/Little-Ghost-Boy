@@ -484,3 +484,12 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 #climb .cl-podium .pd.me.pop{animation:cl-pop .35s ease-out}
 #climb .cl-podium .pd-medal{border-color:#3a2a14}
 @media (max-width:360px){.av-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* the clear card's treat meter (treatMeter) */
+.treat-bar{display:flex;align-items:center;justify-content:center;gap:4px;margin:10px auto 2px}
+.tb-seg{position:relative;width:34px;height:12px;border-radius:6px;background:var(--rule);overflow:hidden}
+.tb-seg.on{background:#f39a2a}
+.tb-seg i{position:absolute;inset:0;background:#f39a2a;transform:scaleX(0);transform-origin:left;transition:transform .55s ease-out}
+.tb-seg.on i{transform:scaleX(1)}
+.tb-treat{width:30px;height:30px;margin-left:4px;image-rendering:pixelated}
+.tb-treat.pop{animation:tb-pop .5s ease-out}
+@keyframes tb-pop{0%{transform:scale(1)}40%{transform:scale(1.5) rotate(-8deg)}100%{transform:scale(1)}}
