@@ -109,13 +109,13 @@ const Board=(()=>{
   /* the top 3 on pedestals (like Meowdoku's): 2nd, 1st, 3rd from the left, 1st tallest, each standing as the
      character they picked (AVATARS, the same list as the server's; Change character on the board). Players who
      haven't picked one get a character chosen from their player id, so it stays the same every day */
-  const AVATARS=['lgb','windego','skelerbell','blobfish','thumper','slyclops','shifter','lurker','mush'];
+  const AVATARS=['lgb','windego','skelerbell','blobfish','thumper','slyclops','shifter','lurker'];  // no bosses: they're too big
   const AVATAR_NAMES={lgb:'Little Ghost Boy',windego:'Windego',skelerbell:'Skelerbell',blobfish:'Blobfish',thumper:'Thumper',
-    slyclops:'Slyclops',shifter:'Shifter',lurker:'Lurker',mush:'Mush'};
+    slyclops:'Slyclops',shifter:'Shifter',lurker:'Lurker'};
   function avatarOf(r){
     if(r.avatar&&AVATARS.includes(r.avatar))return r.avatar;
     // the default comes from the 7 monsters only (as before picking existed), so nobody's default changes
-    const pool=AVATARS.slice(1,8);
+    const pool=AVATARS.slice(1);
     let h=0;for(const ch of String(r.id||(r.me&&player&&player.id)||r.name))h=(h*31+ch.charCodeAt(0))>>>0;return pool[h%pool.length];
   }
   // a 28x30 picture of a character's first frame, cropped around the figure (feet on the bottom edge)
@@ -123,7 +123,6 @@ const Board=(()=>{
     const c=document.createElement('canvas');c.width=28;c.height=30;c.className=cls||'pd-av';
     const g=c.getContext('2d');g.imageSmoothingEnabled=false;
     if(key==='lgb'){const im=IMG.lgb_big;if(im)g.drawImage(im,17,19,28,30,0,0,28,30);}
-    else if(key==='mush'){const im=IMG.mush;if(im)g.drawImage(im,0,0,32,48,4,0,20,30);}
     else{const im=IMG[key];if(im)g.drawImage(im,10,3,28,30,0,0,28,30);}
     return c;
   }
@@ -221,7 +220,7 @@ const Board=(()=>{
     body.appendChild(pz);
     const acts=el('div','acts');acts.style.display='flex';acts.style.gap='6px';
     const cn=smallBtn(nameUnlocked()?'Change name':'🔒 Change name',()=>nameUnlocked()?nameStep(false):nameLocked());
-    acts.append(smallBtn('Change character',avatarStep),cn,smallBtn('Delete my board data',confirmDelete));
+    acts.append(smallBtn(nameUnlocked()?'Change character':'🔒 Change character',()=>nameUnlocked()?avatarStep():nameLocked('character')),cn,smallBtn('Delete my board data',confirmDelete));
     body.appendChild(acts);
     openOverlay({title:'Daily board',body,buttons:[{label:'Close',primary:true,fn:done}]});
   }
@@ -243,10 +242,11 @@ const Board=(()=>{
     openOverlay({title:first?'Join the daily board':'Change your name',body,buttons:[{label:first?'Not now':'Back',fn:first?done:()=>open()}]});
     setTimeout(()=>inp.focus({preventScroll:true}),60);
   }
-  function nameLocked(){
+  // name and character changes both open up with the 7-day daily-reward streak (nameUnlocked)
+  function nameLocked(what){
     const d=streakNow();
-    openOverlay({title:'Change your name',
-      text:`You can change your name after a 7-day streak: collect the daily reward 7 days in a row. ${d?`You’re on day ${d} of 7.`:'Start your streak today!'}`,
+    openOverlay({title:what==='character'?'Pick your character':'Change your name',
+      text:`You can ${what==='character'?'pick your character':'change your name'} after a 7-day streak: collect the daily reward 7 days in a row. ${d?`You’re on day ${d} of 7.`:'Start your streak today!'}`,
       buttons:[{label:'Back',primary:true,fn:()=>open()}]});
   }
   function confirmDelete(){

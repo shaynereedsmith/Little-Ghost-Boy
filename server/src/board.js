@@ -31,7 +31,7 @@ const MAX_BATCH = 600;
 const HEARTS_PER_DAY = 30, GOT_MAX = 10;
 // the characters a player can pick to stand for them on the board (the game's sprites); none picked: the game
 // chooses one from the player id
-export const AVATARS = ['lgb', 'windego', 'skelerbell', 'blobfish', 'thumper', 'slyclops', 'shifter', 'lurker', 'mush'];
+export const AVATARS = ['lgb', 'windego', 'skelerbell', 'blobfish', 'thumper', 'slyclops', 'shifter', 'lurker'];
 // added after launch: index.js runs these once each, ignoring "duplicate column" (they can't go in a batch)
 export const BOARD_MIGRATIONS = ['ALTER TABLE players ADD COLUMN avatar TEXT'];
 

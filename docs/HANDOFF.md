@@ -164,7 +164,8 @@ able to carry on without asking.
   **Podium** (2026-12-10, like Meowdoku's): the board card shows the top 3 on gold, silver and bronze pedestals (2nd,
   1st, 3rd), each with name, sparks, heart button and report flag, and the list continues from #4.
   **Characters** (2026-12-10): each player stands on the podium as a character they pick with Change character on
-  the board card (Little Ghost Boy, the 7 monsters or Mush; free to change any time). The server stores it
+  the board card (Little Ghost Boy or the 7 monsters; no bosses, they're too big). Like Change name, it unlocks with
+  the 7-day daily-reward streak (nameUnlocked; locked: 🔒 and an explainer card); after that, free to change. The server stores it
   (players.avatar, added by BOARD_MIGRATIONS in index.js setup; POST /v1/avatar; board rows and me carry avatar),
   and the list must match AVATARS in both server/src/board.js and 13-daily-board.js. Players who haven't picked get
   one of the 7 monsters from their player id (avatarOf), the same for everyone who sees them.
