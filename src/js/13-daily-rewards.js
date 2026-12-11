@@ -22,7 +22,13 @@ function rewardText(r){
   for(const id of ITEM_IDS)if(r[id])parts.push(`${r[id]} ${ITEMS[id].name}`);
   return parts.join(', ');
 }
-function maybeDaily(then){const st=dailyState();if(!st){if(then)then();return;}overHome=true;showDaily(st,()=>{overHome=false;if(then)then();});}
+/* the daily reward, on the way into the game from the home screen: prep sets the level up first (during the cut), so
+   the reward card sits over the level, and then() (its intro) runs once the reward is collected */
+function maybeDaily(then,prep){
+  if(prep)prep();
+  const st=dailyState();if(!st){if(then)then();return;}
+  overHome=false;showDaily(st,()=>{if(then)then();});
+}
 function showDaily(st,then){
   const grid=el('div','daily');
   DAILY.forEach((r,i)=>{

@@ -77,7 +77,8 @@ able to carry on without asking.
   only charge lanes and worms' next tiles are marked), Boo blast (sends monsters within 2 tiles home; Shayne's art). Shop prices 40/60/80 spirits; an ad gives
   3 of a skill. Spirit packs $0.99/100, $4.99/550, $9.99/1200. **Ads and purchases are still simulated.**
 - **Daily rewards:** 7-day streak by calendar day: 10 spirits, 3 Slash, 50 spirits, 3 Vanish, 100 spirits, 3 Boo blast,
-  3 of each; missing a day restarts at day 1. Its card shows on Continue (maybeDaily).
+  3 of each; missing a day restarts at day 1. Its card shows on Start/Continue (maybeDaily) after
+  the cut transition, over the level (already set up: newGame(true) holds the intro), then the zone intro plays.
 - **Board name changes** (2026-12-08, like ArithmaFish): the name picked when joining the daily board is free, but
   Change name stays locked (🔒, with "You're on day N of 7") until the player collects a day-7 daily reward once;
   then M.nameFree is set for good. Client-side only (deleting board data and rejoining picks a new first name, at
@@ -91,7 +92,7 @@ able to carry on without asking.
   Shayne may grow this into a bigger system (food types, eating animation, cosmetics).
 - **Home screen hub:** the title screen holds the Daily board button (red dot when a prize waits); the board's trophy
   left the top bar to make room for the back button. (A Settings button was tried and dropped: the pause menu has it
-  all.) Cards opened from home (the board and its steps, the daily reward) sit over the dimmed home scene, not the
+  all.) Cards opened from home (the board and its steps) sit over the dimmed home scene, not the
   game board (overHome in 12-screens-and-shop.js, .homebg).
 - **Sharing** (12-share.js, 2026-12-09, set up like ArithmaFish's): a Share button on the zone-clear card and the
   boss-win card (never on losing; card buttons with `stay: true` keep the card open). A short, cute line picked at

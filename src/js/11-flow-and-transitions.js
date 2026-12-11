@@ -1,5 +1,6 @@
 /* ---------- flow ---------- */
-function newGame(){const prev=S&&!S.preview?S.skin:null;S=makeZone(1);S.skin=pickSkin(prev);startZone();}
+// hold: set the zone up on screen but wait to start its intro (zoneIntro), e.g. while the daily reward is shown
+function newGame(hold){const prev=S&&!S.preview?S.skin:null;S=makeZone(1);S.skin=pickSkin(prev);startZone(hold);}
 function celebrate(){
   cinematic=true;Snd.play('fanfare');Snd.duck(2.2);burstConfetti();
   S.enemies.forEach((e,i)=>setTimeout(()=>{
@@ -82,8 +83,12 @@ async function nextZone(to){
   $('iris').style.display='none';$('blocker').style.display='none';cinematic=false;changingZone=false;
   if(!introIfNew())roundIntro();
 }
-function startZone(){
+function startZone(hold){
   pending=null;hiddenEnemies.clear();heroHidden=true;save();fit();updHud();danger=[];
+  if(hold){S.enemies.forEach(e=>hiddenEnemies.add(e));return;}
+  zoneIntro();
+}
+function zoneIntro(){
   if(!introIfNew())roundIntro();
   if(S.swarm&&!S.practice)swarmBanner(`${INFO[S.swarm][0]} swarm!`);
 }
