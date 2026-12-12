@@ -162,7 +162,7 @@ const Board=(()=>{
     const opened=()=>{
       cv.classList.add('gone');stage.classList.add('burst');hint.textContent='Your prize!';reveal(1);
       acts.innerHTML='';
-      const c=smallBtn('Collect',close),dbl=smallBtn('▶ Double it',()=>{
+      const c=smallBtn('Collect',close),dbl=smallBtn(adFree()?'Double it!':'▶ Double it',()=>{
         wrap.style.display='none';
         watchAd(`the prize again (${pr.label})`,doubled,()=>{wrap.style.display='';});
       },true);

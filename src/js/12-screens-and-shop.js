@@ -225,6 +225,7 @@ function openHearts(){
 }
 function afterOverlay(){if(S&&!S.preview&&S.mode!=='play')resume();}
 function watchAd(reward,onDone,onCancel){
+  if(adFree()){Snd.play('reward');onDone();return;} // Remove ads bought: the reward at once (12-purchases.js)
   let n=5;
   const note=el('p','ad-note');note.textContent='Prototype: ads are simulated, so this is just a short wait.';
   openOverlay({title:'Ad break',text:`A short video ad would play here. Your reward: ${reward}.`,body:note,
@@ -247,9 +248,10 @@ function openShop(msg){
     const buy=smallBtn(`${it.price} spirits`,()=>{
       if(M.acorns<it.price)return;Snd.play('coin');M.acorns-=it.price;M.inv[id]++;saveMeta();updHud();openShop(`Bought 1 ${lower}.`);},true);
     buy.disabled=M.acorns<it.price;
-    acts.append(smallBtn(`Ad: +${SKILL_AD}`,()=>watchAd(`${SKILL_AD} ${lower}`,()=>{M.inv[id]+=SKILL_AD;saveMeta();updHud();openShop(`Added ${SKILL_AD} ${lower}.`);})),buy);
+    acts.append(smallBtn(adFree()?`Free: +${SKILL_AD}`:`Ad: +${SKILL_AD}`,()=>watchAd(`${SKILL_AD} ${lower}`,()=>{M.inv[id]+=SKILL_AD;saveMeta();updHud();openShop(`Added ${SKILL_AD} ${lower}.`);})),buy);
     row.append(iconImg(ICON[id]),info,acts);body.appendChild(row);
   });
+  noAdsSection(body);
   const h2=el('h2');h2.textContent='Spirits';body.appendChild(h2);
   PACKS.forEach(pk=>{
     const row=el('div','shop-row'),info=el('div'),name=el('div','name'),acts=el('div','acts');

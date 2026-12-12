@@ -553,3 +553,4 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 /* the boss board's Today / This week tabs (Board.bossBoard) */
 .lb-tabs{display:flex;gap:6px;justify-content:center;margin:0 0 6px}
 .lb-tabs .btn.on{background:var(--frame);color:#fff}
+.shop-restore{display:block;margin:6px auto 0;flex:none;opacity:.8}

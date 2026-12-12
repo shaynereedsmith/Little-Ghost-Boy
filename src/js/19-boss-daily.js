@@ -3,8 +3,8 @@
    time), with the fight's luck seeded from the day (seedLuck, grand in 02) so everyone gets the same fight. Scored
    like golf: the fewest turns to win, against par (BOSS_PAR); a loss doesn't score. Skills come only from the field
    (bossBegin empties the inventory for the fight; the real one is untouched, as saveMeta is off in boss fights).
-   The first try each day is free; more tries cost an ad (watchAd, the simulated ad for now), unless adFree() (a
-   future no-ads purchase). Tries live in their own key (lgb-boss-v1), counted when a fight starts, so reloading
+   The first try each day is free; more tries cost an ad (watchAd, the simulated ad for now), unless adFree() (the
+   Remove ads purchase, 12-purchases.js: then they're free). Tries live in their own key (lgb-boss-v1), counted when a fight starts, so reloading
    doesn't give a free try. Best scores go to the server (Board.bossScore; server/src/boss.js), which keeps each
    player's best a day, ranks the week by golf totals (a missed day counts +BOSS_MISS) and gives the week's top 3
    a prize (WEEK_PRIZES, the gift screen). BOSS_ORDER and BOSS_PAR must match server/src/boss.js. */
@@ -12,7 +12,6 @@ const BOSS_ORDER=['mush','thumper','blob'],BOSS_PAR={mush:45,thumper:40,blob:40}
 const DKEY='lgb-boss-v1';
 const dailyMode=()=>new URLSearchParams(location.search).get('daily')==='boss';
 const dayBoss=day=>BOSS_ORDER[Math.floor(Date.parse(day+'T12:00:00Z')/864e5)%BOSS_ORDER.length];
-const adFree=()=>!!M.noAds; // a future "no ads" purchase: extra tries (and other ad rewards) without the ad
 function dailyLoad(){
   let d=null;try{d=JSON.parse(storeGet(DKEY));}catch(e){}
   const day=Board.dayNow();

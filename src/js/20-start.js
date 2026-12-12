@@ -18,6 +18,7 @@ Promise.all(Object.entries(ASSETS).map(([k,src])=>new Promise(res=>{const i=new 
   if(heroHidden&&S.mode==='play')S.enemies.forEach(e=>hiddenEnemies.add(e));
   paintTitleHero();fit();updHud();computeDanger();showTitle();
   if(!S.practice)Board.init();
+  Store.init(); // the Remove ads purchase, checked with the app store (12-purchases.js; nothing on the web)
   if(S.boss)bossTest={inv:M.inv};
   requestAnimationFrame(render);
 });

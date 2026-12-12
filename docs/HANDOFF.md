@@ -178,6 +178,14 @@ able to carry on without asking.
   (Board.countdown, worked out from TZ on the device). The last 30 minutes (FINAL_MS) are the endgame: it turns red
   ("Final minutes!"; no pulsing, Shayne prefers just the colour), the home Daily board button shows the time left, and the climb screen shows it too.
   Try it: ?try=board&ends=20 (the day ends 20 minutes after the page opens).
+  **Remove ads purchase** (2026-12-12; 12-purchases.js): one non-consumable product,
+  com.shaynereedsmith.littleghostboy.noads, through @capgo/native-purchases (StoreKit 2 / Google Play Billing; no
+  server). Owning it makes watchAd give every reward at once (boss tries, Double it, skills, lives; daily limits stay).
+  Kept in its own key lgb-noads-v1 (never in the save/meta keys), re-checked with the store at launch (Store.init)
+  and by Restore purchases in the shop. Price comes from the store. Web: "Available in the apps"; ?iap=test
+  simulates buying. Store setup still to do by Shayne: create the product with that exact id in App Store Connect
+  (Non-Consumable) and Google Play Console (one-time product), add the In-App Purchase capability in Xcode, and test
+  with sandbox / license testers. No receipt check on a server yet (fine for a small ad-free unlock).
   **Daily boss challenge** (2026-12-12; 19-boss-daily.js, server/src/boss.js): a Daily boss button on the home
   screen (under Start; shows your best today) opens ?daily=boss. Today's boss rotates mush/thumper/blob by day
   (BOSS_ORDER) and the fight's luck is seeded from the day (grand/grnd in 02: pickups, shuffle, monster wandering,
