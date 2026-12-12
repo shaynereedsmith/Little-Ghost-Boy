@@ -68,6 +68,7 @@ function bossButtons(){
     {label:'Back to my game',fn:backToGame}];
 }
 function bossTitle(){
+  if(S.daily)return dailyTitle();
   const B=BOSSES[S.boss.id];
   openOverlay({title:B.name,showHero:true,
     text:B.line+` You can take ${BOSS_LIFE} hits and hold one of each skill. (A test: nothing is saved.)`,
@@ -75,12 +76,14 @@ function bossTitle(){
   const tag=el('p','build-tag');tag.textContent='Version '+BUILD;ovActions.appendChild(tag);
 }
 function bossLostCard(){
+  if(S.daily)return dailyLost();
   const b=S.boss;
   openOverlay({title:'Knocked out!',
     text:`${BOSSES[b.id].name} still had ${b.hp} of ${b.max} health left after ${b.turns} turns. You used ${b.skills} ${b.skills===1?'skill':'skills'}.`,
     buttons:bossButtons()});
 }
 function bossWonCard(){
+  if(S.daily)return dailyWon();
   const b=S.boss;
   openOverlay({title:'Boss defeated!',
     text:`You beat ${BOSSES[b.id].name} in ${b.turns} turns, using ${b.skills} ${b.skills===1?'skill':'skills'} and taking ${b.hits} ${b.hits===1?'hit':'hits'}.`,
@@ -110,9 +113,9 @@ function bossSpawnPickup(id){
   if(!free.length)return;
   if(!id){ // a random kind, preferring ones he isn't already holding
     const ws=BOSS_PICKUPS.weights.filter(([k])=>!bossFull(k)),pool=ws.length?ws:BOSS_PICKUPS.weights,tot=pool.reduce((a,c)=>a+c[1],0);
-    let r=rnd(tot);for(const [k,w] of pool){if(r<w){id=k;break;}r-=w;}
+    let r=grnd(tot);for(const [k,w] of pool){if(r<w){id=k;break;}r-=w;}
   }
-  const [x,y]=free[rnd(free.length)];b.pickups.push([x,y,id]);
+  const [x,y]=free[grnd(free.length)];b.pickups.push([x,y,id]);
 }
 function bossPickup(){
   const b=S.boss,p=S.player,i=b.pickups.findIndex(q=>q[0]===p.x&&q[1]===p.y);
@@ -352,7 +355,7 @@ function bossDraw(now,L){
    b.st: walk (b.n steps left) | cast (P1: mark the block) | wait (b.n turns) | ring (mark the ring) | ringwait |
    volley (b.n blocks left) */
 function mushBlock(){ // a 2x2 block with the hero in it (which corner he's in is random)
-  const p=S.player,ox=p.x-(Math.random()<0.5?1:0),oy=p.y-(Math.random()<0.5?1:0),t=[];
+  const p=S.player,ox=p.x-(grand()<0.5?1:0),oy=p.y-(grand()<0.5?1:0),t=[];
   for(let y=oy;y<oy+2;y++)for(let x=ox;x<ox+2;x++)if(bOpen(x,y)&&!bossAt(x,y))t.push([x,y]);
   return t;
 }

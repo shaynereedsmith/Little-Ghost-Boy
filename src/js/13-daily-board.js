@@ -15,6 +15,14 @@ const BOARD_PRIZES=[
   {acorns:75,inv:{punch:3,vanish:3,blast:3},label:'75 spirits + 3 of every skill'}
 ];
 const PLACE=['1st','2nd','3rd'];
+// the daily boss challenge's weekly prizes (the top 3 of the week's golf totals; 19-boss-daily.js)
+const WEEK_PRIZES=[
+  {acorns:600,inv:{punch:5,vanish:5,blast:5},label:'600 spirits + 5 of every skill'},
+  {acorns:400,inv:{punch:5,vanish:5,blast:5},label:'400 spirits + 5 of every skill'},
+  {acorns:250,inv:{punch:5,vanish:5,blast:5},label:'250 spirits + 5 of every skill'}
+];
+// golf scores: -3, E (even par), +2
+const golf=n=>n===0?'E':n>0?'+'+n:'−'+(-n);
 const Board=(()=>{
   const PKEY='lgb-player-v1',QKEY='lgb-board-v1',TZ='America/New_York';
   // ?try=board: a pretend board (mockApi below) with made-up players, for seeing the climb and the hearts. Nothing
@@ -112,9 +120,10 @@ const Board=(()=>{
     then=then||(()=>{});
     if(!on()||!player||!navigator.onLine)return then();
     if(checkedDay!==dayNow())await Promise.race([checkPrizes(),wait(2500)]);
-    const p=results&&results.pending&&results.pending.find(x=>!prizeSeen.has(x.day));
+    const all=results?[...(results.pending||[]),...(results.weekPending||[])]:[],key=x=>x.week?'w'+x.week:x.day;
+    const p=all.find(x=>!prizeSeen.has(key(x)));
     if(!p||document.querySelector('.gift-screen'))return then();
-    prizeSeen.add(p.day);prizeCard(p,()=>prizeGate(then)); // the next day's prize, if any, straight after
+    prizeSeen.add(key(p));prizeCard(p,()=>prizeGate(then)); // the next day's prize, if any, straight after
   }
   /* a podium prize (like Meowdoku's): that day's top 3 on their pedestals, a gift to tap open (GIFT_TAPS taps), the
      prize popping out, then Collect or watch an ad to double it. The prize is claimed (and added) as the gift bursts;
@@ -122,12 +131,13 @@ const Board=(()=>{
      art arrives */
   const GIFT_TAPS=3;
   function prizeCard(p,then){
-    const pr=BOARD_PRIZES[p.place],d=new Date(p.day+'T12:00:00Z').toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});
+    // p.week: a weekly boss prize (the week's Monday; scores are golf totals), else a daily sparks prize
+    const wk=!!p.week,pr=(wk?WEEK_PRIZES:BOARD_PRIZES)[p.place],d=new Date((p.week||p.day)+'T12:00:00Z').toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});
     const wrap=el('div','gift-screen'),title=el('h2','cl-title'),sub=el('p','cl-sub');
-    title.textContent=p.place===0?'Number one!':`You came ${PLACE[p.place]}!`;
-    sub.textContent=`${d}  ·  ${p.w.toLocaleString()} sparks`;
+    title.textContent=wk?(p.place===0?'Boss champion!':`${PLACE[p.place]} on the boss board!`):p.place===0?'Number one!':`You came ${PLACE[p.place]}!`;
+    sub.textContent=wk?`Week of ${d}  ·  ${golf(p.total)}`:`${d}  ·  ${p.w.toLocaleString()} sparks`;
     wrap.append(title,sub);
-    if(p.top&&p.top.length){const pod=podium(p.top,true);pod.classList.add('cl-podium');wrap.appendChild(pod);}
+    if(p.top&&p.top.length){const pod=podium(p.top,true,wk?r=>golf(r.total):null);pod.classList.add('cl-podium');wrap.appendChild(pod);}
     const stage=el('div','gift-stage'),cv=document.createElement('canvas');cv.width=cv.height=40;cv.className='gift';
     const hint=el('p','gift-hint');hint.textContent='Tap to open!';
     const out=el('div','gift-out'),acts=el('div','gift-acts');
@@ -165,15 +175,18 @@ const Board=(()=>{
       if(taps<GIFT_TAPS){hint.textContent=taps===1?'Again!':'One more!';return;}
       // last tap: claim it, then burst
       busy=true;hint.textContent='…';
-      let r=null;try{r=await api('/v1/claim',{day:p.day});}catch(e){}
+      let r=null;try{r=await api('/v1/claim',wk?{week:p.week}:{day:p.day});}catch(e){}
       busy=false;
       if(!r||!r.ok){
         taps=0;drawGift(cv,0);hint.textContent='Couldn’t open it. Check your connection and try again later.';
         acts.innerHTML='';acts.appendChild(smallBtn('OK',close,true));return;
       }
       M.acorns+=pr.acorns;for(const k in pr.inv)M.inv[k]+=pr.inv[k];saveMeta();updHud();
-      results.pending=results.pending.filter(x=>x!==p);results.podiums=(results.podiums||0)+1;
-      const n=results.podiums;sub.textContent=n>1?`Podium finish #${n}!`:'Your first podium finish!';
+      if(wk){results.weekPending=(results.weekPending||[]).filter(x=>x!==p);sub.textContent='Your weekly boss prize!';}
+      else{
+        results.pending=results.pending.filter(x=>x!==p);results.podiums=(results.podiums||0)+1;
+        const n=results.podiums;sub.textContent=n>1?`Podium finish #${n}!`:'Your first podium finish!';
+      }
       Snd.play('boom');Snd.play('fanfare');burstConfetti();opened();
     };
   }
@@ -240,15 +253,17 @@ const Board=(()=>{
     openOverlay({title:'Your character',body,buttons:[{label:'Back',primary:true,fn:()=>open()}]});
   }
   // static: for the climb screen (counts instead of heart buttons, no report flags)
-  function podium(top,stat){
+  // fmt(r): the score to show (the boss boards' golf scores); without it, sparks and hearts
+  function podium(top,stat,fmt){
     const box=el('div','podium');
     for(const place of [1,0,2]){
       const r=top[place],col=el('div','pd p'+(place+1)+(r&&r.me?' me':''));
       if(r){
         const nm=el('div','pd-nm'),sc=el('div','pd-sc');
-        nm.textContent=r.me?'You':r.name;sc.textContent=r.w.toLocaleString();
+        nm.textContent=r.me?'You':r.name;sc.textContent=fmt?fmt(r):r.w.toLocaleString();
         const foot=el('div','pd-foot');
-        if(stat){const hb=el('span','hb'),n=el('span');n.textContent=r.hearts||0;hb.append(iconImg(r.hearts?ICON.heart:ICON.heartEmpty),n);foot.appendChild(hb);}
+        if(fmt){}
+        else if(stat){const hb=el('span','hb'),n=el('span');n.textContent=r.hearts||0;hb.append(iconImg(r.hearts?ICON.heart:ICON.heartEmpty),n);foot.appendChild(hb);}
         else foot.appendChild(heartBtn(r));
         if(!stat&&!r.me&&r.id){const rp=el('button','rp');rp.textContent='⚑';rp.title='Report this name';rp.setAttribute('aria-label','Report '+r.name);rp.onclick=()=>confirmReport(r);foot.appendChild(rp);}
         col.append(avatar(r));
@@ -412,11 +427,66 @@ const Board=(()=>{
       return {pending:[{day:new Date(Date.now()-864e5).toISOString().slice(0,10),place:pz-1,w,top:top.slice(0,3)}],podiums:3};
     }
     if(path==='/v1/claim'){MB.claimed=true;return {ok:true};}
+    // ?daily=boss&try=board: a pretend boss board (today and the week)
+    if(path==='/v1/boss'){
+      const day=dayNow(),par=BOSS_PAR[dayBoss(day)];
+      if(body){if(!MB.boss||body.turns<MB.boss.turns)MB.boss={turns:body.turns,lives:body.lives};}
+      const rows=MB.rows.slice(0,12).map((r,i)=>({id:r.id,name:r.name,avatar:r.avatar||null,turns:par-6+i*2+(i%3),lives:3-(i%3)}));
+      if(MB.boss)rows.push({id:'me',me:true,name:MB.me.name,avatar:MB.me.avatar||null,...MB.boss});
+      rows.sort((a,b)=>a.turns-b.turns||b.lives-a.lives);
+      const wk=MB.rows.slice(0,12).map((r,i)=>({id:r.id,name:r.name,avatar:r.avatar||null,total:-9+i*3,days:5}));
+      wk.push({id:'me',me:true,name:MB.me.name,avatar:MB.me.avatar||null,total:MB.boss?MB.boss.turns-par+30:null,days:MB.boss?1:0});
+      const wks=wk.filter(r=>r.total!=null).sort((a,b)=>a.total-b.total),place=rows.findIndex(r=>r.me),wplace=wks.findIndex(r=>r.me);
+      if(body)return {ok:true,best:MB.boss,place};
+      return {day,boss:dayBoss(day),par,players:rows.length,top:rows,me:{place,...(MB.boss||{})},
+        week:{start:day,players:wks.length,top:wks,me:{place:wplace,total:wplace>=0?wks[wplace].total:null}}};
+    }
     if(path==='/v1/random-name')return {name:'Misty Wisp'};
     return {ok:true};
   }
   const prizeWaiting=()=>!!(results&&results.pending&&results.pending.length);
-  return {spark,push,open,today,init,on,rankCheck,takeGot,prizeWaiting,podium,prizeGate,countdown,msLeft,FINAL_MS,clock};
+
+  /* ----- the daily boss challenge's server side (the fight itself is 19-boss-daily.js) ----- */
+  async function bossScore(body){
+    if(!on())return null;
+    try{await ensurePlayer();return await api('/v1/boss',body);}catch(e){return null;}
+  }
+  // the boss board: today's ranking (fewest turns) and this week's golf totals, each with the podium and a countdown
+  async function bossBoard(back,tab){
+    tab=tab||'day';const goBack=()=>(back||afterOverlay)();
+    let b=null;
+    if(on())try{await ensurePlayer();b=await api('/v1/boss');}catch(e){}
+    if(!b||!b.top){openOverlay({title:'Boss board',text:on()?'Couldn’t load the boss board. Check your connection and try again.':'The boss board needs a connection.',buttons:[{label:'Back',primary:true,fn:goBack}]});return;}
+    const body=el('div','lb'),tabs=el('div','lb-tabs');
+    for(const [k,label] of [['day','Today'],['week','This week']]){const t=smallBtn(label,()=>bossBoard(back,k));if(k===tab)t.classList.add('on');tabs.appendChild(t);}
+    body.appendChild(tabs);
+    const day=tab==='day',par=b.par,rows=day?b.top:b.week.top,me=day?b.me:b.week.me;
+    const fmt=day?r=>`${r.turns} (${golf(r.turns-par)})`:r=>golf(r.total);
+    const cd=countdown();
+    if(!day){ // the week ends Sunday night: whole days left plus today's countdown
+      const wd=(new Date(b.day+'T12:00:00Z').getUTCDay()+6)%7,left=6-wd,lab=cd.querySelector('.lt-lab');
+      const tick=()=>{if(left>0){cd.classList.remove('final');lab.textContent='This week ends in';cd.querySelector('.lt-t').textContent=`${left}d ${clock(msLeft())}`;}else lab.textContent=lab.textContent.replace('Today’s board','The week');};
+      tick();const iv=setInterval(()=>{if(!cd.isConnected){clearInterval(iv);return;}tick();},1000);
+    }
+    const sub=el('p','lb-note');
+    sub.textContent=day
+      ?(me.place>=0?`You’re #${me.place+1} with ${me.turns} turns (${golf(me.turns-par)}). Par is ${par}.`:`Beat today’s boss to get on the board. Par is ${par}.`)
+      :(me.place>=0?`You’re #${me.place+1} this week at ${golf(me.total)}.`:'Beat a daily boss to get on this week’s board.')+' Each missed day counts +10.';
+    body.append(cd,sub);
+    if(rows.length){body.appendChild(podium(rows.slice(0,3),true,fmt));}
+    const list=el('div','lb-list');
+    rows.slice(3).forEach((r,i)=>{
+      const e=el('div','lb-row'+(r.me?' me':'')),pl=el('span','pl'),nm=el('span','nm'),sc=el('span','sc');
+      pl.textContent=i+4;nm.textContent=r.me?'You':r.name;sc.textContent=fmt(r);e.append(pl,nm,sc);list.appendChild(e);
+    });
+    if(me.place>=rows.length){const e=el('div','lb-row me'),pl=el('span','pl'),nm=el('span','nm'),sc=el('span','sc');pl.textContent=me.place+1;nm.textContent='You';sc.textContent=fmt(me);e.append(pl,nm,sc);list.appendChild(e);}
+    if(list.children.length)body.appendChild(list);
+    const note=el('p','lb-note');
+    note.textContent=`Everyone fights the same boss each day. Fewest turns wins; ties go to more lives left. The week adds up your days against par, and the top 3 win ${WEEK_PRIZES[0].label} (1st), ${WEEK_PRIZES[1].acorns} (2nd) or ${WEEK_PRIZES[2].acorns} spirits (3rd), with 5 of every skill.`;
+    body.appendChild(note);
+    openOverlay({title:'Boss board',body,buttons:[{label:'Back',primary:true,fn:goBack}]});
+  }
+  return {spark,push,open,today,init,on,rankCheck,takeGot,prizeWaiting,podium,prizeGate,countdown,msLeft,FINAL_MS,clock,dayNow,bossScore,bossBoard,golf};
 })();
 
 /* hearts from other players float across the top of the screen, right to left, one card each (like Meowdoku's).

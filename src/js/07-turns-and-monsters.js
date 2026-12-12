@@ -161,7 +161,7 @@ function wander(e,taken){
   if(!free.length)return null;
   const fwd=free.filter(o=>!isReverse(e,o)),list=fwd.length?fwd:free;
   const straight=list.find(o=>o[2]===e.dir[0]&&o[3]===e.dir[1]);
-  if(straight&&Math.random()<0.5)return straight;
+  if(straight&&grand()<0.5)return straight;
   return list[0];
 }
 // while Little Ghost Boy is vanished, monsters have lost him: they never step closer, and
@@ -171,7 +171,7 @@ function lost(e,dP,taken){
   const opts=shuffle(options(e)).filter(o=>!taken.has(o[0]+o[1]*W)&&!(o[0]===p.x&&o[1]===p.y)&&dP[o[0]+o[1]*W]>=here);
   if(!opts.length)return null;
   const fwd=opts.filter(o=>!isReverse(e,o));
-  return (fwd.length&&Math.random()<0.7?fwd:opts)[0];
+  return (fwd.length&&grand()<0.7?fwd:opts)[0];
 }
 function ambushTarget(e,dP){
   const p=S.player;if(dP[e.x+e.y*S.W]<=4)return null;

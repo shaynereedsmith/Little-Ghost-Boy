@@ -178,6 +178,18 @@ able to carry on without asking.
   (Board.countdown, worked out from TZ on the device). The last 30 minutes (FINAL_MS) are the endgame: it turns red
   ("Final minutes!"; no pulsing, Shayne prefers just the colour), the home Daily board button shows the time left, and the climb screen shows it too.
   Try it: ?try=board&ends=20 (the day ends 20 minutes after the page opens).
+  **Daily boss challenge** (2026-12-12; 19-boss-daily.js, server/src/boss.js): a Daily boss button on the home
+  screen (under Start; shows your best today) opens ?daily=boss. Today's boss rotates mush/thumper/blob by day
+  (BOSS_ORDER) and the fight's luck is seeded from the day (grand/grnd in 02: pickups, shuffle, monster wandering,
+  Mush's bombs; looks still use Math.random), so everyone gets the same fight. Golf: fewest turns to win vs par
+  (BOSS_PAR 45/40/40: placeholders, tune once real scores come in); ties go to more lives left. Skills only from the
+  field. First try a day is free; more tries cost the simulated ad (watchAd); adFree() (M.noAds) is the hook for a
+  future no-ads purchase. Tries are kept in lgb-boss-v1 and counted when a fight starts. The server keeps each
+  player's best a day (POST/GET /v1/boss); the Boss board card (Board.bossBoard) has Today / This week tabs with
+  the podium and countdowns. The week (Mon–Sun, board time) totals each day against par, a missed day +10 (today
+  only once played); the week's top 3 (with MIN_PLAYERS) get WEEK_PRIZES (600/400/250 spirits + 5 of every skill)
+  through the gift screen (weekPending in /v1/results, POST /v1/claim {week}). BOSS_ORDER/BOSS_PAR are in both the
+  game and the server: keep them matching. Try it with pretend players: ?daily=boss&try=board.
   **Characters** (2026-12-10): each player stands on the podium as a character they pick with Change character on
   the board card (Little Ghost Boy or the 7 monsters; no bosses, they're too big). Like Change name, it unlocks with
   the 7-day daily-reward streak (nameUnlocked; locked: 🔒 and an explainer card); after that, free to change. The server stores it

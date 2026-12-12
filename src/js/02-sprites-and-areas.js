@@ -161,7 +161,11 @@ const ICON_MAP={b:'#bff3e4',w:'#ffffff',h:'#2e7d4a',y:'#ffcf6e',o:'#ffffff',k:'#
 
 const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n);
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* the game's own luck (where pickups appear, how monsters wander, Mush's bomb spots): seeded for the daily boss so
+   everyone gets the same fight that day (seedLuck in 19-boss-daily.js); otherwise plain Math.random. Looks (fx,
+   confetti, music) keep using rnd/Math.random, so they never change the fight */
+let grand=Math.random;const grnd=n=>Math.floor(grand()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=grnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function storeGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function storeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function el(tag,cls){const e=document.createElement(tag);if(cls)e.className=cls;return e;}

@@ -12,6 +12,7 @@ Promise.all(Object.entries(ASSETS).map(([k,src])=>new Promise(res=>{const i=new 
   if(tryType&&practiceTypes(tryType).length)S=makePractice(practiceTypes(tryType).join(','));
   if(bossKey())S=makeBoss(bossKey());
   if(tryType==='board')S=makeBoardTest();
+  if(dailyMode())S=makeDaily(); // ?daily=boss: today's boss (19-boss-daily.js)
   if(tryType==='nap'){S=makePractice('chaser');S.mode='caught';napTest={hearts:M.hearts,heartTs:M.heartTs,started:false};M.hearts=0;M.heartTs=Date.now();} // a fresh timer, or an old one would refill the hearts at once
   heroHidden=S.mode==='caught'||(!S.preview&&S.mode==='play');
   if(heroHidden&&S.mode==='play')S.enemies.forEach(e=>hiddenEnemies.add(e));

@@ -61,7 +61,7 @@ function showTitle(){
   }
   const text='Collect every spark to open the next zone. Monsters only move when you do.';
   openOverlay({title:'Little Ghost Boy',text,body:petPanel(),showHero:true,
-    buttons:[S.preview?{label:'Start',primary:true,victory:true,fn:()=>maybeDaily(zoneIntro,()=>newGame(true))}:{label:`Continue zone ${zoneLabel(S.zone)}`,primary:true,victory:true,fn:()=>maybeDaily(()=>S.mode==='play'?roundIntro():S.mode==='caught'&&(tickHearts(),M.hearts>0)?respawn():resume())}]});
+    buttons:[S.preview?{label:'Start',primary:true,victory:true,fn:()=>maybeDaily(zoneIntro,()=>newGame(true))}:{label:`Continue zone ${zoneLabel(S.zone)}`,primary:true,victory:true,fn:()=>maybeDaily(()=>S.mode==='play'?roundIntro():S.mode==='caught'&&(tickHearts(),M.hearts>0)?respawn():resume())},dailyBossButton()]});
   // which build this is, so playtesters (and Shayne) can tell whether an update has arrived
   const tag=el('p','build-tag');tag.textContent='Version '+BUILD;ovActions.appendChild(tag);
   // a podium prize waiting: the gift screen comes first, over the home screen (once the prize list is in)

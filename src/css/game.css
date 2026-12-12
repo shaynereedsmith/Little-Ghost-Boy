@@ -550,3 +550,6 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 .gift-fly img{width:40px;height:40px;padding:8px;box-sizing:content-box;image-rendering:pixelated;
   background:radial-gradient(circle,#3a2a5c 0 55%,#241a3a 56%);border:3px solid #ffcf6e;border-radius:50%;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .gift-fly span{margin-top:-6px;padding:0 6px;border-radius:8px;background:#241a3a;border:2px solid #ffcf6e}
+/* the boss board's Today / This week tabs (Board.bossBoard) */
+.lb-tabs{display:flex;gap:6px;justify-content:center;margin:0 0 6px}
+.lb-tabs .btn.on{background:var(--frame);color:#fff}

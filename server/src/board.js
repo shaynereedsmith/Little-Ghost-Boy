@@ -16,6 +16,7 @@
    POST /v1/delete                        -> {ok}                  (deletes this player, their scores, hearts and reports)
    POST /v1/heart           {id}          -> {ok, hearts} | {ok:false, reason}   (a heart for someone on today's board)
    POST /v1/avatar          {avatar}      -> {ok, avatar} | {ok:false}   (one of AVATARS; rows and me carry it)
+   GET/POST /v1/boss, weekly prizes in /v1/results and /v1/claim {week}: the daily boss challenge (boss.js)
    Hearts: players give hearts to others on the board, one per person per day, HEARTS_PER_DAY at most. Board rows
    carry today's heart count and whether you've hearted them; GET /v1/board?since=<ms> also returns who hearted you
    since then (got, newest first, up to GOT_MAX names; gotN, how many in all) and the server's clock (now) to send as since next time, so
@@ -24,6 +25,7 @@
    POST /admin/name         {id, name?|clear}                   -> rename (or a random name), or keep the name
    Auth: "Authorization: Bearer <id>.<token>". */
 import { nameProblem, randomName } from './words.js';
+import { boss, weekPending, weekClaim, BOSS_SCHEMA } from './boss.js';
 
 const TOP = 20, KEEP_DAYS = 7, PRIZES = 3;
 const MAX_SPARKS_PER_SEC = 8;      // a step takes well over 100 ms, and not every step finds a spark
@@ -44,7 +46,8 @@ export const BOARD_SCHEMA = [
   `CREATE INDEX IF NOT EXISTS scores_rank ON scores (day, w DESC, at ASC)`,
   `CREATE TABLE IF NOT EXISTS reports (target TEXT NOT NULL, reporter TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (target, reporter))`,
   `CREATE TABLE IF NOT EXISTS hearts (day TEXT NOT NULL, giver TEXT NOT NULL, target TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (day, giver, target))`,
-  `CREATE INDEX IF NOT EXISTS hearts_target ON hearts (target, at)`
+  `CREATE INDEX IF NOT EXISTS hearts_target ON hearts (target, at)`,
+  ...BOSS_SCHEMA
 ];
 
 // day keys in the board's time zone, e.g. "2026-12-03"
@@ -73,7 +76,7 @@ async function auth(req, db) {
 // Answers the board's paths; returns null for any other path.
 export async function board(req, env, path, json) {
   const db = env.DB, tz = env.BOARD_TZ || 'America/New_York', minPlayers = +(env.MIN_PLAYERS || 5);
-  const isBoard = /^\/v1\/(register|me|profile|random-name|sparks|board|results|claim|report|delete|heart|avatar)$/.test(path) || path === '/admin/board' || path === '/admin/name';
+  const isBoard = /^\/v1\/(register|me|profile|random-name|sparks|board|results|claim|report|delete|heart|avatar|boss)$/.test(path) || path === '/admin/board' || path === '/admin/name';
   if (!isBoard) return null;
   const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
 
@@ -125,6 +128,7 @@ export async function board(req, env, path, json) {
   if (path === '/v1/delete' && req.method === 'POST') {
     await db.batch([db.prepare('DELETE FROM scores WHERE player = ?').bind(me.id), db.prepare('DELETE FROM reports WHERE target = ? OR reporter = ?').bind(me.id, me.id),
       db.prepare('DELETE FROM hearts WHERE giver = ? OR target = ?').bind(me.id, me.id),
+      db.prepare('DELETE FROM boss_scores WHERE player = ?').bind(me.id), db.prepare('DELETE FROM boss_claims WHERE player = ?').bind(me.id),
       db.prepare('DELETE FROM players WHERE id = ?').bind(me.id)]);
     return json({ ok: true });
   }
@@ -197,6 +201,9 @@ export async function board(req, env, path, json) {
     return json({ ok: true, hearts: n });
   }
 
+  // the daily boss challenge (boss.js)
+  { const r = await boss(path, req, body, db, me, today, minPlayers, json, shownName); if (r) return r; }
+
   if (path === '/v1/results') {
     const out = { pending: [], yesterday: await boardFor(shiftDay(today, -1), PRIZES), minPlayers };
     for (let i = 1; i <= KEEP_DAYS; i++) {
@@ -206,10 +213,12 @@ export async function board(req, env, path, json) {
       const place = await placeOf(day, mine);
       if (place < PRIZES) out.pending.push({ day, place, w: mine.w, top: (await boardFor(day, PRIZES)).top });
     }
+    out.weekPending = await weekPending(db, me, today, minPlayers, shownName);
     out.podiums = (await db.prepare('SELECT COUNT(*) AS n FROM scores WHERE player = ? AND claimed = 1').bind(me.id).first()).n;
     return json(out);
   }
 
+  if (path === '/v1/claim' && req.method === 'POST' && body.week) return json(await weekClaim(db, me, today, minPlayers, String(body.week)));
   if (path === '/v1/claim' && req.method === 'POST') {
     const day = String(body.day || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day >= today || day < shiftDay(today, -KEEP_DAYS)) return json({ ok: false });
