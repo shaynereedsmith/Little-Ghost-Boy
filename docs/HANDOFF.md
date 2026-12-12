@@ -85,8 +85,9 @@ able to carry on without asking.
   the cost of that day's sparks and any uncollected prizes).
 - **Feeding Little Ghost Boy** (13-pet.js, 2026-12-08, like Meowdoku's cans of tuna): every 5 zones cleared earns a
   treat (TREAT_EVERY; the clear card shows a Meowdoku-style meter, treatMeter, one segment per zone with the treat at the end; FOOD_MAX 9 kept). He gets hungry once a day: Feed him on
-  the home screen (title) uses a treat; the treat flies to him, he hops, hearts float up, and he gives a gift back,
-  alternating one of every skill and 60 spirits (FEED_GIFTS). Happiness meter of 5 hearts (+1 per day fed, -1 per
+  the home screen (title) uses a treat; the treat flies to him, he eats it (petEat: a placeholder chomp
+  until Shayne's eat animation arrives; EAT_MS), and his gifts pop out of him and fly off to be collected (giftFly;
+  no card, 2026-12-12), then he hops and hearts float up. Gifts alternate one of every skill and 60 spirits (FEED_GIFTS). Happiness meter of 5 hearts (+1 per day fed, -1 per
   missed day after the first). Tapping him is a pet. Saves start with one treat to try. M.pet {love, last, fed},
   M.food, M.foodProg (all optional, so older saves are fine). The treat icon is Shayne's (see Lives).
   Shayne may grow this into a bigger system (food types, eating animation, cosmetics).

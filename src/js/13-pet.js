@@ -78,15 +78,46 @@ function feedPet(){
     const P=M.pet||{},gift=FEED_GIFTS[(P.fed||0)%FEED_GIFTS.length];
     M.pet={love:Math.min(PET_MAX,petLove()+1),last:dayKey(new Date()),fed:(P.fed||0)+1};M.food=food()-1;
     if(gift.acorns)M.acorns+=gift.acorns;for(const k of ITEM_IDS)if(gift[k])M.inv[k]+=gift[k];
-    saveMeta();updHud();petHop(8);
-    setTimeout(()=>{feeding=false;Snd.play('reward');
-      openOverlay({title:'Yum!',showHero:true,text:`Little Ghost Boy loved it. He gave you ${giftText(gift)} to say thanks!`,
-        buttons:[{label:'Yay!',primary:true,fn:showTitle}]});
-    },1100);
+    saveMeta();
+    // no card: he eats it, then his thank-you gifts pop out of him and fly off to be collected
+    petEat(()=>giftFly(gift,()=>{
+      feeding=false;updHud();petHop(8);Snd.play('reward');
+      const box=document.querySelector('.pet');if(box)box.replaceWith(petPanel());
+    }));
   };
   if(!tr.animate){done();return;}
   tr.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-90}px) scale(1.4)`,offset:0.5},
     {transform:`translate(${x1}px,${y1}px) scale(0.6)`}],{duration:650,easing:'ease-in-out',fill:'forwards'}).finished.then(done);
+}
+/* eating the treat. A placeholder (a few chomps of the splash sprite) until Shayne's eat animation arrives: then play
+   its frames here and call then() when they finish */
+const EAT_MS=900;
+function petEat(then){
+  hero.classList.remove('hop','eat');void hero.offsetWidth;hero.classList.add('eat');
+  for(let i=0;i<3;i++)setTimeout(()=>Snd.play('thump',1.3+i*0.1),120+i*260);
+  setTimeout(()=>{hero.classList.remove('eat');then();},EAT_MS);
+}
+/* the gifts: each pops out of him in an arc, hangs for a moment with its amount, then flies to the spirits counter
+   (spirits) or up off the top (skills), with a coin sound as each is collected */
+function giftFly(gift,then){
+  const r=hero.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*0.52; // his body (see onHeroFigure)
+  const items=[['acorn',gift.acorns||0],...ITEM_IDS.map(k=>[k,gift[k]||0])].filter(x=>x[1]);
+  const ac=$('acorns'),ar=ac&&ac.getBoundingClientRect(),acOk=ar&&ar.width>0&&ar.top>=0;
+  let left=items.length;if(!left)return then();
+  items.forEach(([k,n],i)=>{
+    const e=el('div','gift-fly'),lab=el('span');lab.textContent=k==='acorn'?`+${n}`:`×${n}`;
+    e.append(iconImg(ICON[k]),lab);e.style.left=cx+'px';e.style.top=cy+'px';document.body.appendChild(e);
+    const spread=items.length>1?(i/(items.length-1)-0.5)*2:0,ox=spread*Math.min(110,r.width*0.28),oy=-70-(1-Math.abs(spread))*24;
+    const tx=k==='acorn'&&acOk?ar.left+ar.width/2-cx:ox*0.4,ty=k==='acorn'&&acOk?ar.top+ar.height/2-cy:-cy-40;
+    setTimeout(()=>Snd.play('open',1.2+i*0.1),i*120);
+    if(!e.animate){setTimeout(()=>{e.remove();if(!--left)then();},1600);return;}
+    e.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:`translate(calc(-50% + ${ox}px),calc(-50% + ${oy}px)) scale(1.25)`,opacity:1,offset:0.3},
+      {transform:`translate(calc(-50% + ${ox}px),calc(-50% + ${oy}px)) scale(1)`,opacity:1,offset:0.62},
+      {transform:`translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) scale(.5)`,opacity:0.2}],
+      {duration:1700,delay:i*120,easing:'ease-in-out',fill:'backwards'}).finished.then(()=>{
+        e.remove();Snd.play('coin',1+i*0.1);if(k==='acorn')updHud();if(!--left)then();
+      });
+  });
 }
 // a happy hop and n hearts floating up from him (also the pet when he's tapped)
 function petHop(n){
