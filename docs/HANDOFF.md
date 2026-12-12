@@ -164,6 +164,13 @@ able to carry on without asking.
   (clearParade). The board test sometimes sends a crowd so the combined card shows.
   **Podium** (2026-12-10, like Meowdoku's): the board card shows the top 3 on gold, silver and bronze pedestals (2nd,
   1st, 3rd), each with name, sparks, heart button and report flag, and the list continues from #4.
+  **Podium prize gift** (2026-12-12, like Meowdoku's): a waiting prize opens a full screen (prizeCard in
+  13-daily-board.js): that day's top 3 on the podium (the server now sends each pending day's top), a gift to tap 3
+  times (GIFT_TAPS), then the prize pops out: spirits by place (300/150/75) + 3 of every skill (BOARD_PRIZES).
+  Collect, or ▶ Double it through the simulated ad (watchAd, which now takes an onCancel) for the same again. The
+  prize is claimed on the server as the gift bursts; "Podium finish #N" counts claimed prizes (/v1/results podiums).
+  The gift is a placeholder drawn in code (drawGift); Shayne will send art. Try it: ?try=board&prize=1 (2, 3), then
+  open the board.
   **Characters** (2026-12-10): each player stands on the podium as a character they pick with Change character on
   the board card (Little Ghost Boy or the 7 monsters; no bosses, they're too big). Like Change name, it unlocks with
   the 7-day daily-reward streak (nameUnlocked; locked: 🔒 and an explainer card); after that, free to change. The server stores it

@@ -8,10 +8,11 @@
    Every board fetch sends q.since (the server's clock at the last fetch) and gets back the names of who hearted us
    since; after a clear (rankCheck) those float across the screen as little cards (heartParade). No extra requests.
    Its own localStorage keys (lgb-player-v1, lgb-board-v1): the save and meta keys are untouched. */
+// the top 3's prizes, given in a gift opened on the podium screen (showGift); an ad can double it
 const BOARD_PRIZES=[
-  {acorns:300,inv:{punch:1,vanish:1,blast:1},label:'300 spirits + one of every skill'},
-  {acorns:150,inv:{vanish:1,blast:1},label:'150 spirits + a Vanish and a Boo blast'},
-  {acorns:75,inv:{blast:1},label:'75 spirits + a Boo blast'}
+  {acorns:300,inv:{punch:3,vanish:3,blast:3},label:'300 spirits + 3 of every skill'},
+  {acorns:150,inv:{punch:3,vanish:3,blast:3},label:'150 spirits + 3 of every skill'},
+  {acorns:75,inv:{punch:3,vanish:3,blast:3},label:'75 spirits + 3 of every skill'}
 ];
 const PLACE=['1st','2nd','3rd'];
 const Board=(()=>{
@@ -79,19 +80,79 @@ const Board=(()=>{
     try{results=await api('/v1/results');}catch(e){return null;}
     return results;
   }
+  /* a podium prize (like Meowdoku's): that day's top 3 on their pedestals, a gift to tap open (GIFT_TAPS taps), the
+     prize popping out, then Collect or watch an ad to double it. The prize is claimed (and added) as the gift bursts;
+     if that fails it stays waiting for next time. The gift is a placeholder drawn in code (drawGift) until Shayne's
+     art arrives */
+  const GIFT_TAPS=3;
   function prizeCard(p,then){
     const pr=BOARD_PRIZES[p.place],d=new Date(p.day+'T12:00:00Z').toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});
-    openOverlay({title:`You came ${PLACE[p.place]}!`,showHero:true,
-      text:`On ${d} you collected ${p.w.toLocaleString()} sparks, ${PLACE[p.place]} on the daily board. Your prize: ${pr.label}.`,
-      buttons:[{label:'Collect prize',primary:true,fn:async()=>{
-        let r=null;try{r=await api('/v1/claim',{day:p.day});}catch(e){}
-        if(r&&r.ok){
-          M.acorns+=pr.acorns;for(const k in pr.inv)M.inv[k]+=pr.inv[k];saveMeta();updHud();
-          Snd.play('fanfare');burstConfetti();
-          results.pending=results.pending.filter(x=>x!==p);
-          openOverlay({title:'Prize collected!',text:`+${pr.label}. Nice work!`,buttons:[{label:'Yay!',primary:true,fn:then}]});
-        }else openOverlay({title:'Couldn’t collect it',text:'Check your connection and try again from the daily board.',buttons:[{label:'OK',primary:true,fn:then}]});
-      }},{label:'Later',fn:then}]});
+    const wrap=el('div','gift-screen'),title=el('h2','cl-title'),sub=el('p','cl-sub');
+    title.textContent=p.place===0?'Number one!':`You came ${PLACE[p.place]}!`;
+    sub.textContent=`${d}  ·  ${p.w.toLocaleString()} sparks`;
+    wrap.append(title,sub);
+    if(p.top&&p.top.length){const pod=podium(p.top,true);pod.classList.add('cl-podium');wrap.appendChild(pod);}
+    const stage=el('div','gift-stage'),cv=document.createElement('canvas');cv.width=cv.height=40;cv.className='gift';
+    const hint=el('p','gift-hint');hint.textContent='Tap to open!';
+    const out=el('div','gift-out'),acts=el('div','gift-acts');
+    stage.append(cv,out);wrap.append(stage,hint,acts);
+    document.body.appendChild(wrap);requestAnimationFrame(()=>wrap.classList.add('show'));
+    let taps=0,busy=false;drawGift(cv,0);
+    const close=()=>{wrap.classList.remove('show');setTimeout(()=>wrap.remove(),260);then&&then();};
+    const later=smallBtn('Later',close);later.classList.add('gift-later');acts.appendChild(later);
+    const reveal=mult=>{
+      out.innerHTML='';
+      const items=[['acorn',pr.acorns*mult],...ITEM_IDS.map(k=>[k,(pr.inv[k]||0)*mult])].filter(x=>x[1]);
+      items.forEach(([k,n],i)=>{
+        const it=el('div','gift-item'),c=el('span');c.textContent=k==='acorn'?`+${n}`:`×${n}`;
+        it.append(iconImg(ICON[k]),c);it.style.animationDelay=(0.15+i*0.18)+'s';out.appendChild(it);
+        setTimeout(()=>Snd.play('coin',1+i*0.12),150+i*180);
+      });
+    };
+    const doubled=()=>{
+      wrap.style.display='';M.acorns+=pr.acorns;for(const k in pr.inv)M.inv[k]+=pr.inv[k];saveMeta();updHud();
+      Snd.play('fanfare');burstConfetti();hint.textContent='Doubled!';reveal(2);
+      acts.innerHTML='';const c=smallBtn('Collect',close,true);acts.appendChild(c);
+    };
+    const opened=()=>{
+      cv.classList.add('gone');stage.classList.add('burst');hint.textContent='Your prize!';reveal(1);
+      acts.innerHTML='';
+      const c=smallBtn('Collect',close,true),dbl=smallBtn('▶ Double it',()=>{
+        wrap.style.display='none';
+        watchAd(`the prize again (${pr.label})`,doubled,()=>{wrap.style.display='';});
+      });
+      acts.append(c,dbl);
+    };
+    wrap.onclick=async e=>{ // anywhere on the screen counts as a tap on the gift
+      if(busy||taps>=GIFT_TAPS||e.target.closest('button'))return;
+      taps++;Snd.play('thump',1+taps*0.15);drawGift(cv,taps);
+      cv.classList.remove('shake');void cv.offsetWidth;cv.classList.add('shake');
+      if(taps<GIFT_TAPS){hint.textContent=taps===1?'Again!':'One more!';return;}
+      // last tap: claim it, then burst
+      busy=true;hint.textContent='…';later.remove();
+      let r=null;try{r=await api('/v1/claim',{day:p.day});}catch(e){}
+      busy=false;
+      if(!r||!r.ok){
+        taps=0;drawGift(cv,0);hint.textContent='Couldn’t open it. Check your connection and try again later.';
+        acts.innerHTML='';acts.appendChild(smallBtn('OK',close,true));return;
+      }
+      M.acorns+=pr.acorns;for(const k in pr.inv)M.inv[k]+=pr.inv[k];saveMeta();updHud();
+      results.pending=results.pending.filter(x=>x!==p);results.podiums=(results.podiums||0)+1;
+      const n=results.podiums;sub.textContent=n>1?`Podium finish #${n}!`:'Your first podium finish!';
+      Snd.play('boom');Snd.play('fanfare');burstConfetti();opened();
+    };
+  }
+  // the placeholder gift: a 40x40 pixel present, its lid lifting and light leaking out with each tap
+  function drawGift(c,stage){
+    const g=c.getContext('2d');g.clearRect(0,0,40,40);
+    const lift=[0,1,3,5][Math.min(stage,3)];
+    if(stage>=2){g.fillStyle='rgba(255,236,150,.85)';g.fillRect(8,15-lift,24,lift+2);}
+    if(stage>=1){g.fillStyle='rgba(255,236,150,.6)';for(const [x,y] of [[5,9],[34,7],[3,20],[36,22]].slice(0,stage*2))g.fillRect(x,y-lift,2,2);}
+    g.fillStyle='#5a3d8a';g.fillRect(8,17,24,20);g.fillStyle='#7a56b8';g.fillRect(9,18,22,18);
+    g.fillStyle='#7ee8f0';g.fillRect(18,17,4,20);
+    g.fillStyle='#5a3d8a';g.fillRect(6,11-lift,28,7);g.fillStyle='#9a74d8';g.fillRect(7,12-lift,26,5);
+    g.fillStyle='#7ee8f0';g.fillRect(18,11-lift,4,7);
+    g.fillStyle='#7ee8f0';g.fillRect(13,7-lift,6,4);g.fillRect(21,7-lift,6,4);g.fillStyle='#3fb8c4';g.fillRect(19,8-lift,2,3);
   }
 
   /* the board itself */
@@ -308,7 +369,15 @@ const Board=(()=>{
     }
     if(path==='/v1/avatar'){MB.me.avatar=body.avatar;return {ok:true,avatar:body.avatar};}
     if(path==='/v1/heart'){const r=MB.rows.find(x=>x.id===body.id);if(!r||r.liked)return {ok:false,reason:'bad'};r.liked=true;r.hearts++;return {ok:true,hearts:r.hearts};}
-    if(path==='/v1/results')return {pending:[]};
+    // ?try=board&prize=1 (2, 3): a prize waiting from yesterday at that place, to try the gift
+    if(path==='/v1/results'){
+      const pz=+new URLSearchParams(location.search).get('prize');
+      if(!(pz>=1&&pz<=3)||MB.claimed)return {pending:[],podiums:MB.claimed?4:3};
+      const top=MB.rows.slice(0,3).map(r=>({id:r.id,w:r.w,name:r.name,hearts:r.hearts,avatar:r.avatar||null}));
+      const w=top[pz-1].w+5;top.splice(pz-1,0,{id:'me',me:true,w,name:MB.me.name,hearts:MB.me.hearts+4,avatar:MB.me.avatar||null});
+      return {pending:[{day:new Date(Date.now()-864e5).toISOString().slice(0,10),place:pz-1,w,top:top.slice(0,3)}],podiums:3};
+    }
+    if(path==='/v1/claim'){MB.claimed=true;return {ok:true};}
     if(path==='/v1/random-name')return {name:'Misty Wisp'};
     return {ok:true};
   }

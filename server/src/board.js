@@ -9,7 +9,8 @@
    GET  /v1/random-name                   -> {name}
    POST /v1/sparks          {n}           -> {ok, day, w}          (adds to today; cheat-checked)
    GET  /v1/board                         -> today's top 20 + your row, players, time to reset
-   GET  /v1/results                       -> your unclaimed prizes (last 7 days) + yesterday's top 3
+   GET  /v1/results                       -> your unclaimed prizes (last 7 days, each with that day's top 3),
+                                             yesterday's top 3, and podiums (how many prizes you've claimed)
    POST /v1/claim           {day}         -> {ok, place}
    POST /v1/report          {id}          -> {ok}                  (hides that player's name until reviewed)
    POST /v1/delete                        -> {ok}                  (deletes this player, their scores, hearts and reports)
@@ -203,8 +204,9 @@ export async function board(req, env, path, json) {
       if (!mine || !(mine.w > 0) || mine.claimed) continue;
       if (await turnout(day) < minPlayers) continue;   // too few players that day for prizes
       const place = await placeOf(day, mine);
-      if (place < PRIZES) out.pending.push({ day, place, w: mine.w });
+      if (place < PRIZES) out.pending.push({ day, place, w: mine.w, top: (await boardFor(day, PRIZES)).top });
     }
+    out.podiums = (await db.prepare('SELECT COUNT(*) AS n FROM scores WHERE player = ? AND claimed = 1').bind(me.id).first()).n;
     return json(out);
   }
 

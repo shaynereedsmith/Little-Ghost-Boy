@@ -220,11 +220,11 @@ function openHearts(){
   openOverlay({title:'Lives',text:txt(),buttons:btns,onTick:()=>{tickHearts();ovText.textContent=txt();}});
 }
 function afterOverlay(){if(S&&!S.preview&&S.mode!=='play')resume();}
-function watchAd(reward,onDone){
+function watchAd(reward,onDone,onCancel){
   let n=5;
   const note=el('p','ad-note');note.textContent='Prototype: ads are simulated, so this is just a short wait.';
   openOverlay({title:'Ad break',text:`A short video ad would play here. Your reward: ${reward}.`,body:note,
-    buttons:[{label:`Reward in ${n}`,primary:true,disabled:true,fn:()=>{Snd.play('reward');onDone();}},{label:'Cancel'}],
+    buttons:[{label:`Reward in ${n}`,primary:true,disabled:true,fn:()=>{Snd.play('reward');onDone();}},{label:'Cancel',fn:onCancel}],
     onTick:()=>{n--;const b=ovActions.firstChild;if(!b)return;if(n>=0)Snd.play('tick');
       if(n>0)b.textContent=`Reward in ${n}`;else{b.textContent='Collect reward';b.disabled=false;b.focus({preventScroll:true});}}});
 }
