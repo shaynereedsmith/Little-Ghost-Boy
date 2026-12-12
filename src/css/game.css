@@ -460,7 +460,7 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 .pd.p2 .pd-block{background:linear-gradient(#e9edf5,#c3cad8);min-height:116px}
 .pd.p3 .pd-block{background:linear-gradient(#f6cfa8,#df9a63);min-height:104px}
 .pd-medal{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;
-  background:#fff;border:3px solid var(--frame);color:var(--ink);margin-top:0}
+  background:#fff;border:3px solid var(--frame);color:#2a1f3d;margin-top:0}
 .pd.p1 .pd-medal{background:#ffcf3f}.pd.p2 .pd-medal{background:#dfe4ee}.pd.p3 .pd-medal{background:#eaa46b}
 .pd-nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px;color:#3a2a14;margin-top:3px}
 .pd-sc{font-size:15px;font-weight:700;color:#3a2a14;font-variant-numeric:tabular-nums}
@@ -469,7 +469,7 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 .pd-foot button.hb{cursor:pointer}.pd-foot .hb img{width:14px;height:14px}.pd-foot .hb.on{color:#e0446a}
 .pd-foot .rp{border:0;background:none;color:#7a5a3a;font:inherit;font-size:12px;cursor:pointer;padding:2px}
 .pd.me .pd-block{box-shadow:0 0 0 3px var(--hi) inset}
-.pd.me .pd-nm{color:var(--hi-ink)}
+.pd.me .pd-nm{color:#a3600c} /* pedestals are light in both themes, so fixed dark colours */
 /* picking your board character (avatarStep) */
 .av-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 4px}
 .av-pick{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;border:3px solid var(--rule);border-radius:10px;background:#fff;font:inherit;font-size:11px;color:var(--ink);cursor:pointer}
@@ -529,15 +529,14 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 .gift-acts .btn{white-space:nowrap}
 /* the board countdown (Board.countdown): the endgame (last 30 minutes) goes red and pulses */
 .lb-timer{display:flex;flex-direction:column;align-items:center;margin:2px auto 6px;padding:6px 14px;border:3px solid var(--rule);border-radius:10px;background:#fff;width:fit-content}
-.lb-timer .lt-lab{font-size:12px;color:var(--ink2,#6a6a80)}
-.lb-timer .lt-t{font-size:26px;font-weight:bold;letter-spacing:1px;font-variant-numeric:tabular-nums;color:var(--ink)}
-.lb-timer.final{border-color:#e0453a;background:#fff0ee;animation:lt-pulse 1s ease-in-out infinite}
+.lb-timer .lt-lab{font-size:12px;color:#6b5d86}
+.lb-timer .lt-t{font-size:26px;font-weight:bold;letter-spacing:1px;font-variant-numeric:tabular-nums;color:#2a1f3d}
+.lb-timer.final{border-color:#e0453a;background:#fff0ee}
 .lb-timer.final .lt-lab{color:#c0392b;font-weight:bold}
 .lb-timer.final .lt-t{color:#d63a2f}
-@keyframes lt-pulse{50%{transform:scale(1.05);box-shadow:0 0 14px rgba(224,69,58,.55)}}
 #climb .cl-timer{margin:0 0 4px;padding:4px 12px}
 #climb .cl-timer .lt-t{font-size:20px}
-.hub-board.final{border-color:#e0453a!important;color:#c0392b;animation:lt-pulse 1s ease-in-out infinite}
+.hub-board.final{border-color:#e0453a!important;color:#e0453a}
 .hub-timer{font-variant-numeric:tabular-nums}
 /* the gift screen's buttons: big and stacked, Double it on top */
 .gift-acts{flex-direction:column;align-items:center;gap:10px}

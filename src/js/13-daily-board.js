@@ -105,7 +105,8 @@ const Board=(()=>{
   }
   /* prizes come first: the gift screen shows at the next moment between things (the home screen, a zone clear, the
      pause menu closing), never in the middle of a zone. After a new day it asks the server again (up to 2.5 s).
-     Each prize shows by itself once per launch; after Later it waits on the board (red dot on the home button) */
+     There's no Later: a gift is opened when it shows. Several days' prizes come one after another. Only one that
+     couldn't be claimed (no connection) waits, until the next launch or the board (red dot on the home button) */
   let checkedDay='';const prizeSeen=new Set();
   async function prizeGate(then){
     then=then||(()=>{});
@@ -113,11 +114,11 @@ const Board=(()=>{
     if(checkedDay!==dayNow())await Promise.race([checkPrizes(),wait(2500)]);
     const p=results&&results.pending&&results.pending.find(x=>!prizeSeen.has(x.day));
     if(!p||document.querySelector('.gift-screen'))return then();
-    prizeSeen.add(p.day);prizeCard(p,then);
+    prizeSeen.add(p.day);prizeCard(p,()=>prizeGate(then)); // the next day's prize, if any, straight after
   }
   /* a podium prize (like Meowdoku's): that day's top 3 on their pedestals, a gift to tap open (GIFT_TAPS taps), the
      prize popping out, then Collect or watch an ad to double it. The prize is claimed (and added) as the gift bursts;
-     if that fails it stays waiting for next time. The gift is a placeholder drawn in code (drawGift) until Shayne's
+     if that fails it stays waiting for next time (no Later button: prizes left unclaimed 7 days are lost). The gift is a placeholder drawn in code (drawGift) until Shayne's
      art arrives */
   const GIFT_TAPS=3;
   function prizeCard(p,then){
@@ -134,7 +135,6 @@ const Board=(()=>{
     document.body.appendChild(wrap);requestAnimationFrame(()=>wrap.classList.add('show'));
     let taps=0,busy=false;drawGift(cv,0);
     const close=()=>{wrap.classList.remove('show');setTimeout(()=>wrap.remove(),260);then&&then();};
-    const later=smallBtn('Later',close);later.classList.add('gift-later');acts.appendChild(later);
     const reveal=mult=>{
       out.innerHTML='';
       const items=[['acorn',pr.acorns*mult],...ITEM_IDS.map(k=>[k,(pr.inv[k]||0)*mult])].filter(x=>x[1]);
@@ -164,7 +164,7 @@ const Board=(()=>{
       cv.classList.remove('shake');void cv.offsetWidth;cv.classList.add('shake');
       if(taps<GIFT_TAPS){hint.textContent=taps===1?'Again!':'One more!';return;}
       // last tap: claim it, then burst
-      busy=true;hint.textContent='…';later.remove();
+      busy=true;hint.textContent='…';
       let r=null;try{r=await api('/v1/claim',{day:p.day});}catch(e){}
       busy=false;
       if(!r||!r.ok){
