@@ -527,3 +527,19 @@ body.spotlight .item-btn.spot-hi{position:relative;z-index:32;animation:spot-pul
 .gift-acts{display:flex;gap:10px;justify-content:center;margin-top:8px;min-height:40px}
 .gift-acts .gift-later{opacity:.75}
 .gift-acts .btn{white-space:nowrap}
+/* the board countdown (Board.countdown): the endgame (last 30 minutes) goes red and pulses */
+.lb-timer{display:flex;flex-direction:column;align-items:center;margin:2px auto 6px;padding:6px 14px;border:3px solid var(--rule);border-radius:10px;background:#fff;width:fit-content}
+.lb-timer .lt-lab{font-size:12px;color:var(--ink2,#6a6a80)}
+.lb-timer .lt-t{font-size:26px;font-weight:bold;letter-spacing:1px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.lb-timer.final{border-color:#e0453a;background:#fff0ee;animation:lt-pulse 1s ease-in-out infinite}
+.lb-timer.final .lt-lab{color:#c0392b;font-weight:bold}
+.lb-timer.final .lt-t{color:#d63a2f}
+@keyframes lt-pulse{50%{transform:scale(1.05);box-shadow:0 0 14px rgba(224,69,58,.55)}}
+#climb .cl-timer{margin:0 0 4px;padding:4px 12px}
+#climb .cl-timer .lt-t{font-size:20px}
+.hub-board.final{border-color:#e0453a!important;color:#c0392b;animation:lt-pulse 1s ease-in-out infinite}
+.hub-timer{font-variant-numeric:tabular-nums}
+/* the gift screen's buttons: big and stacked, Double it on top */
+.gift-acts{flex-direction:column;align-items:center;gap:10px}
+.gift-acts .btn{width:min(260px,78vw);font-size:20px;padding:14px 10px}
+.gift-acts .gift-later{width:auto;font-size:14px;padding:6px 16px}

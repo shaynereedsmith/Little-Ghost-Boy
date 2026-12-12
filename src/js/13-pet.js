@@ -56,6 +56,10 @@ function petPanel(){
   line.textContent=(fedToday()?'Hungry again tomorrow. ':'')+`${n} ${n===1?'treat':'treats'} · ${left} more ${left===1?'zone':'zones'} to the next`;
   const hub=el('div','hub');
   if(Board.on()){const b=smallBtn('',()=>Board.open(null,showTitle));b.prepend(iconImg(ICON.trophy));b.append(' Daily board');b.classList.add('hub-board');
+    // the endgame: the last 30 minutes of the day tick down on the button
+    const t=el('span','hub-timer');b.appendChild(t);
+    const tick=()=>{const ms=Board.msLeft(),fin=ms<Board.FINAL_MS;b.classList.toggle('final',fin);t.textContent=fin?' · '+Board.clock(ms):'';};
+    tick();const iv=setInterval(()=>{if(!b.isConnected){clearInterval(iv);return;}tick();},1000);
     if(Board.prizeWaiting()){const d=el('span','dot');b.appendChild(d);}hub.appendChild(b);}
   box.append(meter,btn,line,hub);
   return box;

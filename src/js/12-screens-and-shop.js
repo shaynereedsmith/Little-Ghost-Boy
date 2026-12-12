@@ -49,6 +49,7 @@ function showTitle(){
     openOverlay({title:'Board test',showHero:true,
       text:'A pretend daily board with made-up players. Clear small zones to watch yourself climb, and see the pretend players send you hearts. Nothing is saved or sent.',
       buttons:[{label:'Start',primary:true,victory:true,fn:()=>roundIntro()},{label:'Back to my game',fn:backToGame}]});
+    homePrize();
     return;
   }
   if(S.practice){
@@ -63,7 +64,10 @@ function showTitle(){
     buttons:[S.preview?{label:'Start',primary:true,victory:true,fn:()=>maybeDaily(zoneIntro,()=>newGame(true))}:{label:`Continue zone ${zoneLabel(S.zone)}`,primary:true,victory:true,fn:()=>maybeDaily(()=>S.mode==='play'?roundIntro():S.mode==='caught'&&(tickHearts(),M.hearts>0)?respawn():resume())}]});
   // which build this is, so playtesters (and Shayne) can tell whether an update has arrived
   const tag=el('p','build-tag');tag.textContent='Version '+BUILD;ovActions.appendChild(tag);
+  // a podium prize waiting: the gift screen comes first, over the home screen (once the prize list is in)
+  homePrize();
 }
+function homePrize(){const s=S;setTimeout(()=>{if(S===s&&overlayOpen&&!cinematic)Board.prizeGate();},400);}
 function monsterThumb(t){
   const c=el('canvas');c.width=32;c.height=32;
   const x=c.getContext('2d');x.imageSmoothingEnabled=false;
@@ -203,7 +207,7 @@ function openMenu(){
   if(overlayOpen||!S||S.preview||cinematic)return;
   if(S.mode!=='play'&&!napOpen()){resume();return;} // napping: the menu still opens over the nap
   openOverlay({title:'Paused',text:`Zone ${zoneLabel(S.zone)}, ${S.sparksLeft} sparks left. Your game saves after every move, so you can close this anytime.`,
-    buttons:[{label:napOpen()?'Close':'Resume',primary:true},{label:'Shop',fn:openShop},
+    buttons:[{label:napOpen()?'Close':'Resume',primary:true,fn:()=>Board.prizeGate()},{label:'Shop',fn:openShop},
       {label:`Music: ${Snd.trackName()}`,fn:()=>{Snd.cycleMusic();openMenu();}},
       {label:`Sound effects: ${M.sfx===false?'off':'on'}`,fn:()=>{Snd.setSfx(M.sfx===false);openMenu();}},
       {label:`Tips: ${M.tipsOff?'off':'on'}`,fn:()=>{M.tipsOff=!M.tipsOff;saveMeta();if(M.tipsOff)hideTip();openMenu();}},

@@ -169,8 +169,14 @@ able to carry on without asking.
   times (GIFT_TAPS), then the prize pops out: spirits by place (300/150/75) + 3 of every skill (BOARD_PRIZES).
   Collect, or ▶ Double it through the simulated ad (watchAd, which now takes an onCancel) for the same again. The
   prize is claimed on the server as the gift bursts; "Podium finish #N" counts claimed prizes (/v1/results podiums).
-  The gift is a placeholder drawn in code (drawGift); Shayne will send art. Try it: ?try=board&prize=1 (2, 3), then
-  open the board.
+  The gift is a placeholder drawn in code (drawGift); Shayne will send art. Buttons stacked, ▶ Double it on top.
+  Prizes come first (Board.prizeGate): the gift shows by itself on the home screen (homePrize), else at the next zone
+  clear (before the clear card) or when the pause menu's Resume closes, never mid-zone; once per prize per launch,
+  then it waits on the board. After a new day it re-asks /v1/results. Try it: ?try=board&prize=1 (2, 3).
+  **Board countdown** (2026-12-12, like Meowdoku's): the board card shows a ticking "Today's board ends in h:mm:ss"
+  (Board.countdown, worked out from TZ on the device). The last 30 minutes (FINAL_MS) are the endgame: it turns red
+  and pulses ("Final minutes!"), the home Daily board button shows the time left, and the climb screen shows it too.
+  Try it: ?try=board&ends=20 (the day ends 20 minutes after the page opens).
   **Characters** (2026-12-10): each player stands on the podium as a character they pick with Change character on
   the board card (Little Ghost Boy or the 7 monsters; no bosses, they're too big). Like Change name, it unlocks with
   the 7-day daily-reward streak (nameUnlocked; locked: 🔒 and an explainer card); after that, free to change. The server stores it

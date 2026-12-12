@@ -13,7 +13,8 @@ function celebrate(){
   setTimeout(async()=>{
     const rk=await rank;
     if(S.zone!==z||S.mode!=='clear')return;cinematic=false;
-    const toClear=()=>{if(S.zone===z&&S.mode==='clear')showClear();};
+    // a podium prize waiting comes first (Board.prizeGate), then the clear card
+    const toClear=()=>Board.prizeGate(()=>{if(S.zone===z&&S.mode==='clear')showClear();});
     // moved up the daily board: the climb screen (it brings in the hearts too), then any other scene, then the card
     if(rk&&rk.now>=0&&(rk.prev<0||rk.now<rk.prev)){
       showClimb(rk,()=>{const sc=sceneForClear(null);if(sc)showScene('cheer',sc[0],sc[1],toClear,sc[2]);else toClear();});

@@ -28,6 +28,28 @@ const Board=(()=>{
   const on=()=>!!API_URL||mock;
   const savePlayer=()=>{if(!mock)storeSet(PKEY,JSON.stringify(player));},saveQ=()=>{if(!mock)storeSet(QKEY,JSON.stringify(q));};
   const dayNow=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}};
+  /* the countdown to the board's new day (like Meowdoku's): worked out from TZ on this device, so it needs no request.
+     ?try=board&ends=20 pretends the day ends 20 minutes after the page opened. The last FINAL_MS is the endgame */
+  const FINAL_MS=30*6e4,mockEnds=mock&&+new URLSearchParams(location.search).get('ends'),pageT=Date.now();
+  function msLeft(){
+    if(mockEnds)return Math.max(0,pageT+mockEnds*6e4-Date.now());
+    try{
+      const pt=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+      const v=k=>+pt.find(x=>x.type===k).value;
+      return 864e5-((v('hour')*60+v('minute'))*60+v('second'))*1000-new Date().getMilliseconds();
+    }catch(e){return 0;}
+  }
+  const clock=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0');};
+  // a ticking countdown element; it stops by itself once it leaves the page
+  function countdown(cls){
+    const e=el('div','lb-timer'+(cls?' '+cls:'')),lab=el('span','lt-lab'),t=el('span','lt-t');e.append(lab,t);
+    const tick=()=>{
+      const ms=msLeft(),fin=ms<FINAL_MS;
+      e.classList.toggle('final',fin);lab.textContent=fin?'Final minutes! Board ends in':'Today’s board ends in';t.textContent=clock(ms);
+    };
+    tick();const iv=setInterval(()=>{if(!e.isConnected&&e.dataset.live){clearInterval(iv);return;}if(e.isConnected)e.dataset.live=1;tick();},1000);
+    return e;
+  }
   async function api(path,body){
     if(mock){await wait(250);return mockApi(path,body);}
     const headers={'Content-Type':'application/json'};
@@ -78,7 +100,20 @@ const Board=(()=>{
   async function checkPrizes(){
     if(!on()||!player||!navigator.onLine)return null;
     try{results=await api('/v1/results');}catch(e){return null;}
+    checkedDay=dayNow();
     return results;
+  }
+  /* prizes come first: the gift screen shows at the next moment between things (the home screen, a zone clear, the
+     pause menu closing), never in the middle of a zone. After a new day it asks the server again (up to 2.5 s).
+     Each prize shows by itself once per launch; after Later it waits on the board (red dot on the home button) */
+  let checkedDay='';const prizeSeen=new Set();
+  async function prizeGate(then){
+    then=then||(()=>{});
+    if(!on()||!player||!navigator.onLine)return then();
+    if(checkedDay!==dayNow())await Promise.race([checkPrizes(),wait(2500)]);
+    const p=results&&results.pending&&results.pending.find(x=>!prizeSeen.has(x.day));
+    if(!p||document.querySelector('.gift-screen'))return then();
+    prizeSeen.add(p.day);prizeCard(p,then);
   }
   /* a podium prize (like Meowdoku's): that day's top 3 on their pedestals, a gift to tap open (GIFT_TAPS taps), the
      prize popping out, then Collect or watch an ad to double it. The prize is claimed (and added) as the gift bursts;
@@ -117,11 +152,11 @@ const Board=(()=>{
     const opened=()=>{
       cv.classList.add('gone');stage.classList.add('burst');hint.textContent='Your prize!';reveal(1);
       acts.innerHTML='';
-      const c=smallBtn('Collect',close,true),dbl=smallBtn('▶ Double it',()=>{
+      const c=smallBtn('Collect',close),dbl=smallBtn('▶ Double it',()=>{
         wrap.style.display='none';
         watchAd(`the prize again (${pr.label})`,doubled,()=>{wrap.style.display='';});
-      });
-      acts.append(c,dbl);
+      },true);
+      acts.append(dbl,c);
     };
     wrap.onclick=async e=>{ // anywhere on the screen counts as a tap on the gift
       if(busy||taps>=GIFT_TAPS||e.target.closest('button'))return;
@@ -261,14 +296,14 @@ const Board=(()=>{
     if(!b||!b.top)return offline();
     if(b.me){q.pday=dayNow();q.place=b.me.place;saveQ();}
     await checkPrizes();
-    if(results&&results.pending&&results.pending.length)return prizeCard(results.pending[0],()=>open());
+    if(results&&results.pending&&results.pending.length){prizeSeen.add(results.pending[0].day);return prizeCard(results.pending[0],()=>open());}
     if(b.me&&b.me.name!==player.name&&!b.me.name.startsWith('Ghost ')){player.name=b.me.name;savePlayer();}
     if(b.me&&b.me.avatar&&b.me.avatar!==player.avatar){player.avatar=b.me.avatar;savePlayer();}
     const body=el('div','lb');
     if(msg){const m=el('p','shop-msg');m.textContent=msg;body.appendChild(m);}
     const sub=el('p','lb-sub');
-    sub.textContent=(b.me.place>=0?`You’re #${b.me.place+1} with ${b.me.w.toLocaleString()} sparks today. `:'Collect sparks to get on today’s board. ')+`New day in ${fmtLeft(b.resetsInMs)}.`;
-    body.appendChild(sub);
+    sub.textContent=b.me.place>=0?`You’re #${b.me.place+1} with ${b.me.w.toLocaleString()} sparks today.`:'Collect sparks to get on today’s board.';
+    body.append(countdown(),sub);
     if(b.top.length)body.appendChild(podium(b.top.slice(0,3)));
     const list=el('div','lb-list');
     if(!b.top.length){const g=el('div','lb-gap');g.textContent='Nobody yet today. You could be first!';list.appendChild(g);}
@@ -323,10 +358,9 @@ const Board=(()=>{
     addEventListener('online',push);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)push();});
     push();
-    // a prize waiting from an earlier day: say so once the game is up and nothing else is on screen
+    // a prize waiting from an earlier day: on the home screen it shows right away; in a zone, at the next clear
     setTimeout(async()=>{
-      const r=await checkPrizes();
-      if(r&&r.pending&&r.pending.length&&!overlayOpen&&!cinematic&&!spot&&S&&!S.preview&&S.mode==='play')prizeCard(r.pending[0],afterOverlay);
+      await checkPrizes();
       // on the home screen: a red dot on its Daily board button
       const hb=document.querySelector('.hub-board');if(prizeWaiting()&&hb&&!hb.querySelector('.dot'))hb.appendChild(el('span','dot'));
     },2500);
@@ -382,7 +416,7 @@ const Board=(()=>{
     return {ok:true};
   }
   const prizeWaiting=()=>!!(results&&results.pending&&results.pending.length);
-  return {spark,push,open,today,init,on,rankCheck,takeGot,prizeWaiting,podium};
+  return {spark,push,open,today,init,on,rankCheck,takeGot,prizeWaiting,podium,prizeGate,countdown,msLeft,FINAL_MS,clock};
 })();
 
 /* hearts from other players float across the top of the screen, right to left, one card each (like Meowdoku's).
@@ -464,7 +498,7 @@ function showClimb(rk,then){
     if(r.me)mine.push(e);else if(prev>=0&&p>now&&p<=prev)passed.push(e);
   }
   const tap=el('span','cl-tap');tap.textContent='Tap to continue';
-  wrap.append(title,sub);if(pod)wrap.appendChild(pod);if(hi>lo)wrap.appendChild(list);wrap.appendChild(tap);document.body.appendChild(wrap);
+  wrap.append(title,sub);if(Board.msLeft()<Board.FINAL_MS)wrap.appendChild(Board.countdown('cl-timer'));if(pod)wrap.appendChild(pod);if(hi>lo)wrap.appendChild(list);wrap.appendChild(tap);document.body.appendChild(wrap);
   requestAnimationFrame(()=>wrap.classList.add('show'));
   Snd.play('reward');
   // your row starts where you were (or just below the window), the passed rows one row higher
